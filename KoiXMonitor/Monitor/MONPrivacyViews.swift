@@ -11,6 +11,7 @@ import QuartzCore
 /// app: clicks open it there, with the switch the user flipped in the notification's userInfo
 /// ("action": video/audio/screen/automatic/oneClick, "on": Bool) — the original toggled through
 /// OwlWindowController's onClickVideo:/oneClick, which also asks for the needed permissions.
+@MainActor
 enum MONOwlBridge {
     enum Kind: String {
         case video, audio, screen, automatic

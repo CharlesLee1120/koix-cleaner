@@ -14,7 +14,8 @@ enum MONStartParams {
 
 /// Another process asks the monitor to restart (full disk access
 /// granted, or the bundle on disk was updated).
-final class MONDNCServer {
+/// Stateless, so it can be shared freely.
+final class MONDNCServer: Sendable {
     static let shared = MONDNCServer()
     private static let restartName = "org.koix.cleaner.monitor.restart"
     private static let typeMonitor = 1
@@ -50,6 +51,7 @@ final class MONDNCServer {
     }
 
     /// Relaunch the monitor through a detached shell.
+    @MainActor
     private func restart() {
         let path = Bundle.main.bundlePath
         let process = Process()
@@ -61,6 +63,7 @@ final class MONDNCServer {
 }
 
 /// Port of the monitor's AppDelegate.
+@MainActor
 final class MONAppDelegate: NSObject, NSApplicationDelegate {
     private var monitorController: MONMonitorController?
     private var trashSizeCheckWndController: MONTrashSizeCheckWindowController?

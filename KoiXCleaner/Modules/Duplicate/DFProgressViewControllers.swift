@@ -114,7 +114,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     // MARK: DFDuplicateFilesDelegate (called on the scan thread)
 
     @discardableResult
-    func progressRate(_ value: Float, progressStr path: String?) -> Bool {
+    nonisolated func progressRate(_ value: Float, progressStr path: String?) -> Bool {
         let comparing = KXL("KXDuplicateScanViewController_progressRate_1553072147_1", table)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -151,11 +151,11 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
         return interrupt
     }
 
-    func addDuplicateFileRecord(_ pathArray: [String], totalSize size: UInt64) {
+    nonisolated func addDuplicateFileRecord(_ pathArray: [String], totalSize size: UInt64) {
         itemManager?.addDuplicateItem(pathArray, fileSize: size)
     }
 
-    func duplicateFileSearchEnd() {
+    nonisolated func duplicateFileSearchEnd() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             if let manager = self.dfWindowController?.itemManager {
@@ -178,7 +178,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
         }
     }
 
-    func cancelScan() -> Bool { interrupt }
+    nonisolated func cancelScan() -> Bool { interrupt }
 }
 
 /// Port of KXDuplicateFileNotFoundViewController.
@@ -305,9 +305,9 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
 
     // MARK: DFItemManagerDelegate
 
-    func cleanDuplicateItemBegin() {}
+    nonisolated func cleanDuplicateItemBegin() {}
 
-    func cleanDuplicateItem(_ path: String, currentIndex index: Int, totalItemCounts total: Int) {
+    nonisolated func cleanDuplicateItem(_ path: String, currentIndex index: Int, totalItemCounts total: Int) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let progress = min(1, max(0, Float(index + 1) / Float(max(total, 1))))
@@ -316,7 +316,7 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
         }
     }
 
-    func cleanDuplicateItemEnd(_ cleanSize: UInt64) {
+    nonisolated func cleanDuplicateItemEnd(_ cleanSize: UInt64) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let controller = DFCleanResultViewController()

@@ -10,7 +10,9 @@ import CoreServices
 /// FSEvents stream does the same while the process runs. Like the original, the Trash is always
 /// tracked once started and `KXPrefKey.enableTrashWatch` decides whether the prompt appears, so
 /// toggling the preference takes effect immediately.
-final class UNTrashWatch {
+///
+/// `stream` and `windowControllers` are used on the main thread only, scans run on `checkQueue`.
+final class UNTrashWatch: @unchecked Sendable {
     static let shared = UNTrashWatch()
 
     private let checkQueue = DispatchQueue(label: "checkQueue")
@@ -204,6 +206,7 @@ final class UNTrashWatch {
         }
     }
 
+    @MainActor
     private func showUninstaller(_ apps: [UNLocalApp]) {
         for app in apps {
             let controller = UNTrashWatchWindowController(soft: app)

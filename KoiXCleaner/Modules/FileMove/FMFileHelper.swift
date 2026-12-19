@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-final class FMFileHelper {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class FMFileHelper: @unchecked Sendable {
     typealias MoveProgressHandler = (Int64) -> Void
 
     static let defaultHelper = FMFileHelper()

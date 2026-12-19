@@ -379,7 +379,8 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         }
     }
 
-    private func failureData() -> [FMAppCategoryItem] {
+    // Runs on a background queue (see showFailureView()).
+    nonisolated private func failureData() -> [FMAppCategoryItem] {
         var result: [FMAppCategoryItem] = []
         for appItem in FMFileMoveManager.shareInstance.appArr where appItem.isMoveFailed {
             let copyAppItem = appItem.copyItem()

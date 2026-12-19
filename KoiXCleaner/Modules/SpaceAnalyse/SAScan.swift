@@ -249,7 +249,8 @@ protocol SAFileScanManagerDelegate: AnyObject {
     func end()
 }
 
-final class SAFileScanManager {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class SAFileScanManager: @unchecked Sendable {
     weak var delegate: SAFileScanManagerDelegate?
     var topItem: SAItem?
     var skipICloudFiles = true
@@ -429,7 +430,8 @@ final class SASpaceModel {
     var remindItems: [SAItem] = []
 }
 
-final class SASpaceModelManager {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class SASpaceModelManager: @unchecked Sendable {
     static let shared = SASpaceModelManager()
     static let needCleanNotification = Notification.Name("org.koix.cleaner.spaceResultNeedClean")
 

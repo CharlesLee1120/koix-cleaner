@@ -47,7 +47,10 @@ private struct OWLControlCenterStatus {
 /// log (`com.apple.controlcenter`), screen capture from the 15+ capture logs, and
 /// automation from TCC logs. CoreAudio / CoreMediaIO property listeners track which
 /// physical device is running, as in the original. No root privileges are needed.
-final class OWLAVMonitor {
+///
+/// Listener callbacks run on `eventQueue` / `deviceAccessQueue` and hop to the main queue for
+/// shared state, as in the original.
+final class OWLAVMonitor: @unchecked Sendable {
     private static let sendAutomaticEventMinInterval: TimeInterval = 60
     private static let automationExecutionTime: TimeInterval = 1
     private static let storeLogDelayTimeInSeconds: TimeInterval = 6
@@ -268,7 +271,8 @@ final class OWLAVMonitor {
             let state = self.micState(device)
             NSLog("Owl mic: \(device.localizedName) changed state to \(state)")
             if state == 1 {
-                DispatchQueue.main.async { self.activeMic = device }
+                nonisolated(unsafe) let mic = device
+                DispatchQueue.main.async { self.activeMic = mic }
             }
         }
         var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
@@ -294,7 +298,8 @@ final class OWLAVMonitor {
                 let state = self.cameraState(device)
                 NSLog("Owl camera: \(device.localizedName) changed state to \(state)")
                 if state == 1 {
-                    DispatchQueue.main.async { self.activeCamera = device }
+                    nonisolated(unsafe) let camera = device
+                    DispatchQueue.main.async { self.activeCamera = camera }
                 }
             }
         }
@@ -569,7 +574,7 @@ final class OWLAVMonitor {
 
     // MARK: - Front-most app (offline log store)
 
-    func updateFrontMostWindow(completion: ((String?) -> Void)?) {
+    func updateFrontMostWindow(completion: (@MainActor @Sendable (String?) -> Void)?) {
         let startDate = Date(timeIntervalSinceNow: Self.automationExecutionTime)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.storeLogDelayTimeInSeconds) {
             guard let store = try? OSLogStore.local() else { completion?(nil); return }

@@ -11,6 +11,7 @@ final class MONMemoryItem: NSObject {
 }
 
 /// Port of KillProcessDelegate.
+@MainActor
 protocol MONKillProcessDelegate: AnyObject {
     func killProcess(_ sender: NSView?)
 }
@@ -46,7 +47,8 @@ final class MONMemoryCellView: NSTableCellView {
     private var gradient: NSGradient?
     private var trackingArea: NSTrackingArea?
     private var bubble: KXPopupBubble?
-    private var observers: [NSObjectProtocol] = []
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
     override init(frame frameRect: NSRect) {
         procImageView = KXViewHelper.createNormalImageView()

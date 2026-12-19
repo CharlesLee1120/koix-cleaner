@@ -3,6 +3,7 @@
 import Foundation
 
 /// Port of KXLiteCleanerDelegate.
+@MainActor
 protocol MONLiteCleanerDelegate: AnyObject {
     func scanProgressInfo(_ value: Float, scanPath: String?)
     func scanDidEnd()
@@ -33,6 +34,7 @@ enum MONTrashPhase {
 }
 
 /// Port of KXMonitorTrashManager.
+@MainActor
 final class MONTrashManager {
     static let shared = MONTrashManager()
 
@@ -69,7 +71,10 @@ final class MONTrashManager {
         trashSize = -1
         trashPhase = .scanNotStart
         scanTimer?.invalidate()
-        let timer = Timer(timeInterval: Self.scanInterval, repeats: true) { [weak self] _ in self?.onTrashScan() }
+        let timer = Timer(timeInterval: Self.scanInterval, repeats: true) { [weak self] _ in
+            // Scheduled on RunLoop.main below.
+            MainActor.assumeIsolated { self?.onTrashScan() }
+        }
         RunLoop.main.add(timer, forMode: .common)
         scanTimer = timer
         onTrashScan()
@@ -87,15 +92,18 @@ final class MONTrashManager {
         KXSharedDefaults.post(MONLiteCleanerBridge.liteScanRequest)
         scanTimeout?.cancel()
         let timeout = DispatchWorkItem { [weak self] in
-            guard let self, self.trashPhase == .scanning else { return }
-            self.trashPhase = .scanEnd
-            self.delegate?.changeTrashViewState()
+            // Run by DispatchQueue.main.asyncAfter below.
+            MainActor.assumeIsolated {
+                guard let self, self.trashPhase == .scanning else { return }
+                self.trashPhase = .scanEnd
+                self.delegate?.changeTrashViewState()
+            }
         }
         scanTimeout = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.replyTimeout, execute: timeout)
     }
 
-    @objc private func onScanResult(_ note: Notification) {
+    @objc nonisolated private func onScanResult(_ note: Notification) {
         let size = (note.userInfo?["size"] as? NSNumber)?.intValue ?? 0
         DispatchQueue.main.async {
             self.scanTimeout?.cancel()
@@ -116,15 +124,18 @@ final class MONTrashManager {
         KXSharedDefaults.post(MONLiteCleanerBridge.liteCleanRequest)
         cleanTimeout?.cancel()
         let timeout = DispatchWorkItem { [weak self] in
-            guard let self, self.trashPhase == .cleaning else { return }
-            self.trashPhase = .scanEnd
-            self.delegate?.cleanDidEnd(0)
+            // Run by DispatchQueue.main.asyncAfter below.
+            MainActor.assumeIsolated {
+                guard let self, self.trashPhase == .cleaning else { return }
+                self.trashPhase = .scanEnd
+                self.delegate?.cleanDidEnd(0)
+            }
         }
         cleanTimeout = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.replyTimeout * 5, execute: timeout)
     }
 
-    @objc private func onCleanProgress(_ note: Notification) {
+    @objc nonisolated private func onCleanProgress(_ note: Notification) {
         let value = (note.userInfo?["value"] as? NSNumber)?.floatValue ?? 0
         DispatchQueue.main.async {
             guard self.trashPhase == .cleaning else { return }
@@ -136,7 +147,7 @@ final class MONTrashManager {
         }
     }
 
-    @objc private func onCleanResult(_ note: Notification) {
+    @objc nonisolated private func onCleanResult(_ note: Notification) {
         let size = (note.userInfo?["size"] as? NSNumber)?.uint64Value ?? 0
         DispatchQueue.main.async {
             self.cleanTimeout?.cancel()
@@ -147,7 +158,7 @@ final class MONTrashManager {
         }
     }
 
-    @objc private func onReceiveKoiXCleanerTrashClean(_ note: Notification) {
+    @objc nonisolated private func onReceiveKoiXCleanerTrashClean(_ note: Notification) {
         DispatchQueue.main.async {
             self.trashSize = 0
             self.lastCleanTime = Date().timeIntervalSince1970

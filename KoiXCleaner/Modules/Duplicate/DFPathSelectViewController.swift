@@ -6,6 +6,7 @@ import AppKit
 // (sourceType 2, duplicate files): "add folder" button and the list of chosen folders.
 
 /// Port of KXFolderSelectorDelegate.
+@MainActor
 protocol DFFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
     func duplicateChoosePathChanged(_ path: String, isRemove remove: Bool)

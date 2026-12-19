@@ -379,7 +379,7 @@ enum SCInstallAppHelper {
 // MARK: - KXAppSandboxHelper
 
 final class SCAppSandboxHelper {
-    static let shared = SCAppSandboxHelper()
+    nonisolated(unsafe) static let shared = SCAppSandboxHelper()
     private let lock = NSLock()
 
     private lazy var filePath: String = {
@@ -428,7 +428,7 @@ final class SCAppSandboxHelper {
 /// Lists ~/Library/Caches, the container caches and the temp dir once per scan, then hands
 /// each adapted app its own entries (removing them from the lists).
 final class SCCacheEnumerator {
-    static let shared = SCCacheEnumerator()
+    nonisolated(unsafe) static let shared = SCCacheEnumerator()
     private let lock = NSLock()
     let installBundleDic: [String: String]
     private var libCacheArr: [String] = []

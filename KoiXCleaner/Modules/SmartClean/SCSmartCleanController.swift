@@ -5,6 +5,7 @@ import AppKit
 /// Smart Clean as driven by the KoiX dashboard: the dashboard path of
 /// KXCleanScanViewController (scan / clean state machine) merged with
 /// KXCleanBigViewController (the review outline the dashboard embeds).
+@MainActor
 final class SCSmartCleanController: NSObject {
     /// Called on the main queue whenever `SCCleanerDataCenter.shared.status` changes.
     var dashboardDidChange: (() -> Void)?
@@ -193,8 +194,10 @@ final class SCSmartCleanController: NSObject {
         DispatchQueue.global().async { SCCleanManager.shared.parseCleanXMLItem() }
     }
 
-    @objc private func cleanItemParseEnd(_ notification: Notification) {
-        let array = notification.object as? [SCCategoryItem]
+    // Posted from SCCleanManager's background parse, so this must not assume the main actor.
+    @objc nonisolated private func cleanItemParseEnd(_ notification: Notification) {
+        // Fresh copies made for this notification; only the main queue uses them from here on.
+        nonisolated(unsafe) let array = notification.object as? [SCCategoryItem]
         DispatchQueue.main.async {
             guard let array, !array.isEmpty else { return }
             self.categoryArray = array

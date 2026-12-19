@@ -8,6 +8,7 @@ import QuartzCore
 // NSView+APForwardDraggingDestination for the folder picker.
 
 /// Port of KXFolderSelectorDelegate.
+@MainActor
 protocol PCFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
     func duplicateChoosePathChanged(_ path: String, isRemove remove: Bool)

@@ -8,7 +8,8 @@ enum UNSortType: Int {
 
 /// Port of KXLocalAppListManager: finds installed apps, merges copies sharing a bundle ID,
 /// scans their leftovers concurrently and keeps the list for the Uninstaller.
-final class UNLocalAppListManager {
+/// Thread safety is by hand (`scanLock` / `listLock`), as in the original.
+final class UNLocalAppListManager: @unchecked Sendable {
     static let shared = UNLocalAppListManager()
 
     static let scanTypeAll = 1
@@ -204,10 +205,12 @@ final class UNLocalAppListManager {
             reason = UNUninstallNotice.reasonDel
             appsList = appsList.filter { $0 !== app }
         }
+        // UNLocalApp is shared across the scan threads by design (as in the original).
+        nonisolated(unsafe) let deletedApp = app
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: UNUninstallNotice.listChanged, object: self, userInfo: [
                 UNUninstallNotice.keyListChangedReason: reason,
-                UNUninstallNotice.keyDelItem: app,
+                UNUninstallNotice.keyDelItem: deletedApp,
             ])
         }
     }

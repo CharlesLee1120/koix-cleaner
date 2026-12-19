@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of ToolCongireDelegate: opens the windows the popover hosts in the monitor.
+@MainActor
 protocol MONToolConfigureDelegate: AnyObject {
     func showHardwareWindow()
 }
@@ -31,7 +32,8 @@ final class MONSystemFeatureViewController: NSViewController {
 
     private var upObserver: UUID?
     private var downObserver: UUID?
-    private var monitorObservers: [NSObjectProtocol] = []
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var monitorObservers: [NSObjectProtocol] = []
 
     var upSpeedHistory: MONValueHistory? {
         didSet {
@@ -195,7 +197,8 @@ final class MONSystemFeatureViewController: NSViewController {
         }
     }
 
-    private func updateDiskInfo(with dict: [String: Any]?) {
+    // Called on the posting (background) thread; only the final UI update hops to main.
+    nonisolated private func updateDiskInfo(with dict: [String: Any]?) {
         guard let dict else { return }
         let totalBytes = (dict["total"] as? NSNumber)?.uint64Value ?? (dict["total"] as? UInt64) ?? 0
         let usedBytes = (dict["used"] as? NSNumber)?.uint64Value ?? (dict["used"] as? UInt64) ?? 0
@@ -226,7 +229,7 @@ final class MONSystemFeatureViewController: NSViewController {
 
     // MARK: sensors
 
-    private func receivedTempCpuInfoChanged(_ note: Notification) {
+    nonisolated private func receivedTempCpuInfoChanged(_ note: Notification) {
         let temp = ((note.object as? [String: Any])?["CpuTemp"] as? NSNumber)?.doubleValue ?? 0
         DispatchQueue.main.async {
             self.cpuTemperatureText.textColor = temp < 70 ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
@@ -235,7 +238,7 @@ final class MONSystemFeatureViewController: NSViewController {
         }
     }
 
-    private func receivedFanCpuInfoChanged(_ note: Notification) {
+    nonisolated private func receivedFanCpuInfoChanged(_ note: Notification) {
         var fanSpeed: Float = 0
         if let fans = (note.object as? [String: Any])?["fanArray"] as? [[String: Any]], !fans.isEmpty {
             for fan in fans {

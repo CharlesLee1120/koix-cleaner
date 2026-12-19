@@ -214,6 +214,7 @@ final class PCPhotoCollectionViewHeader: NSView, NSCollectionViewElement {
 
 enum PCBlurView {
     /// Port of +blur:frame:: Gaussian blur (radius 30) of a snapshot of `view`.
+    @MainActor
     static func blur(_ view: NSView, size: NSSize) -> NSImage? {
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
         view.cacheDisplay(in: view.bounds, to: rep)

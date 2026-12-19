@@ -59,7 +59,7 @@ final class HWHardwareModel: HWHardwareBaseModel {
 
 /// Port of HardwareDataCenter.
 final class HWDataCenter {
-    static let shared = HWDataCenter()
+    nonisolated(unsafe) static let shared = HWDataCenter()
 
     private var machineModel = HWMachineModel()
     private var displayModel = HWDisplayModel()

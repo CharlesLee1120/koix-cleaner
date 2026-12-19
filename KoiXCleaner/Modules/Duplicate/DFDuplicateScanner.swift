@@ -80,13 +80,11 @@ final class DFFileScanManager {
 
     func listPathContent(_ paths: [String], delegate managerDelegate: DFFileScanManagerDelegate) {
         // Skip a path when another selected path contains it.
-        var pathArray: [String] = []
-        for path in paths {
-            let included = paths.contains { compare in
+        let pathArray = paths.filter { path in
+            !paths.contains { compare in
                 compare != path && compare.count < path.count
                     && (path as NSString).deletingLastPathComponent.hasPrefix(compare)
             }
-            if !included { pathArray.append(path) }
         }
         let excludeArray = self.excludeArray
         let picturePrefix = "~/Pictures/".stringByExpandingTildeInPathIgnoreSandbox
@@ -360,7 +358,8 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate {
     /// Port of `-insertHashDictionary:process:`.
     private func insertHashDictionary(_ fileList: [DFFileItem], process: Float) {
         guard fileList.count >= 2 else { return }
-        var resultDict: [String: [DFFileItem]] = [:]
+        // Filled from concurrentPerform below; every mutation holds md5Lock.
+        nonisolated(unsafe) var resultDict: [String: [DFFileItem]] = [:]
         let chunkSize = Self.chunkSize
 
         // MD5 of the first 10 MiB, in parallel.

@@ -3,6 +3,7 @@
 import AppKit
 import ServiceManagement
 
+@MainActor
 final class KXAppDelegate: NSObject, NSApplicationDelegate {
     private var splash: NSWindowController?
     private var mainWC: KXMainWindowController { KXMainWindowController.shared }

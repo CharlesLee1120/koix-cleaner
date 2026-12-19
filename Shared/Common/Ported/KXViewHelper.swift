@@ -10,6 +10,7 @@ enum KXFontType {
 }
 
 /// Port of KXUICommon `KXViewHelper` (factory helpers used all over the tool screens).
+@MainActor
 final class KXViewHelper {
     static func createNormalLabel(_ fontSize: CGFloat, fontColor color: NSColor) -> NSTextField {
         createNormalLabel(fontSize, fontColor: color, fonttype: .regular)

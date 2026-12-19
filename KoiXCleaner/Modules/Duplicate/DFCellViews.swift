@@ -3,12 +3,14 @@
 import AppKit
 
 /// Port of CheckBoxUpdateDelegate.
+@MainActor
 protocol DFCheckBoxUpdateDelegate: AnyObject {
     func updateDupBatchSelectedState(_ item: DFDuplicateBatch, button sender: NSButton)
     func updateDupFileSelectedState(_ item: DFDuplicateFile, button sender: NSButton)
 }
 
 /// Port of ExpandItemDelegate.
+@MainActor
 protocol DFExpandItemDelegate: AnyObject {
     func expandOrCollapseItem(_ item: DFDuplicateBatch)
 }

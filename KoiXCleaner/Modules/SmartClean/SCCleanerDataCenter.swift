@@ -20,7 +20,8 @@ enum SCCleanResultType: Int {
 
 /// Port of libcleaner/data/KXCleanerDataCenter (+KXCleanPatch): the shared scan state and the
 /// KoiXClean.db database that remembers the user's selections.
-final class SCCleanerDataCenter {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class SCCleanerDataCenter: @unchecked Sendable {
     static let shared = SCCleanerDataCenter()
 
     // MARK: State used by the dashboard

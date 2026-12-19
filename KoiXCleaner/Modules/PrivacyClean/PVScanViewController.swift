@@ -143,18 +143,20 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
 
     // MARK: PVScanDelegate
 
-    func scanStart() {
+    nonisolated func scanStart() {
         DispatchQueue.main.async { self.scanProgressView.value = 0 }
     }
 
-    func scanEnd(_ privacyData: PVPrivacyData?) {
+    nonisolated func scanEnd(_ privacyData: PVPrivacyData?) {
+        // The scanner is done with the result; from here on only the main thread uses it.
+        nonisolated(unsafe) let result = privacyData
         DispatchQueue.main.async {
             self.process = 1.0
-            self.resultData = privacyData
+            self.resultData = result
         }
     }
 
-    func scanProcess(_ processValue: Double, text progressText: String?) {
+    nonisolated func scanProcess(_ processValue: Double, text progressText: String?) {
         DispatchQueue.main.async {
             self.process = Float(processValue)
             if let progressText { self.scanProgressTextField.stringValue = progressText }

@@ -21,6 +21,7 @@ class SASpaceBaseViewController: NSViewController {
     }
 }
 
+@MainActor
 protocol SASpaceMainViewControllerDelegate: AnyObject {
     func spaceMainViewControllerEnd(_ topItem: SAItem?)
 }
@@ -308,7 +309,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
 
     // MARK: SAFileScanManagerDelegate
 
-    func progressRate(_ value: Float, progressStr path: String) {
+    nonisolated func progressRate(_ value: Float, progressStr path: String) {
         let valueNew = min(value, 1)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -317,7 +318,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         }
     }
 
-    func end() {
+    nonisolated func end() {
         DispatchQueue.main.async { [weak self] in self?.stopScanTimer() }
         if scanManager.isCancel {
             DispatchQueue.main.async { [weak self] in

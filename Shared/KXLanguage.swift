@@ -43,7 +43,7 @@ enum KXLanguage {
 
     static var isChinese: Bool { current == "zh-Hans" }
 
-    private static var cachedBundle: (String, Bundle)?
+    private nonisolated(unsafe) static var cachedBundle: (String, Bundle)?
 
     /// Bundle for the resolved language's lproj (falls back to main bundle).
     static var bundle: Bundle {

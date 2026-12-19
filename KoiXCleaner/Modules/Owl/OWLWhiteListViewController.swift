@@ -427,7 +427,8 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
 
 /// Port of OwlWhiteListViewController: the allow list (706 x 372).
 final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource {
-    var selectWindowController: OWLChildWindowController?
+    // Also read by the nonisolated deinit.
+    nonisolated(unsafe) var selectWindowController: OWLChildWindowController?
 
     private let frame: NSRect
     private lazy var titleContainer = NSView(frame: NSRect(x: 0, y: frame.height - OWLUI.titleViewHeight,
@@ -455,7 +456,12 @@ final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegat
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        selectWindowController?.close()
+        let controller = selectWindowController
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { controller?.close() }
+        } else {
+            DispatchQueue.main.async { controller?.close() }
+        }
     }
 
     override func loadView() {

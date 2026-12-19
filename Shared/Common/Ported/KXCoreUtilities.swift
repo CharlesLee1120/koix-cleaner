@@ -69,7 +69,7 @@ final class KXFullDiskAccessManager {
 
 /// Security-scoped bookmarks stored in the standard user defaults keyed by path.
 final class KXBookMark {
-    static let shared = KXBookMark()
+    nonisolated(unsafe) static let shared = KXBookMark()
     static func defaultShareBookmark() -> KXBookMark { shared }
 
     @discardableResult

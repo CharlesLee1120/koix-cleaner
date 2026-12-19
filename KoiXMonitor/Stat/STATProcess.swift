@@ -9,8 +9,8 @@ import AppKit
 /// like the daemon did when task_for_pid failed.
 enum STATProcess {
     private static let lock = NSLock()
-    private static var previous: [Int32: STATProcessInfoData] = [:]
-    private static var userNames: [uid_t: String] = [:]
+    private nonisolated(unsafe) static var previous: [Int32: STATProcessInfoData] = [:]
+    private nonisolated(unsafe) static var userNames: [uid_t: String] = [:]
     private static let queue = DispatchQueue(label: "org.koix.cleaner.monitor.processinfo", qos: .utility)
 
     /// Sync, user space.
@@ -164,7 +164,7 @@ enum STATNetTop {
 /// `calculateNetworkSpeed()` returns the speeds computed from the two latest finished runs
 /// without blocking. The first calls return an empty dictionary, like the original's first call.
 final class STATNetworkSpeedCalculator {
-    static let shared = STATNetworkSpeedCalculator()
+    nonisolated(unsafe) static let shared = STATNetworkSpeedCalculator()
 
     private var previous: [Int32: [String: Double]]?
     private var lastUpdateTime: TimeInterval = 0
@@ -325,7 +325,8 @@ final class STATSampleStorage {
 
 /// Every 5 s, the resident memory of each process aggregated with all its descendants
 /// (the "real memory" of Activity Monitor). Only `pid` and `resident_size` are filled.
-final class STATMemoryTop {
+/// `timer` is only touched on the main thread and `_topMemoryArray` only under `lock`.
+final class STATMemoryTop: @unchecked Sendable {
     static let shared = STATMemoryTop()
 
     private var timer: Timer?

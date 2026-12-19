@@ -12,6 +12,8 @@ import UserNotifications
 /// - the main app's Owl window calls `loadData()` and edits switches / the allow list.
 /// The two share `~/Library/Application Support/org.koix.cleaner/Owl/owl.db` and tell each
 /// other about changes with the `OWLDistributed` notifications.
+// Events are funnelled to the main thread (KXMain); all state lives there.
+@MainActor
 final class OWLManager: NSObject {
     static let shared = OWLManager()
 
@@ -471,7 +473,7 @@ final class OWLManager: NSObject {
     }
 
     /// May be nil; reads the offline log asynchronously.
-    func getFrontMostAppBundleId(completion: @escaping (String?) -> Void) {
+    func getFrontMostAppBundleId(completion: @escaping @MainActor @Sendable (String?) -> Void) {
         if let avMonitor { avMonitor.updateFrontMostWindow(completion: completion) } else { completion(nil) }
     }
 

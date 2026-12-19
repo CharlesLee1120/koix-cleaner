@@ -22,7 +22,8 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     private var memCountText: NSTextField?
     private var memReleaseImageView: NSImageView?
     private var memTipsText: NSTextField?
-    private var memReleaseTimer: Timer?
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var memReleaseTimer: Timer?
     private var memRadianOffset = 0
     private var trashCountText: NSTextField?
     private var trashCleanedCountText: NSTextField?
@@ -42,7 +43,9 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     func startMonitor() {
         stopMonitor()
         memoryObserver = NotificationCenter.default.addObserver(forName: STATNotification.memory, object: nil, queue: nil) { [weak self] note in
-            self?.receivedRAMInfoChanged(note)
+            // Posted from the stats thread with a fresh payload that nobody mutates afterwards.
+            nonisolated(unsafe) let note = note
+            DispatchQueue.main.async { self?.receivedRAMInfoChanged(note) }
         }
     }
 

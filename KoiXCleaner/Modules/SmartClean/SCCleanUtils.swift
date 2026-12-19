@@ -83,8 +83,8 @@ enum SCFileAttributesTool {
     }
 
     private static let regexLock = NSLock()
-    private static var predicates: [String: NSPredicate] = [:]
-    private static var invalidPatterns: Set<String> = []
+    private nonisolated(unsafe) static var predicates: [String: NSPredicate] = [:]
+    private nonisolated(unsafe) static var invalidPatterns: Set<String> = []
 
     /// Whole-string ICU regex match (`SELF MATCHES`), false for invalid patterns.
     static func assertRegex(_ regexString: String?, matchStr str: String?) -> Bool {
@@ -127,7 +127,7 @@ enum SCFileAttributesTool {
 // MARK: - KXScanFileSizeCacheManager
 
 final class SCScanFileSizeCacheManager {
-    static let manager = SCScanFileSizeCacheManager()
+    nonisolated(unsafe) static let manager = SCScanFileSizeCacheManager()
     private var dict: [String: UInt64]?
     private var rwlock = pthread_rwlock_t()
 
@@ -328,7 +328,7 @@ enum SCCleanUtils {
     }
 
     private static let cacheLock = NSLock()
-    private static var cachePathDict: [String: [String]]?
+    private nonisolated(unsafe) static var cachePathDict: [String: [String]]?
 
     static func setScanCacheResult(_ dict: [String: [String]]) {
         cacheLock.lock()
@@ -397,11 +397,11 @@ enum SCCleanUtils {
 /// home and the user's SystemTempDir root.
 enum SCCleanPathAllowlist {
     private static let lock = NSLock()
-    private static var prefixes: [String] = []
-    private static var home: String?
-    private static var tempRoot: String?
-    private static var droppedParents: Set<String> = []
-    private static var loggedEmptyAllowlist = false
+    private nonisolated(unsafe) static var prefixes: [String] = []
+    private nonisolated(unsafe) static var home: String?
+    private nonisolated(unsafe) static var tempRoot: String?
+    private nonisolated(unsafe) static var droppedParents: Set<String> = []
+    private nonisolated(unsafe) static var loggedEmptyAllowlist = false
     private static let maxDroppedParentLogs = 20
 
     static func canonicalPath(_ path: String?) -> String? {

@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of HardwareCellViewDelegate.
+@MainActor
 protocol HWHardwareCellViewDelegate: AnyObject {
     func hardwareCellViewDidSpaceButton()
 }

@@ -4,7 +4,7 @@ import Foundation
 
 /// Port of McMonitorFuction: builds the stat dictionaries with the original keys.
 final class STATMonitorFunction {
-    static let shared = STATMonitorFunction()
+    nonisolated(unsafe) static let shared = STATMonitorFunction()
 
     private let lock = NSLock()
     private var cpuInfo: STATCpuInfo?
@@ -108,7 +108,7 @@ final class STATMonitorFunction {
 /// NotificationCenter.default (STATNotification.*), only for the items shown in the status bar
 /// (trayType, KXStatusType bits) or when the tray page is open. Network is always collected.
 final class STATMonitor {
-    static let shared = STATMonitor()
+    nonisolated(unsafe) static let shared = STATMonitor()
 
     private let refreshInterval: TimeInterval = 2
     private let loopQueue = DispatchQueue(label: "org.koix.cleaner.monitor.loopgetdataqueue")

@@ -293,7 +293,7 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
 // MARK: - KXXMLParseManager
 
 final class SCXMLParseManager: SCXMLParseDelegate {
-    static let shared = SCXMLParseManager()
+    nonisolated(unsafe) static let shared = SCXMLParseManager()
 
     private let lock = NSRecursiveLock()
     private var filterDict: [String: SCFilterItem] = [:]

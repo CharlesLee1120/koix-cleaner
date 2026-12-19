@@ -46,7 +46,7 @@ final class BFLargeOldResultRoot: NSObject {
 
 /// Port of KXLargeOldManager (singleton released by `destroyManager()` when the window closes).
 final class BFLargeOldManager {
-    private static var instance: BFLargeOldManager?
+    private nonisolated(unsafe) static var instance: BFLargeOldManager?
     private static let instanceLock = NSLock()
 
     static func sharedManager() -> BFLargeOldManager {
@@ -257,7 +257,8 @@ final class BFLargeOldManager {
     /// Finder AppleScript path); `block` runs on the main queue with (progress, path).
     /// Blocks until every file has been handled.
     @discardableResult
-    func removeResultItem(_ itemArray: [BFLargeOldResultItem], block: @escaping (Float, String) -> Void) -> UInt64 {
+    /// `block` is called on the main queue.
+    func removeResultItem(_ itemArray: [BFLargeOldResultItem], block: @escaping @MainActor @Sendable (Float, String) -> Void) -> UInt64 {
         isStop = false
         let removePathArray = itemArray.map { $0.filePath }
         let removeSize = itemArray.reduce(UInt64(0)) { $0 + $1.fileSize }

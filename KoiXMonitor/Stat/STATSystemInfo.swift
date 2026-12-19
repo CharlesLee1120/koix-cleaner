@@ -163,7 +163,7 @@ final class STATMemoryInfo {
     private var lastUpdateTime: Double = 0
     private var oldPagein: UInt64 = 0
     private var oldPageout: UInt64 = 0
-    private static var totalMemory: UInt64 = 0
+    private nonisolated(unsafe) static var totalMemory: UInt64 = 0
 
     init() {
         _ = updatePhysMemInfo()

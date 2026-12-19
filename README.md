@@ -7,7 +7,7 @@ KoiX Cleaner 的 Swift 重写版。功能与界面与 Objective-C 版本（[koix
 - 应用名称：KoiX Cleaner
 - Bundle ID：`org.koix.cleaner`（状态栏：`org.koix.cleaner.monitor`）
 - 最低系统：macOS 13
-- 语言：Swift 5 + AppKit，无第三方依赖
+- 语言：Swift 6（语言模式 6，严格并发检查）+ AppKit，无第三方依赖
 
 ## 功能
 1. 智能清理：按规则库扫描缓存、日志等，可逐项勾选后清理。

@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of KXWindowDelegate.
+@MainActor
 protocol KXWindowDelegate: AnyObject {
     func windowWillDismiss(_ identifier: String)
 }

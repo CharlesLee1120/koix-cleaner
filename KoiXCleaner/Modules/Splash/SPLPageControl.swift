@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of BFPageControlDelegate.
+@MainActor
 protocol SPLPageControlDelegate: AnyObject {
     func pageControl(_ pageControl: SPLPageControl, didSelectPageAt index: Int)
 }

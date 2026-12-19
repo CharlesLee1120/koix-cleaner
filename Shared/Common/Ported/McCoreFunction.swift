@@ -66,7 +66,7 @@ final class McProcessInfoData: NSObject {
 /// user (FileManager / NSWorkspace / Process) and fall back to `KXPrivileged` (one admin prompt
 /// per batch) when root is required. Async variants call back on a background queue.
 final class McCoreFunction {
-    static let shared = McCoreFunction()
+    nonisolated(unsafe) static let shared = McCoreFunction()
     /// Original `+shareCoreFuction`.
     static func shareCoreFuction() -> McCoreFunction { shared }
 

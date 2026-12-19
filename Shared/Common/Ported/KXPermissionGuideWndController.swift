@@ -34,7 +34,8 @@ class KXPermissionGuideWndController: NSWindowController {
 
     private var centerPoint: CGPoint
     private var guideImageViewHeight: Int
-    private var closeObserver: NSObjectProtocol?
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var closeObserver: NSObjectProtocol?
 
     init(paraentCenterPos centerPos: CGPoint, title: String, descText desc: String, image: NSImage?, guideImageViewHeight height: Int = 410) {
         centerPoint = centerPos

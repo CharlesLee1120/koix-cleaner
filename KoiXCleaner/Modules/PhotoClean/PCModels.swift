@@ -206,7 +206,7 @@ enum PCFileManagerHelper {
 /// Port of KXSimilarPhotoDataCenter (FMDB → SQLite3): caches comparison results per
 /// minute group, keyed by the md5 of the group's paths.
 final class PCSimilarPhotoDataCenter {
-    static let shared = PCSimilarPhotoDataCenter()
+    nonisolated(unsafe) static let shared = PCSimilarPhotoDataCenter()
     private let lock = NSLock()
 
     private init() {

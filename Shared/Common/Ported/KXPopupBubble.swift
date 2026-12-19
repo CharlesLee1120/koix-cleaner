@@ -310,6 +310,7 @@ struct KXPopupBubbleAutoCloseType: OptionSet {
 
 /// Port of `KXPopupBubble`: shows `contentView` (or `viewController.view`) in a bubble window
 /// attached to a parent window, pointing at a point, with fade in/out.
+@MainActor
 class KXPopupBubble: NSObject, NSAnimationDelegate {
     private let bubbleView = KXPopupBubbleView(frame: .zero)
     let bubbleWindow: NSWindow
@@ -443,10 +444,14 @@ class KXPopupBubble: NSObject, NSAnimationDelegate {
         positioningWindow?.addChildWindow(bubbleWindow, ordered: .above)
     }
 
-    func animationDidEnd(_ animation: NSAnimation) {
-        if animation === dismissAnimation {
-            finishDismiss()
-            animationCompletion?(self)
+    // The animations run `.nonblocking`, so NSAnimation calls back on the main run loop.
+    nonisolated func animationDidEnd(_ animation: NSAnimation) {
+        let ended = ObjectIdentifier(animation)
+        MainActor.assumeIsolated {
+            if let dismissAnimation, ObjectIdentifier(dismissAnimation) == ended {
+                finishDismiss()
+                animationCompletion?(self)
+            }
         }
     }
 

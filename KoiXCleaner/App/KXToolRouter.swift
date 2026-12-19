@@ -3,6 +3,7 @@
 import AppKit
 
 /// Keeps one controller per tool alive until its window closes.
+@MainActor
 final class KXToolRouter: KXWindowDelegate {
     static let shared = KXToolRouter()
 

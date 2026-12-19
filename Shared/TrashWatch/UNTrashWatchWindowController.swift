@@ -247,6 +247,7 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
 
 // MARK: - McUninstallSelectedViewController
 
+@MainActor
 protocol UNTrashSelectedDelegate: AnyObject {
     func selectedDidCancel(_ viewController: UNTrashSelectedViewController)
     func selectedDidDone(_ viewController: UNTrashSelectedViewController, soft: UNLocalApp)

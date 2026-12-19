@@ -1,6 +1,8 @@
 // KoiX Cleaner
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
+// LSSharedFileList globals predate Swift concurrency annotations.
+@preconcurrency import CoreServices
 import Security
 
 // Helpers used by the leftover scanner (UNLocalApp). Ports of KXSearchPath,
@@ -220,9 +222,9 @@ final class UNPkgFileNode {
 }
 
 final class UNPkgUninstallManager {
-    static let shared = UNPkgUninstallManager()
+    nonisolated(unsafe) static let shared = UNPkgUninstallManager()
     private static let lock = NSLock()
-    private static var notSystemPkgList: [String]?
+    private nonisolated(unsafe) static var notSystemPkgList: [String]?
 
     /// Only a few known apps are handled with pkgutil receipts (NTFS for Mac, BeeCut, Cisco AnyConnect).
     func provider(forAppBundleId appBundleId: String?) -> UNPkgUninstallProvider? {
@@ -448,7 +450,7 @@ final class UNUninstallRule {
 }
 
 final class UNUninstallXMLParseManager: NSObject, XMLParserDelegate {
-    static let shared = UNUninstallXMLParseManager()
+    nonisolated(unsafe) static let shared = UNUninstallXMLParseManager()
     private let lock = NSLock()
     private var items: [UNUninstallRule] = []
     private var current: UNUninstallRule?

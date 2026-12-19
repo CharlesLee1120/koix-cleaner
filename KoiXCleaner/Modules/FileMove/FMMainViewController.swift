@@ -661,7 +661,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
 
     // MARK: - FMFileMoveManagerDelegate (manager queue)
 
-    func fileMoveManagerScan(_ path: String?, size: Int64) {
+    nonisolated func fileMoveManagerScan(_ path: String?, size: Int64) {
         currentTotalSize += size
         var value = Double(currentTotalSize) / Double(max(1, totalSize))
         if value >= 1 { value = 1 }
@@ -678,7 +678,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         }
     }
 
-    func fileMoveManagerScanFinished() {
+    nonisolated func fileMoveManagerScanFinished() {
         let apps = manager.appArr
         // Total size computed in the module (sum of every category).
         var computedTotal: Int64 = 0

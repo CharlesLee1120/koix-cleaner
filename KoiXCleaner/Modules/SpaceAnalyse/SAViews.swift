@@ -325,9 +325,13 @@ final class SASpaceTableRowView: NSTableRowView {
 
 // MARK: - KXSpaceView (one treemap tile)
 
+@MainActor
+
 protocol SASpaceViewDelegate: AnyObject {
     func spaceViewMouseDown(_ view: SASpaceView)
 }
+
+@MainActor
 
 protocol SASpaceViewMoveDelegate: AnyObject {
     func spaceViewMouse(_ item: SAItem?)
@@ -832,12 +836,17 @@ final class SAScrollingTextField: NSTextField, CAAnimationDelegate {
         secondLayer.add(second, forKey: "frameAnimation")
     }
 
-    func animationDidStop(_ anim: CAAnimation, finished flag: Bool) {
-        guard flag, (anim.value(forKey: "targetLayer") as AnyObject?) === secondLayer else { return }
-        scrolling = false
-        maskLayer.locations = [0, 0, 0.95, 1]
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-            self?.updateLayerFrames()
+    // Core Animation calls its delegate on the main thread.
+    nonisolated func animationDidStop(_ anim: CAAnimation, finished flag: Bool) {
+        guard flag, let target = anim.value(forKey: "targetLayer") as AnyObject? else { return }
+        let targetID = ObjectIdentifier(target)
+        MainActor.assumeIsolated {
+            guard targetID == ObjectIdentifier(secondLayer) else { return }
+            scrolling = false
+            maskLayer.locations = [0, 0, 0.95, 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                self?.updateLayerFrames()
+            }
         }
     }
 

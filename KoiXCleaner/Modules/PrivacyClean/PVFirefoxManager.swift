@@ -8,9 +8,9 @@ import Foundation
 /// - Passwords: logins.json   - Cookies: cookies.sqlite   - Session: sessionstore.jsonlz4
 /// - AutoComplete: formhistory.sqlite   - Downloads and history: places.sqlite
 final class PVFirefoxManager: PVBaseBrowserManager {
-    static let shared = PVFirefoxManager()
+    nonisolated(unsafe) static let shared = PVFirefoxManager()
 
-    private static var firefoxProfilePath: String?
+    private nonisolated(unsafe) static var firefoxProfilePath: String?
     private static let lock = NSLock()
 
     override func browserDefaultPath() -> String? {

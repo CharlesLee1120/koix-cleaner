@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of KXMonitorController: owns the status item, feeds it with the stats and opens the popover.
+@MainActor
 final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     private static let notchTipKey = "kKXMonitorControllerTip"
 
@@ -22,7 +23,8 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     private var notchTimer: Timer?
     private var diskTimer: Timer?
     private let updateDiskInfoQueue = DispatchQueue(label: "org.koix.cleaner.monitor.updateDiskInfo")
-    private var statObservers: [NSObjectProtocol] = []
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    nonisolated(unsafe) private var statObservers: [NSObjectProtocol] = []
 
     override init() {
         super.init()
@@ -118,7 +120,9 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
         setupStatusItem()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self, self.notchTimer == nil, HWMachineModel.isLiquidScreen() else { return }
-            let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.processAnimate() }
+            let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.processAnimate() }
+            }
             RunLoop.main.add(timer, forMode: .common)
             self.notchTimer = timer
         }
@@ -226,8 +230,11 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     private func startTimerToUpdateDiskInfo() {
         diskTimer?.invalidate()
         let timer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
-            let monitor = STATMonitor.shared
-            if monitor.trayType & KXStatusType.disk != 0 || monitor.isTrayPageOpen { self?.updateDiskInfo() }
+            // Scheduled on RunLoop.main below.
+            MainActor.assumeIsolated {
+                let monitor = STATMonitor.shared
+                if monitor.trayType & KXStatusType.disk != 0 || monitor.isTrayPageOpen { self?.updateDiskInfo() }
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         diskTimer = timer
@@ -257,7 +264,7 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     // MARK: notifications
 
     /// Main app changed the status bar items (KXConstants.Notification.monitorReloadPreferences).
-    @objc private func reloadPreferences(_ note: Notification) {
+    @objc nonisolated private func reloadPreferences(_ note: Notification) {
         DispatchQueue.main.async {
             CFPreferencesAppSynchronize(KXConstants.mainBundleID as CFString)
             let type = KXSharedDefaults.integer(KXPrefKey.showMonitorCfg, default: self.statusInitType)
@@ -266,7 +273,7 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     }
 
     /// Original "StatusChangedNotification" (userInfo["type"]).
-    @objc private func receivedLegacyStatusChanged(_ note: Notification) {
+    @objc nonisolated private func receivedLegacyStatusChanged(_ note: Notification) {
         let type = (note.userInfo?["type"] as? NSNumber)?.intValue
         DispatchQueue.main.async {
             guard let type else { return }
@@ -285,11 +292,11 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
         if type & KXStatusType.disk != 0 { updateDiskInfo() }
     }
 
-    @objc private func receiveDarkModeChanged(_ note: Notification) {
+    @objc nonisolated private func receiveDarkModeChanged(_ note: Notification) {
         DispatchQueue.main.async { self.statusView.onDarkModeChange() }
     }
 
-    @objc private func userChangeLanguage(_ note: Notification) {
+    @objc nonisolated private func userChangeLanguage(_ note: Notification) {
         DispatchQueue.main.async {
             self.isUserChangeLanguage = true
             self.hardwareController?.close()

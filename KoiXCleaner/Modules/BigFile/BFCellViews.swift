@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of RowViewDelegate.
+@MainActor
 protocol BFRowViewDelegate: AnyObject {
     var isPreviewing: Bool { get }
 }

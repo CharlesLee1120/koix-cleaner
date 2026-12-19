@@ -14,6 +14,7 @@ import UserNotifications
 /// If the host installs its own `UNUserNotificationCenter` delegate after `start()`, it
 /// should forward responses with `OWLWatcher.shared.handle(response:completionHandler:)`
 /// and presentation with `OWLWatcher.shared.presentationOptions(for:)`.
+@MainActor
 final class OWLWatcher: NSObject {
     static let shared = OWLWatcher()
 
@@ -51,13 +52,13 @@ final class OWLWatcher: NSObject {
     }
 
     /// Presentation options for an Owl notification, or nil if it isn't one.
-    func presentationOptions(for notification: UNNotification) -> UNNotificationPresentationOptions? {
+    nonisolated func presentationOptions(for notification: UNNotification) -> UNNotificationPresentationOptions? {
         OWLUserNotificationCenter.shared.presentationOptions(for: notification)
     }
 
     /// Handles a response to an Owl notification; returns false if it isn't one.
     @discardableResult
-    func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) -> Bool {
+    nonisolated func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) -> Bool {
         OWLUserNotificationCenter.shared.handle(response: response, completionHandler: completionHandler)
     }
 }

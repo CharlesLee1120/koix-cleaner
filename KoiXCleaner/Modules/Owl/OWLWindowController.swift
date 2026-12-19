@@ -56,7 +56,8 @@ enum OWLUI {
         let center = DistributedNotificationCenter.default()
         var token: NSObjectProtocol?
         var finished = false
-        let finish: (Bool?) -> Void = { result in
+        // Only ever called on the main queue (observer queue .main / main.asyncAfter).
+        nonisolated(unsafe) let finish: (Bool?) -> Void = { result in
             guard !finished else { return }
             finished = true
             if let token { center.removeObserver(token) }
@@ -556,6 +557,8 @@ final class OWLDeviceProtectionSwitchConfig {
         self.on = on
     }
 }
+
+@MainActor
 
 protocol OWLDeviceProtectionSwitchDelegate: AnyObject {
     func owl2DeviceProtectionSwitchValueDidChange(_ config: OWLDeviceProtectionSwitchConfig)

@@ -5,6 +5,8 @@ import AppKit
 // Ports of KXCleanerManager/KXCleanManager, KXRemoveManager and KXCleanerUtils.
 
 /// Port of KXCleanManagerDelegate (all callbacks arrive on the main queue).
+/// Every callback is made on the main queue.
+@MainActor
 protocol SCCleanManagerDelegate: AnyObject {
     func scanCategoryStart(_ item: SCCategoryItem)
     func scanSubCategoryDidStart(_ subItem: SCCategorySubItem)
@@ -29,7 +31,8 @@ extension Notification.Name {
 
 // MARK: - KXCleanManager
 
-final class SCCleanManager: SCScanCategoryDelegate {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class SCCleanManager: SCScanCategoryDelegate, @unchecked Sendable {
     static let shared = SCCleanManager()
 
     private let scanCategory = SCScanCategory()
@@ -258,8 +261,8 @@ final class SCCleanManager: SCScanCategoryDelegate {
 
     // MARK: Clean
 
-    /// Removes the selected results of every category that is not off.
-    @discardableResult
+    /// Removes the selected results of every category that is not off. Main queue only.
+    @MainActor @discardableResult
     func startCleaner() -> Bool {
         lock.lock()
         let categories = categoryDict
@@ -290,25 +293,26 @@ final class SCCleanManager: SCScanCategoryDelegate {
 
     // MARK: SCRemoveManager callbacks (main queue)
 
-    fileprivate func cleanCategoryStart(_ categoryId: String) { delegate?.cleanCategoryStart(category(categoryId)) }
-    fileprivate func cleanCategoryEnd(_ categoryId: String) { delegate?.cleanCategoryEnd(category(categoryId)) }
-    fileprivate func cleanSubCategoryStart(_ id: String) { delegate?.cleanSubCategoryStart(subCategory(id)) }
-    fileprivate func cleanSubCategoryEnd(_ id: String) { delegate?.cleanSubCategoryEnd(subCategory(id)) }
-    fileprivate func cleanFileNums(_ count: Int) { delegate?.cleanFileNums(count) }
-    fileprivate func cleanDidCancel() { delegate?.cleanDidCancel() }
+    @MainActor fileprivate func cleanCategoryStart(_ categoryId: String) { delegate?.cleanCategoryStart(category(categoryId)) }
+    @MainActor fileprivate func cleanCategoryEnd(_ categoryId: String) { delegate?.cleanCategoryEnd(category(categoryId)) }
+    @MainActor fileprivate func cleanSubCategoryStart(_ id: String) { delegate?.cleanSubCategoryStart(subCategory(id)) }
+    @MainActor fileprivate func cleanSubCategoryEnd(_ id: String) { delegate?.cleanSubCategoryEnd(subCategory(id)) }
+    @MainActor fileprivate func cleanFileNums(_ count: Int) { delegate?.cleanFileNums(count) }
+    @MainActor fileprivate func cleanDidCancel() { delegate?.cleanDidCancel() }
 
-    fileprivate func cleanProgressInfo(_ value: Float, categoryKey key: String, path: String?, totalSize: UInt64) {
+    @MainActor fileprivate func cleanProgressInfo(_ value: Float, categoryKey key: String, path: String?, totalSize: UInt64) {
         delegate?.cleanProgressInfo(value, item: category(key), path: path, totalSize: totalSize)
     }
 
-    fileprivate func cleanResultDidEnd(_ totalSize: UInt64, leftSize: UInt64, notCleaned: [String]) {
+    @MainActor fileprivate func cleanResultDidEnd(_ totalSize: UInt64, leftSize: UInt64, notCleaned: [String]) {
         delegate?.cleanResultDidEnd(totalSize, leftSize: leftSize, notCleaned: notCleaned)
     }
 }
 
 // MARK: - KXRemoveManager
 
-final class SCRemoveManager {
+/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+final class SCRemoveManager: @unchecked Sendable {
     fileprivate weak var manager: SCCleanManager?
     private let lock = NSLock()
     private var curRemoveSizeDict: [String: UInt64] = [:]
@@ -478,10 +482,11 @@ final class SCRemoveManager {
                     resultSize = resultItem.resultFileSize()
                 }
                 self.removeItemWithCleanType(array, cleanType: cleanType, item: resultItem)
+                let itemFileSize = resultSize == 0 ? resultItem.resultFileSize() : 0
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
                     self.cleanedItemCount += 1
-                    if resultSize == 0 { self.removeAllSize -= min(self.removeAllSize, resultItem.resultFileSize()) }
+                    if resultSize == 0 { self.removeAllSize -= min(self.removeAllSize, itemFileSize) }
                     let progress = Float(self.cleanedItemCount) / Float(max(totalCount, 1))
                     let total = self.curRemoveSizeDict[subKey] ?? 0
                     self.curRemoveSizeDict[subKey] = total - min(total, resultSize)
@@ -579,6 +584,7 @@ final class SCRemoveManager {
     }
 
     /// Called on the main queue; returns false when nothing will be cleaned.
+    @MainActor
     func startCleaner(_ resultDict: [String: [String: [SCResultItem]]]) -> Bool {
         var total: UInt64 = 0
         curRemoveSizeDict = [:]

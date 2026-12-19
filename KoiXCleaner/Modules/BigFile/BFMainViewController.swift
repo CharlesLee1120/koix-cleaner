@@ -239,7 +239,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
 
     // MARK: BFLargeOldScannerDelegate
 
-    func largeOldFileSearchEnd() {
+    nonisolated func largeOldFileSearchEnd() {
         scanEnd = true
         let manager = BFLargeOldManager.sharedManager()
         let array = largeOldScanner?.result() ?? []
@@ -267,7 +267,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
     }
 
     @discardableResult
-    func progressRate(_ value: Float, path: String?) -> Bool {
+    nonisolated func progressRate(_ value: Float, path: String?) -> Bool {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             if value != 0 { self.scanProgressView.value = value }

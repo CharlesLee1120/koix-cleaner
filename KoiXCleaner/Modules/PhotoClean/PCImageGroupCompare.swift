@@ -197,7 +197,8 @@ enum PCPictureFingerprint {
 /// Port of ImageGroupCompare. Callbacks replace the original notifications
 /// (SimilatorImageScanProgress / SimilatorImageScanPath / ReloadSimilatorImageTableView)
 /// and may be called from any thread.
-final class PCImageGroupCompare {
+/// Runs on a background queue; shared state goes through `state`, timers and callbacks on main.
+final class PCImageGroupCompare: @unchecked Sendable {
     typealias Result = [[String: Any]]
 
     var onProgress: ((Float) -> Void)?

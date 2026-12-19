@@ -66,7 +66,7 @@ struct STATSMCValue {
 /// Port of the SMCOpen / SMCCall2 / SMCGetKeyInfo / SMCReadKey2 helpers.
 /// The SMCKeyData_t struct (80 bytes) is built by hand so the layout is exact.
 final class STATSMC {
-    static let shared = STATSMC()
+    nonisolated(unsafe) static let shared = STATSMC()
 
     private static let structSize = 80
     private static let kernelIndexSMC: UInt32 = 2
@@ -216,7 +216,7 @@ enum STATTemperature {
 
     /// Intel keys: TC0P proximity, TC0D diode, TC0H heatsink, TC0E virtual, TC0F filtered, TCAD package.
     private static let intelKeys = ["TC0P", "TC0D", "TC0H", "TC0E", "TC0F", "TCAD"]
-    private static var intelKeyIndex = 0
+    private nonisolated(unsafe) static var intelKeyIndex = 0
 
     private static let keysM1Early = ["Tc0a", "Tc0b", "Tc0x", "Tc0z", "Tc7a", "Tc7b", "Tc7x", "Tc7z", "Tc8a", "Tc8b", "Tc9a", "Tc9b", "Tc9x", "Tc9z"]
     private static let keysM1 = ["Tp09", "Tp0T", "Tp01", "Tp05", "Tp0D", "Tp0H", "Tp0L", "Tp0P", "Tp0X", "Tp0b", "Tg05", "Tg0D", "Tg0L", "Tg0T"]
@@ -226,8 +226,8 @@ enum STATTemperature {
     private static let keysM4 = ["Te05", "Te09", "Te0H", "Te0S", "Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e"]
     private static let keysM5 = ["Te04", "Te08", "Te0C", "Te0R", "Tp00", "Tp04", "Tp0C", "Tp0G", "Tp0O", "Tp0R", "Tp0X", "Tp0a", "Tp0p", "Tp0u", "Tp0y"]
 
-    private static var discovered = false
-    private static var discoveredKeys: [String] = []
+    private nonisolated(unsafe) static var discovered = false
+    private nonisolated(unsafe) static var discoveredKeys: [String] = []
 
     /// Port of CmcGetCpuTemperature (Intel keys first, then the Apple silicon path).
     static func cpuTemperature() -> Double? {
@@ -311,7 +311,7 @@ enum STATTemperature {
 // MARK: - Fans (CmcFan)
 
 enum STATFan {
-    private static var errorReports = 2
+    private nonisolated(unsafe) static var errorReports = 2
 
     /// Port of CmcGetFanCount (FNum, ui8).
     static func fanCount() -> Int {
@@ -378,7 +378,7 @@ enum STATHIDTemperature {
                    copyProperty: copyProperty, copyEvent: copyEvent, getFloat: getFloat)
     }()
 
-    private static var client: UnsafeMutableRawPointer?
+    private nonisolated(unsafe) static var client: UnsafeMutableRawPointer?
 
     /// name -> °C for every temperature sensor (PrimaryUsagePage 0xff00, PrimaryUsage 5).
     static func readSensors() -> [String: Double] {

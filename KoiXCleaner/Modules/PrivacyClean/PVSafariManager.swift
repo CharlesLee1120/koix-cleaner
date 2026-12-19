@@ -5,7 +5,7 @@ import Foundation
 /// Port of SafariPrivacyDataManager (latest version, f046690: the session / autofill items only
 /// depend on Full Disk Access being granted).
 final class PVSafariManager: PVBaseBrowserManager {
-    static let shared = PVSafariManager()
+    nonisolated(unsafe) static let shared = PVSafariManager()
 
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Safari" }
 

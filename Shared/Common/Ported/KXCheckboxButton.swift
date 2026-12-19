@@ -17,7 +17,8 @@ class KXImageCheckbox: NSButton {
 
     fileprivate var mouseEnter = false
     fileprivate var mouseDown = false
-    private var eventMonitor: Any?
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var eventMonitor: Any?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)

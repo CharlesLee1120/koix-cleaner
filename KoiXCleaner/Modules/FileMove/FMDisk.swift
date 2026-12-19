@@ -23,7 +23,7 @@ final class FMDisk: NSObject {
     var mountPath: String?
 
     /// All known disks (port of `uniqueDisks`).
-    fileprivate static var uniqueDisks: [FMDisk] = []
+    fileprivate nonisolated(unsafe) static var uniqueDisks: [FMDisk] = []
 
     static func uniqueDisk(for diskRef: DADisk, create: Bool) -> FMDisk? {
         let hash = Int(bitPattern: UInt(CFHash(diskRef)))
@@ -118,8 +118,8 @@ final class FMDisk: NSObject {
 
 /// Port of InitializeDiskArbitration / UnregisterDiskCallback and the three DA callbacks.
 enum FMDiskArbitration {
-    private static var session: DASession?
-    private static var isInitialized = false
+    private nonisolated(unsafe) static var session: DASession?
+    private nonisolated(unsafe) static var isInitialized = false
 
     static func initialize() {
         if isInitialized { return }

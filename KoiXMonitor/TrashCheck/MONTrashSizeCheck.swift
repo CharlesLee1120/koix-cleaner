@@ -8,7 +8,9 @@ import CoreServices
 /// The original ran from a launchd agent watching ~/.Trash ("trashChanged" argument) and posted
 /// NOTIFICATION_TRASH_SIZE_OVER_THRESHOLD to the running monitor. Here an FSEvents stream on
 /// ~/.Trash runs the same check inside the monitor and shows the window directly.
-final class MONTrashSizeWatch {
+///
+/// `stream` / `onOverThreshold` are set on the main thread, the checks run on `queue`.
+final class MONTrashSizeWatch: @unchecked Sendable {
     static let shared = MONTrashSizeWatch()
 
     private let queue = DispatchQueue(label: "org.koix.cleaner.monitor.trashSizeCheck")

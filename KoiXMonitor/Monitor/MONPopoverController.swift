@@ -3,6 +3,7 @@
 import AppKit
 
 /// Port of KXMonitorPoppverController: the KXPopupBubble under the status item hosting the tabs.
+@MainActor
 final class MONPopoverController: NSObject {
     private(set) var bubble: KXPopupBubble!
     private(set) var tabViewController: MONTabController!
@@ -24,7 +25,8 @@ final class MONPopoverController: NSObject {
         setupBubble()
     }
 
-    deinit { stopObservingBubbleWindow() }
+    // deinit is nonisolated; dropping every observation of self is what stopObservingBubbleWindow() did.
+    deinit { NotificationCenter.default.removeObserver(self) }
 
     @discardableResult
     private func setupBubble() -> KXPopupBubble {

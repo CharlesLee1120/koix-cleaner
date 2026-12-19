@@ -1,6 +1,8 @@
 // KoiX Cleaner
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
+// LSSharedFileList globals predate Swift concurrency annotations.
+@preconcurrency import CoreServices
 import ServiceManagement
 
 // Port of KXAppLoginItemManage (KXLoginItemManager, KXBaseLoginItem, KXAppLoginItem,
@@ -19,7 +21,7 @@ enum LILaunchServiceDomainType {
 
 /// Port of KXLoginItemCacheHelper: "disabled by user" flags kept in the app's user defaults.
 final class LILoginItemCacheHelper {
-    static let shared = LILoginItemCacheHelper()
+    nonisolated(unsafe) static let shared = LILoginItemCacheHelper()
     private var dict: [String: [String: Any]] = [:]
     private let lock = NSLock()
 
@@ -155,7 +157,7 @@ final class LILocalApp {
 /// Port of KXLocalAppHelper: apps under /Applications, ~/Applications, ~/Downloads, ~/Desktop, ~/Documents
 /// (read once per process, like the original singleton).
 final class LILocalAppHelper {
-    static let shared = LILocalAppHelper()
+    nonisolated(unsafe) static let shared = LILocalAppHelper()
     private let scanPaths = ["/Applications", UNPath.expand("~/Applications"), UNPath.expand("~/Downloads"),
                              UNPath.expand("~/Desktop"), UNPath.expand("~/Documents")]
     private(set) lazy var localApps: [LILocalApp] = {
@@ -205,7 +207,7 @@ final class LILocalAppHelper {
 /// Port of KXLoginItemManager; the delegate methods of KXLoginItemManageViewController are folded in
 /// (system launchd items go through McCoreFunction / KXPrivileged).
 final class LILoginItemManager {
-    static let shared = LILoginItemManager()
+    nonisolated(unsafe) static let shared = LILoginItemManager()
 
     /// FinalShell's bundle ID is just "st".
     private static let finalShellBundleId = "st"

@@ -22,6 +22,7 @@ enum KXBubbleArrowDirection: UInt {
 }
 
 /// Port of `KXBubbleProtocol`.
+@MainActor
 protocol KXBubbleProtocol: AnyObject {
     var style: KXBubbleStyle { get set }
     var arrowDirection: KXBubbleArrowDirection { get set }

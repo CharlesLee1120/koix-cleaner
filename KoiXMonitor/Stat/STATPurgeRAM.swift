@@ -9,7 +9,7 @@ import Foundation
 /// Blocking: call off the main thread.
 enum STATPurgeRAM {
     private static let lock = NSLock()
-    private static var lastPurge: TimeInterval = 0
+    private nonisolated(unsafe) static var lastPurge: TimeInterval = 0
 
     /// Returns the number of bytes that became free (0 if none or rate limited to once every 10 s).
     @discardableResult

@@ -264,12 +264,14 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
     private var scrollHeight: NSLayoutConstraint?
 
     private var selectedAppArray: [FMAppCategoryItem] = []
-    private var wechatViewItem: FMProcessCellViewItem?
-    private var qqViewItem: FMProcessCellViewItem?
-    private var wecomViewItem: FMProcessCellViewItem?
+    // Set up on the main thread before moving starts, then updated from the manager queue
+    // (the cells refresh through KXMain), as in the original.
+    nonisolated(unsafe) private var wechatViewItem: FMProcessCellViewItem?
+    nonisolated(unsafe) private var qqViewItem: FMProcessCellViewItem?
+    nonisolated(unsafe) private var wecomViewItem: FMProcessCellViewItem?
 
     /// Milliseconds; throttles updates.
-    private var lastUpdateCellTime: Int64 = 0
+    nonisolated(unsafe) private var lastUpdateCellTime: Int64 = 0
     private var displayMovedFileSize: Int64 = 0
 
     override func loadView() {
@@ -449,11 +451,11 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
 
     // MARK: - FMFileMoveManagerDelegate (manager queue)
 
-    func fileMoveManager(_ manager: FMFileMoveManager, startMovingAppCategoryType type: FMAppCategoryItemType) {
+    nonisolated func fileMoveManager(_ manager: FMFileMoveManager, startMovingAppCategoryType type: FMAppCategoryItemType) {
         viewItem(with: type)?.status = .moving
     }
 
-    func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingAppCategoryType type: FMAppCategoryItemType,
+    nonisolated func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingAppCategoryType type: FMAppCategoryItemType,
                          appMoveFailedFileSize: Int64) {
         guard let viewItem = viewItem(with: type) else { return }
         if appMoveFailedFileSize == 0 {
@@ -464,7 +466,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
         }
     }
 
-    func fileMoveManager(_ manager: FMFileMoveManager, updateMovedFileSize movedFileSize: Int64, totalFileSize: Int64) {
+    nonisolated func fileMoveManager(_ manager: FMFileMoveManager, updateMovedFileSize movedFileSize: Int64, totalFileSize: Int64) {
         let currentTime = Int64(Date().timeIntervalSince1970 * 1000)
         if abs(lastUpdateCellTime - currentTime) < 20 { return }
         DispatchQueue.main.async {
@@ -472,7 +474,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
         }
     }
 
-    func fileMoveManager(_ manager: FMFileMoveManager, movingFileName fileName: String, filePath: String,
+    nonisolated func fileMoveManager(_ manager: FMFileMoveManager, movingFileName fileName: String, filePath: String,
                          fileSize: Int64, appCategoryType type: FMAppCategoryItemType) {
         let currentTime = Int64(Date().timeIntervalSince1970 * 1000)
         if abs(lastUpdateCellTime - currentTime) < 20 { return }
@@ -483,9 +485,10 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
         viewItem.movingFileImage = NSWorkspace.shared.icon(forFile: filePath)
     }
 
-    func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingSuccessfully isSucceed: Bool) {
+    nonisolated func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingSuccessfully isSucceed: Bool) {
+        let selectedFileSize = manager.selectedFileSize
         DispatchQueue.main.async {
-            self.updateHeaderView(movedFileSize: manager.selectedFileSize, totalFileSize: manager.selectedFileSize)
+            self.updateHeaderView(movedFileSize: selectedFileSize, totalFileSize: selectedFileSize)
             (self.view.window?.windowController as? FMWindowController)?.showResultView(successStatus: isSucceed)
         }
     }
@@ -509,7 +512,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
 
     // MARK: - Private
 
-    private func viewItem(with type: FMAppCategoryItemType) -> FMProcessCellViewItem? {
+    nonisolated private func viewItem(with type: FMAppCategoryItemType) -> FMProcessCellViewItem? {
         switch type {
         case .qq: return qqViewItem
         case .weChat: return wechatViewItem

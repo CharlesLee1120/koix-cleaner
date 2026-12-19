@@ -49,24 +49,25 @@ enum MONConst {
 func MONL(_ key: String) -> String { KXL(key, MONConst.table) }
 
 /// Launches / talks to the main app "KoiX Cleaner".
+@MainActor
 enum MONMainApp {
     /// KoiX Cleaner.app/Contents/Library/LoginItems/KoiXMonitor.app → KoiX Cleaner.app (4 levels up),
     /// falling back to Launch Services.
-    static var bundleURL: URL? {
+    nonisolated static var bundleURL: URL? {
         var url = Bundle.main.bundleURL
         for _ in 0..<4 { url.deleteLastPathComponent() }
         if Bundle(url: url)?.bundleIdentifier == KXConstants.mainBundleID { return url }
         return NSWorkspace.shared.urlForApplication(withBundleIdentifier: KXConstants.mainBundleID)
     }
 
-    static var runningApp: NSRunningApplication? {
+    nonisolated static var runningApp: NSRunningApplication? {
         NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.mainBundleID).first
     }
 
-    static var isRunning: Bool { runningApp != nil }
+    nonisolated static var isRunning: Bool { runningApp != nil }
 
     /// Launches (or activates) the main app with optional command line arguments.
-    static func launch(arguments: [String] = [], completion: ((Bool) -> Void)? = nil) {
+    static func launch(arguments: [String] = [], completion: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         guard let url = bundleURL else {
             NSLog("[KoiXMonitor] main app not found")
             completion?(false)

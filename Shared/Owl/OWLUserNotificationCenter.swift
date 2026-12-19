@@ -17,8 +17,10 @@ struct OWLNotificationAction {
 /// that was installed before it, so other modules of the same process keep working. A host
 /// that installs its own delegate later can forward Owl responses through
 /// `handle(response:completionHandler:)` / `presentationOptions(for:)`.
+/// State lives on the main thread; the system delegate callbacks hop there.
+@MainActor
 final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegate {
-    static let shared = OWLUserNotificationCenter()
+    nonisolated static let shared = OWLUserNotificationCenter()
 
     /// Called on the main queue once a notification was added and the app is authorized
     /// (original `userNotificationCenter:didDeliverNotification:`).
@@ -27,10 +29,14 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
     /// (original `userNotificationCenter:didActivateNotification:`; userInfo carries ACTION_ID).
     var didActivate: ((_ identifier: String, _ userInfo: [AnyHashable: Any]) -> Void)?
 
-    private weak var previousDelegate: UNUserNotificationCenterDelegate?
+    // Set on the main thread before this object becomes the delegate; read by the nonisolated callbacks.
+    nonisolated(unsafe) private weak var previousDelegate: UNUserNotificationCenterDelegate?
     private var registeredCategories: Set<String> = []
 
-    private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
+    // Nonisolated so `shared` can be reached from the system callbacks.
+    nonisolated private override init() { super.init() }
+
+    nonisolated private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
 
     /// Installs this object as delegate (chaining the current one).
     func ensureDelegate() {
@@ -46,14 +52,14 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    func isAuthorized(_ completion: @escaping (Bool) -> Void) {
+    nonisolated func isAuthorized(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         center.getNotificationSettings { settings in
             let ok = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             DispatchQueue.main.async { completion(ok) }
         }
     }
 
-    static func isOwlNotification(_ userInfo: [AnyHashable: Any]) -> Bool {
+    nonisolated static func isOwlNotification(_ userInfo: [AnyHashable: Any]) -> Bool {
         guard let key = userInfo[OWLNotificationKey.notificationKey] as? String else { return false }
         return OWLNotificationKey.all.contains(key)
     }
@@ -62,8 +68,10 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
     func deliver(identifier: String, title: String, body: String, userInfo: [String: Any],
                  key: String, actions: [OWLNotificationAction]) {
         ensureDelegate()
-        var info = userInfo
-        info[OWLNotificationKey.notificationKey] = key
+        var mutableInfo = userInfo
+        mutableInfo[OWLNotificationKey.notificationKey] = key
+        // Never mutated again; read back on the main queue once the notification is delivered.
+        nonisolated(unsafe) let info = mutableInfo
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -93,12 +101,16 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
     }
 
     /// Merges with the categories other modules registered (setNotificationCategories replaces all).
-    private func registerCategory(_ category: UNNotificationCategory, then: @escaping () -> Void) {
+    private func registerCategory(_ category: UNNotificationCategory, then: @escaping @MainActor () -> Void) {
         if registeredCategories.contains(category.identifier) {
             then()
             return
         }
+        // Handed to the main queue and not touched again here.
+        nonisolated(unsafe) let category = category
+        nonisolated(unsafe) let then = then
         center.getNotificationCategories { [weak self] existing in
+            nonisolated(unsafe) let existing = existing
             DispatchQueue.main.async {
                 guard let self else { return }
                 var all = existing.filter { $0.identifier != category.identifier }
@@ -120,21 +132,24 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
 
     // MARK: Forwarding API for a host delegate
 
-    func presentationOptions(for notification: UNNotification) -> UNNotificationPresentationOptions? {
+    nonisolated func presentationOptions(for notification: UNNotification) -> UNNotificationPresentationOptions? {
         guard Self.isOwlNotification(notification.request.content.userInfo) else { return nil }
         return [.banner, .list, .sound]
     }
 
     /// Returns false when the response is not an Owl notification.
     @discardableResult
-    func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) -> Bool {
+    nonisolated func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) -> Bool {
         let content = response.notification.request.content
         guard Self.isOwlNotification(content.userInfo) else { return false }
         var info = content.userInfo
         info[OWLNotificationKey.actionIdKey] = response.actionIdentifier
         let identifier = response.notification.request.identifier
+        // Built here, then only used on the main queue.
+        nonisolated(unsafe) let userInfo = info
+        nonisolated(unsafe) let completionHandler = completionHandler
         DispatchQueue.main.async {
-            self.didActivate?(identifier, info)
+            self.didActivate?(identifier, userInfo)
             completionHandler()
         }
         return true
@@ -142,7 +157,7 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
 
     // MARK: UNUserNotificationCenterDelegate
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         if let options = presentationOptions(for: notification) {
             completionHandler(options)
@@ -154,7 +169,7 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         if handle(response: response, completionHandler: completionHandler) { return }
         if let previous = previousDelegate,

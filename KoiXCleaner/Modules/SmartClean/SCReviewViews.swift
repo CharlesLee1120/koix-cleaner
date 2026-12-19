@@ -38,7 +38,7 @@ private func SCLabel(_ frame: NSRect, font: NSFont, color: NSColor, alignment: N
 }
 
 /// metaFont="cellTitle".
-private let SCCellTitleFont = NSFont.systemFont(ofSize: 12)
+private nonisolated(unsafe) let SCCellTitleFont = NSFont.systemFont(ofSize: 12)
 
 // MARK: - KXCleanerScroller
 
@@ -57,7 +57,8 @@ final class SCCleanerScroller: NSScroller {
 final class SCCategorySmallProgressView: NSImageView {
     private(set) var type: SCProgressViewType = .sys
     private var offset: CGFloat = 0
-    private var timer: Timer?
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var timer: Timer?
     /// tag 1: the rotating ring.
     let animateImageView = NSImageView(frame: NSRect(x: 4, y: 4, width: 30, height: 30))
     /// tag 2: the category icon (also the cell's `iconView`).

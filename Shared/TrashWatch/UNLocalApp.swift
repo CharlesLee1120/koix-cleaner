@@ -949,8 +949,10 @@ final class UNLocalApp: CustomStringConvertible {
         let progress = max > 0 ? Float(value) / Float(max) : 1
         // Keep posts at least 20 ms apart so the progress animation never goes backwards.
         while let last = lastPostDate, last.timeIntervalSinceNow > -0.02 { usleep(20_000) }
+        // Observers only use the sender to tell which app the progress belongs to.
+        nonisolated(unsafe) let sender = self
         DispatchQueue.main.async {
-            NotificationCenter.default.post(name: UNUninstallNotice.deleteProgress, object: self, userInfo: [
+            NotificationCenter.default.post(name: UNUninstallNotice.deleteProgress, object: sender, userInfo: [
                 UNUninstallNotice.keyDelProgress: progress,
                 UNUninstallNotice.keyIsDelFinished: finished,
             ])

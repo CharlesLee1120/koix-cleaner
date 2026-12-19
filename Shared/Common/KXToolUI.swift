@@ -67,6 +67,7 @@ final class KXBanner: NSView {
     }
 }
 
+@MainActor
 enum KXToolUI {
     /// Window title "<Tool>  │  KoiX Cleaner" in the transparent titlebar area.
     static func title(_ title: String, in view: NSView) {
@@ -186,18 +187,20 @@ enum KXToolUI {
     }
 
     /// Cancel / Confirm sheet with the KoiX star icon.
-    static func confirm(in window: NSWindow?, action: String, detail: String, proceed: @escaping () -> Void) {
+    static func confirm(in window: NSWindow?, action: String, detail: String, proceed: @escaping @MainActor () -> Void) {
         let alert = NSAlert()
         alert.icon = NSImage(named: "KXStar")
         alert.messageText = action
         alert.informativeText = detail
         alert.addButton(withTitle: KXText("取消", "Cancel"))
         alert.addButton(withTitle: KXText("确认", "Confirm"))
-        let handler: (NSApplication.ModalResponse) -> Void = { result in
-            if result == .alertSecondButtonReturn { proceed() }
+        if let window {
+            alert.beginSheetModal(for: window) { result in
+                if result == .alertSecondButtonReturn { proceed() }
+            }
+        } else if alert.runModal() == .alertSecondButtonReturn {
+            proceed()
         }
-        if let window { alert.beginSheetModal(for: window, completionHandler: handler) }
-        else { handler(alert.runModal()) }
     }
 }
 

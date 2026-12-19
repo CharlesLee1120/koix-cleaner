@@ -4,7 +4,7 @@ import AppKit
 
 /// Port of KXUninstallerDetector: finds an app's own uninstaller next to it or in /Applications/Utilities.
 final class UNUninstallerDetector {
-    static let shared = UNUninstallerDetector()
+    nonisolated(unsafe) static let shared = UNUninstallerDetector()
 
     /// File name patterns (lower case).
     private let patterns = ["uninstall*.app", "*uninstaller.app", "remove*.app", "*remover.app", "*uninstall.app",

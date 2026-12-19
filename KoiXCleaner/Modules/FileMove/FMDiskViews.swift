@@ -33,6 +33,8 @@ private func fmCardLabel(_ text: String, size: CGFloat, color: NSColor) -> NSTex
     return label
 }
 
+@MainActor
+
 protocol FMFileMoveMaskDelegate: AnyObject {
     func fileMoveMaskMoveIn()
     func fileMoveMaskMoveOut()
@@ -95,6 +97,8 @@ final class FMCircleDiskView: NSView {
         path.stroke()
     }
 }
+
+@MainActor
 
 protocol FMDiskCollectionViewItemDelegate: AnyObject {
     func collectionViewItemBeSelect(_ model: FMDisk?)
@@ -236,6 +240,8 @@ final class FMDiskCollectionViewItem: NSCollectionViewItem, FMFileMoveMaskDelega
 
 /// kDADiskDescriptionMediaSizeKey ("DAMediaSize").
 private let kDADiskDescriptionMediaSizeKeyString = "DAMediaSize"
+
+@MainActor
 
 protocol FMFileCustomPathViewDelegate: AnyObject {
     func fileCustomPathViewDidClick()
