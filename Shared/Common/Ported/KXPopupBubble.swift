@@ -486,6 +486,20 @@ class KXPopupBubble: NSObject, NSAnimationDelegate {
         if let outsideMonitor { NSEvent.removeMonitor(outsideMonitor); self.outsideMonitor = nil }
     }
 
+    /// Moves a visible bubble so its arrow points at `point` (screen coordinates),
+    /// without fading, re-attaching or taking key status again.
+    func moveToPoint(_ point: NSPoint) {
+        guard bubbleWindow.isVisible, let contentView else { return }
+        positioningWindow = nil
+        positioningPoint = point
+        var contentFrame = NSRect.zero
+        let frame = windowFrame(contentFrame: &contentFrame)
+        bubbleView.refreshShadow()
+        bubbleWindow.setFrame(frame, display: true)
+        contentView.frame = contentFrame
+        bubbleView.needsDisplay = true
+    }
+
     private func windowFrame(contentFrame: inout NSRect) -> NSRect {
         let showPoint = positioningPoint
         let dir = bubbleView.direction

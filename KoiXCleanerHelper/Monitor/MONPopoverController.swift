@@ -150,11 +150,21 @@ final class MONPopoverController: NSObject {
         dismissPopover()
     }
 
-    /// The status item moved: keep the bubble when it only moved vertically (menu bar auto-hide /
-    /// full screen), close it when it moved sideways.
+    /// The status item moved. Sideways moves happen whenever a menu bar item to its right changes
+    /// width (live percentages, network speed...): slide the bubble along so the arrow keeps
+    /// pointing at the icon. Vertical moves (menu bar auto-hide / full screen) leave it in place.
+    /// Close it only when the status item went to another screen.
     @objc private func statusBarWindowDidMove(_ note: Notification) {
-        guard let window = note.object as? NSWindow else { return }
-        let centerX = window.frame.origin.x + window.frame.size.width / 2
-        if abs(centerX - currentShowPoint.x) > 2.5 { dismissBubble(completion: dismissCompletion) }
+        guard let window = note.object as? NSWindow, let bubble else { return }
+        if let screen = window.screen, let bubbleScreen = bubble.bubbleWindow.screen, screen != bubbleScreen {
+            dismissBubble(completion: dismissCompletion)
+            return
+        }
+        let centerX = window.frame.midX
+        guard abs(centerX - currentShowPoint.x) > 0.5 else { return }
+        // Recompute the arrow side / distance for the new x (the icon may now be near the screen edge).
+        let point = configBubbleWithCurrentState()
+        currentShowPoint = NSPoint(x: point.x, y: currentShowPoint.y)
+        bubble.moveToPoint(currentShowPoint)
     }
 }
