@@ -289,7 +289,13 @@ final class KXDashboard: NSView {
         subviews.forEach { $0.needsDisplay = true }
     }
 
+    /// Embedded tools are shown in the content area; the others (Disk Usage) open their window.
     @objc private func navigate(_ sender: KXButton) {
+        let tool = pages[sender.tag].tool
+        if !tool.isEmpty && !KXToolRouter.embedded.contains(tool) {
+            tools.openTool(tool)
+            return
+        }
         page = sender.tag
         renderPage()
     }
@@ -329,8 +335,8 @@ final class KXDashboard: NSView {
         let status = center.status
         let busy = status == .scanProgress || status == .cleanProgress
         reviewing = status == .scanResult && page == 0
-        let tool = page != 0 && KXToolRouter.embedded.contains(pages[page].tool)
-            ? KXToolRouter.shared.embeddedController(for: pages[page].tool) : nil
+        // Every page but the overview is an embedded tool.
+        let tool = page != 0 ? KXToolRouter.shared.embeddedController(for: pages[page].tool) : nil
         subviews.forEach { $0.isHidden = reviewing }
         overview.forEach { $0.isHidden = reviewing || tool != nil }
         scanner.reviewList.isHidden = !reviewing
@@ -355,11 +361,7 @@ final class KXDashboard: NSView {
         back.frame = NSRect(x: 627, y: 77, width: 137, height: 42)
         action.isEnabled = true
         action.hovered = false
-        let links = page != 0 ? [0, 1, 2, 3] : [1, 2, pages.count > 5 ? 5 : 3]
-        var index = 0
-        for n in links where n != page && index < shortcuts.count {
-            let b = shortcuts[index]
-            index += 1
+        for (b, n) in zip(shortcuts, [1, 2, 5]) {
             b.tag = n
             b.isEnabled = !busy
             b.title = pages[n].title
@@ -369,9 +371,8 @@ final class KXDashboard: NSView {
         }
         headline.stringValue = pages[page].headline
         caption.stringValue = pages[page].caption
-        action.title = page != 0 ? KXText("打开工具", "Open tool") : KXText("开始扫描", "Start scan")
-        action.symbol = page != 0 ? "arrow.up.right.square" : "viewfinder"
-        guard page == 0 else { return }
+        action.title = KXText("开始扫描", "Start scan")
+        action.symbol = "viewfinder"
         if reviewing {
             caption.stringValue = String(format: KXText("共发现 %@，展开分类并取消勾选要保留的文件", "Found %@. Uncheck files you want to keep."),
                                          KXSize(center.totalSize))
@@ -439,10 +440,6 @@ final class KXDashboard: NSView {
     }
 
     @objc private func performAction(_ sender: KXButton) {
-        if page != 0 {
-            tools.openTool(pages[page].tool)
-            return
-        }
         let center = SCCleanerDataCenter.shared
         switch center.status {
         case .first, .mainPage:
