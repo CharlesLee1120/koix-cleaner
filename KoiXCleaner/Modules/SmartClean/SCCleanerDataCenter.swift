@@ -58,10 +58,6 @@ final class SCCleanerDataCenter: @unchecked Sendable {
         copyDbToHelperContainer()
         createCleanTable()
         createCleanerStatusTable()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            self.resetDownloadSelectStatus()
-            self.resetSketchCacheSelectStatus()
-        }
     }
 
     // MARK: Database
@@ -229,27 +225,6 @@ final class SCCleanerDataCenter: @unchecked Sendable {
     func storeSubcateArrToDb() {
         for entry in subcateStatusArr { changeSubcate(entry.id, selectStatus: entry.status) }
         copyDbToHelperContainer()
-    }
-
-    // MARK: KXCleanPatch
-
-    private var bundleVersion: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "" }
-
-    /// Builds ≥ 1015 reset the remembered "Downloads" selection once.
-    private func resetDownloadSelectStatus() {
-        let key = "kxClean_resetDownloadSelectStatus_key"
-        guard (bundleVersion as NSString).compare("1015") != .orderedAscending, !UserDefaults.standard.bool(forKey: key) else { return }
-        changeSubcate("1007", selectStatus: .noSet)
-        UserDefaults.standard.set(true, forKey: key)
-    }
-
-    /// Builds ≥ 1023 reset the remembered Sketch cache selection once.
-    private func resetSketchCacheSelectStatus() {
-        let key = "kxClean_resetSketchCacheSelectStatus_key"
-        guard (bundleVersion as NSString).compare("1023") != .orderedAscending, !UserDefaults.standard.bool(forKey: key) else { return }
-        changeSubcate("21021", selectStatus: .noSet)
-        changeSubcate("com.bohemiancoding.sketch3.appstore1", selectStatus: .noSet)
-        UserDefaults.standard.set(true, forKey: key)
     }
 
     // MARK: Categories
