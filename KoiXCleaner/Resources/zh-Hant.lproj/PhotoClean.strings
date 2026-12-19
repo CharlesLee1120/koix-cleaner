@@ -58,7 +58,6 @@
 "CheckDeleteSystemPhotoViewController_cleaning_loadingText" = "正在清理，請稍等...";
 "KXSimilarPhotoResultViewContoller_intelligentSelect_text" = "智慧選擇";
 "add_folder_drag_folder_tips" = "拖曳資料夾完成加入";
-"CheckDeleteSystemPhotoViewController_automation_needPermission_extraTips" = "CheckDeleteSystemPhotoViewController_automation_needPermission_extraTips";
 "该图片所在磁盘为只读模式，不支持清理" = "該圖片所在磁碟為唯讀模式，不支援清理";
 "该图片为只读模式，不支持清理" = "該圖片為唯讀模式，不支援清理";
 "图片为只读模式，不支持清理" = "圖片為唯讀模式，不支援清理";
