@@ -34,8 +34,3 @@ xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Deb
 - `Shared/`：两个程序共用的代码与资源（多语言、格式化、KoiX 界面组件、通用控件）。
 - `Config/`：Info.plist 与 entitlements。
 
-## 与 Objective-C 版本的差异
-Swift 版本不再安装 root 守护进程（LemonDaemon）。所有操作以当前用户权限执行；遇到需要管理员权限的文件时，会弹出一次系统授权框。
-
-## License
-KoiX Cleaner is a fork of the open-source Lemon Cleaner by Tencent. This Swift port is licensed under the GNU General Public License v3.0 (see `LICENSE.txt`).
