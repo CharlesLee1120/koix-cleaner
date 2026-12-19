@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMBaseLineSegmentedCell: text tabs with an orange underline and an optional red dot.
+/// Port of KXBaseLineSegmentedCell: text tabs with an orange underline and an optional red dot.
 private final class MONBaseLineSegmentedCell: NSSegmentedCell {
     private static let selectedLineWidth: CGFloat = 1.5
     private static let divisionLineWidth: CGFloat = 1
@@ -14,7 +14,7 @@ private final class MONBaseLineSegmentedCell: NSSegmentedCell {
         var frame = frame
         frame.origin.y += 1
         let selected = segment == selectedSegment
-        let color = selected ? LMAppThemeHelper.getTitleColor() : NSColor(hex: 0x94979B)
+        let color = selected ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0x94979B)
         let font = selected ? NSFontHelper.getRegularSystemFont(14) : NSFontHelper.getLightSystemFont(14)
         color.set()
         let paragraph = NSMutableParagraphStyle()
@@ -59,7 +59,7 @@ private final class MONBaseLineSegmentedCell: NSSegmentedCell {
     }
 }
 
-/// Port of LMBaseLineSegmentedControl.
+/// Port of KXBaseLineSegmentedControl.
 private final class MONBaseLineSegmentedControl: NSSegmentedControl {
     override class var cellClass: AnyClass? {
         get { MONBaseLineSegmentedCell.self }
@@ -100,7 +100,7 @@ private final class MONBaseLineSegmentedControl: NSSegmentedControl {
     }
 }
 
-/// Port of LMMonitorTabController: the 340 x 500 popover content (two tabs on top, launcher
+/// Port of KXMonitorTabController: the 340 x 500 popover content (two tabs on top, launcher
 /// bar at the bottom: settings menu, "打开 KoiX Cleaner", feedback).
 final class MONTabController: NSViewController {
     private static let normalViewHeight: CGFloat = 500
@@ -134,7 +134,7 @@ final class MONTabController: NSViewController {
         if MONOwlBridge.guideViewShowType != .none { rect.size.height += 54 }
         let view = NSView(frame: rect)
         view.wantsLayer = true
-        view.layer?.cornerRadius = LMCommonHelper.isMacOS11() ? 10 : 5
+        view.layer?.cornerRadius = KXCommonHelper.isMacOS11() ? 10 : 5
         view.layer?.masksToBounds = true
         self.view = view
     }
@@ -157,8 +157,8 @@ final class MONTabController: NSViewController {
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(divisionLineView)
-        bottomContainerView.layer?.backgroundColor = LMAppThemeHelper.getMonitorTabBottomBgColor().cgColor
+        KXAppThemeHelper.setDivideLineColorFor(divisionLineView)
+        bottomContainerView.layer?.backgroundColor = KXAppThemeHelper.getMonitorTabBottomBgColor().cgColor
     }
 
     private func updateWindowFrameWithShowOwlGuideState() {
@@ -189,7 +189,7 @@ final class MONTabController: NSViewController {
             segmentedControl.setWidth(width, forSegment: index)
             // Red dot on the "系统功能" tab until it was opened once.
             if title == MONL("系统功能") {
-                segmentedControl.updateRedPointInfo([title: "kLemonMonitorDidClickedSystemFunctionTabForAutomatic"])
+                segmentedControl.updateRedPointInfo([title: "kKoiXCleanerMonitorDidClickedSystemFunctionTabForAutomatic"])
             }
         }
         segmentedControl.selectedSegment = tabIndex
@@ -207,11 +207,11 @@ final class MONTabController: NSViewController {
     }
 
     private func setupLauncherView() {
-        bottomContainerView = LMViewHelper.createPureColorView(LMAppThemeHelper.getMonitorTabBottomBgColor())
+        bottomContainerView = KXViewHelper.createPureColorView(KXAppThemeHelper.getMonitorTabBottomBgColor())
         view.monAdd(bottomContainerView)
 
-        launchSettingsBtn = LMViewHelper.createNormalButton()
-        launchSettingsBtn.image = NSImage(named: "lemon_setting")
+        launchSettingsBtn = KXViewHelper.createNormalButton()
+        launchSettingsBtn.image = NSImage(named: "koix_cleaner_setting")
         launchSettingsBtn.target = self
         launchSettingsBtn.action = #selector(onLaunchSettings)
         view.monAdd(launchSettingsBtn)
@@ -222,21 +222,21 @@ final class MONTabController: NSViewController {
         redpoint.isHidden = !checkVersionUpdate()
         updateRedpointForSettings = redpoint
 
-        let launchLemonBtn = LMOpenButton()
-        launchLemonBtn.font = NSFontHelper.getRegularSystemFont(12)
-        launchLemonBtn.title = MONL("打开 KoiX Cleaner")
-        launchLemonBtn.target = self
-        launchLemonBtn.action = #selector(onLaunchLemon)
-        view.monAdd(launchLemonBtn)
+        let launchKoiXCleanerBtn = KXOpenButton()
+        launchKoiXCleanerBtn.font = NSFontHelper.getRegularSystemFont(12)
+        launchKoiXCleanerBtn.title = MONL("打开 KoiX Cleaner")
+        launchKoiXCleanerBtn.target = self
+        launchKoiXCleanerBtn.action = #selector(onLaunchKoiXCleaner)
+        view.monAdd(launchKoiXCleanerBtn)
 
         let sign = NSImageView(frame: NSRect(x: 0, y: 0, width: 6, height: 6))
         sign.image = NSImage(named: "Ellipse")
-        launchLemonBtn.monAdd(sign)
+        launchKoiXCleanerBtn.monAdd(sign)
         sign.isHidden = true
         signImageView = sign
 
-        let feedbackBtn = LMViewHelper.createNormalButton()
-        feedbackBtn.image = NSImage(named: "lemon_feedback")
+        let feedbackBtn = KXViewHelper.createNormalButton()
+        feedbackBtn.image = NSImage(named: "koix_cleaner_feedback")
         feedbackBtn.target = self
         feedbackBtn.action = #selector(onLaunchFeedBack)
         feedbackBtn.isBordered = false
@@ -251,12 +251,12 @@ final class MONTabController: NSViewController {
             redpoint.bottomAnchor.constraint(equalTo: launchSettingsBtn.topAnchor, constant: 8),
             redpoint.widthAnchor.constraint(equalToConstant: 6),
             redpoint.heightAnchor.constraint(equalToConstant: 6),
-            launchLemonBtn.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            launchLemonBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
-            launchLemonBtn.widthAnchor.constraint(equalToConstant: 130),
-            launchLemonBtn.heightAnchor.constraint(equalToConstant: 28),
-            sign.centerYAnchor.constraint(equalTo: launchLemonBtn.centerYAnchor),
-            sign.leftAnchor.constraint(equalTo: launchLemonBtn.leftAnchor, constant: 20),
+            launchKoiXCleanerBtn.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            launchKoiXCleanerBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
+            launchKoiXCleanerBtn.widthAnchor.constraint(equalToConstant: 130),
+            launchKoiXCleanerBtn.heightAnchor.constraint(equalToConstant: 28),
+            sign.centerYAnchor.constraint(equalTo: launchKoiXCleanerBtn.centerYAnchor),
+            sign.leftAnchor.constraint(equalTo: launchKoiXCleanerBtn.leftAnchor, constant: 20),
             feedbackBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -13),
             feedbackBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
             feedbackBtn.widthAnchor.constraint(equalToConstant: 32),
@@ -316,10 +316,10 @@ final class MONTabController: NSViewController {
 
     private func checkVersionUpdate() -> Bool {
         let defaults = UserDefaults.standard
-        guard let newVersion = defaults.string(forKey: MONConst.kLemonNewVersion) else { return false }
-        if let ignored = defaults.string(forKey: MONConst.kIgnoreLemonNewVersion), ignored == newVersion { return false }
+        guard let newVersion = defaults.string(forKey: MONConst.kKoiXCleanerNewVersion) else { return false }
+        if let ignored = defaults.string(forKey: MONConst.kIgnoreKoiXCleanerNewVersion), ignored == newVersion { return false }
         let mainVersion = MONMainApp.bundleURL.flatMap { Bundle(url: $0) }?.infoDictionary?["CFBundleShortVersionString"] as? String
-        let info = defaults.dictionary(forKey: MONConst.kLemonNewVersionInfo)
+        let info = defaults.dictionary(forKey: MONConst.kKoiXCleanerNewVersionInfo)
         guard let mainVersion, let latest = info?["version"] as? String else { return false }
         return latest.compareVersion(mainVersion)
     }
@@ -359,8 +359,8 @@ final class MONTabController: NSViewController {
         NSMenu.popUpContextMenu(menu, with: event, for: launchSettingsBtn)
     }
 
-    @objc private func onLaunchLemon() {
-        UserDefaults.standard.set(true, forKey: "MONITOR_OPNE_LEMON_505")
+    @objc private func onLaunchKoiXCleaner() {
+        UserDefaults.standard.set(true, forKey: "MONITOR_OPEN_KOIX_CLEANER_505")
         MONMainApp.showMainWindow()
         notifyDismissPopover()
     }

@@ -6,7 +6,7 @@ enum UNSortType: Int {
     case name = 0, size, lastUsedDate
 }
 
-/// Port of LMLocalAppListManager: finds installed apps, merges copies sharing a bundle ID,
+/// Port of KXLocalAppListManager: finds installed apps, merges copies sharing a bundle ID,
 /// scans their leftovers concurrently and keeps the list for the Uninstaller.
 final class UNLocalAppListManager {
     static let shared = UNLocalAppListManager()

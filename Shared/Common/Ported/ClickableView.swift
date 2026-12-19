@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMUICommon `ClickableView`: calls blocks on mouse down / up, accepts first mouse.
+/// Port of KXUICommon `ClickableView`: calls blocks on mouse down / up, accepts first mouse.
 class ClickableView: NSView {
     var mouseUpBlock: (() -> Void)?
     var mouseDownBlock: (() -> Void)?

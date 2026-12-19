@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of libcleaner/QMFilterParse: expands an action's path rules into candidate paths
+/// Port of libcleaner/KXFilterParse: expands an action's path rules into candidate paths
 /// and evaluates the "(a+(b|c))" filter expressions.
 ///
 /// The original linked the shared filter objects of the parsed XML together while several
@@ -110,7 +110,7 @@ final class SCFilterParse {
     private func baseFilterWithPath(_ path: String, withItem pathItem: SCActionPathItem) -> Bool {
         let cleanemptyfolder = actionItem?.cleanemptyfolder ?? false
         let cleanhiddenfile = actionItem?.cleanhiddenfile ?? false
-        if SCCleanUtils.checkQQMacMgrFile(path) { return false }
+        if SCCleanUtils.isKoiXCleanerFile(path) { return false }
         if !cleanhiddenfile && SCCleanUtils.isHiddenItemForPath(path) { return false }
         if let fileName = pathItem.filename, !SCCleanUtils.assertRegex(fileName, matchStr: (path as NSString).lastPathComponent) {
             return false

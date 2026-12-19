@@ -1,61 +1,60 @@
 /*
  Localizable.strings
- LemonDuplicateFile
+ KoiX Cleaner
  
  
- Copyright © 2019 tencent. All rights reserved.
  */
-"QMDuplicateFiles_insertHashDictionary_NSString_1" = "It may take some time.Current file: %@. Comparing%@";
-"QMDuplicateFiles_bundleCompare_NSString_1" = "It may take some time. %@(%lu folders). Comparing%@";
-"QMDuplicateFiles_searchDuplicateFiles_NSString_1" = "Comparing the files and it may take a few minutes. Size:%@";
-"LMDuplicateFileNotFoundViewController_initView_button _1" = "Back";
-"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1" = "Scan canceled. No duplicate files in scanned items.";
-"LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2" = "No duplicate files.";
-"LMDuplicateResultViewController_setupTitleViews_NSString_1" = "%@ duplicate files";
-"LMDuplicateResultViewController_setupTitleViews_descTextField_2" = "Please select the files you want to remove";
-"LMDuplicateResultViewController_setupTitleViews_backBtn_3" = "Back";
-"LMDuplicateResultViewController_setupTitleViews_1553072147_4" = "Clean";
-"LMDuplicateResultViewController_setupCategoryViews_1553072147_1" = "Other";
-"LMDuplicateResultViewController_setupCategoryViews_previewLabel_2" = "Preview";
-"LMDuplicateResultViewController_setupCategoryViews_autoSelectLabel" = "Smart select";
-"LMDuplicateResultViewController_setupAlertView_alertLabel_1" = "No duplicate file in this type";
-"LMDuplicateResultViewController_calculateTotalDuplicateFilesSize_1553072147_1" = "Not found";
-"LMDuplicateResultViewController_updateTitleMessage_descTextField_1" = "Please select the files you want to remove";
-"LMDuplicateSelectFoldersViewController_initView_1553072147_1" = "Add or drop folders";
-"LMDuplicateSelectFoldersViewController_initView__titleLabel_2" = "Duplicate file";
-"LMDuplicateSelectFoldersViewController_initView__descLabel_3" = "Add folers, retrieve and delete duplicate files";
-"LMDuplicateSelectFoldersViewController_initView_1553072147_4" = "Scan";
-"LMDuplicateCleanResultViewController_initView_cleanTitleLabel_1" = "Cleanup complete";
-"LMDuplicateCleanResultViewController_initView_cleanSubTitleLabel_2" = " The files have been moved to trash";
-"LMDuplicateCleanResultViewController_initView_cleanButton _3" = "Back";
-"LMDuplicateCleanResultViewController_viewWillAppear_NSString_1" = "%@ recovered. The files have been moved to trash";
-"LMDuplicateCleanResultViewController_viewWillAppear_cleanSubTitleLabel_2" = "You have moved duplicate files to trash successfully";
-"LMDuplicateScanViewController_setupTextViews_titleLabel_1" = "Scanning duplicate files...";
-"LMDuplicateCleanViewController_setupTextViews_titleLabel_1" = "Cleaning duplicate files...";
-"LMDuplicateScanViewController_setupTextViews_cancelButton_2" = "Cancel";
-"LMDuplicateScanViewController_progressRate_1553072147_1" = "Comparing.";
+"KXDuplicateFiles_insertHashDictionary_NSString_1" = "It may take some time.Current file: %@. Comparing%@";
+"KXDuplicateFiles_bundleCompare_NSString_1" = "It may take some time. %@(%lu folders). Comparing%@";
+"KXDuplicateFiles_searchDuplicateFiles_NSString_1" = "Comparing the files and it may take a few minutes. Size:%@";
+"KXDuplicateFileNotFoundViewController_initView_button _1" = "Back";
+"KXDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1" = "Scan canceled. No duplicate files in scanned items.";
+"KXDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2" = "No duplicate files.";
+"KXDuplicateResultViewController_setupTitleViews_NSString_1" = "%@ duplicate files";
+"KXDuplicateResultViewController_setupTitleViews_descTextField_2" = "Please select the files you want to remove";
+"KXDuplicateResultViewController_setupTitleViews_backBtn_3" = "Back";
+"KXDuplicateResultViewController_setupTitleViews_1553072147_4" = "Clean";
+"KXDuplicateResultViewController_setupCategoryViews_1553072147_1" = "Other";
+"KXDuplicateResultViewController_setupCategoryViews_previewLabel_2" = "Preview";
+"KXDuplicateResultViewController_setupCategoryViews_autoSelectLabel" = "Smart select";
+"KXDuplicateResultViewController_setupAlertView_alertLabel_1" = "No duplicate file in this type";
+"KXDuplicateResultViewController_calculateTotalDuplicateFilesSize_1553072147_1" = "Not found";
+"KXDuplicateResultViewController_updateTitleMessage_descTextField_1" = "Please select the files you want to remove";
+"KXDuplicateSelectFoldersViewController_initView_1553072147_1" = "Add or drop folders";
+"KXDuplicateSelectFoldersViewController_initView__titleLabel_2" = "Duplicate file";
+"KXDuplicateSelectFoldersViewController_initView__descLabel_3" = "Add folers, retrieve and delete duplicate files";
+"KXDuplicateSelectFoldersViewController_initView_1553072147_4" = "Scan";
+"KXDuplicateCleanResultViewController_initView_cleanTitleLabel_1" = "Cleanup complete";
+"KXDuplicateCleanResultViewController_initView_cleanSubTitleLabel_2" = " The files have been moved to trash";
+"KXDuplicateCleanResultViewController_initView_cleanButton _3" = "Back";
+"KXDuplicateCleanResultViewController_viewWillAppear_NSString_1" = "%@ recovered. The files have been moved to trash";
+"KXDuplicateCleanResultViewController_viewWillAppear_cleanSubTitleLabel_2" = "You have moved duplicate files to trash successfully";
+"KXDuplicateScanViewController_setupTextViews_titleLabel_1" = "Scanning duplicate files...";
+"KXDuplicateCleanViewController_setupTextViews_titleLabel_1" = "Cleaning duplicate files...";
+"KXDuplicateScanViewController_setupTextViews_cancelButton_2" = "Cancel";
+"KXDuplicateScanViewController_progressRate_1553072147_1" = "Comparing.";
 "SelectTextView_initWithFrame__textField_1" = "Description";
 "DuplicateRootCellView_updateViewsWithItem_totalString_1" = " %@ items in total, %@";
 "DuplicateRootCellView_updateViewsWithItem_prefixString_2" = " %@ items in total, %@ selected";
-"LMDuplicateResultViewController_setupCategoryViews_1553072448_1" = "All types";
-"LMDuplicateResultViewController_setupCategoryViews_1553072448_2" = "Audio";
-"LMDuplicateResultViewController_setupCategoryViews_1553072448_3" = "Video";
-"LMDuplicateResultViewController_setupCategoryViews_1553072448_4" = "Document";
-"LMDuplicateResultViewController_setupCategoryViews_1553072591_1" = "Picture";
+"KXDuplicateResultViewController_setupCategoryViews_1553072448_1" = "All types";
+"KXDuplicateResultViewController_setupCategoryViews_1553072448_2" = "Audio";
+"KXDuplicateResultViewController_setupCategoryViews_1553072448_3" = "Video";
+"KXDuplicateResultViewController_setupCategoryViews_1553072448_4" = "Document";
+"KXDuplicateResultViewController_setupCategoryViews_1553072591_1" = "Picture";
 
-"LMDuplicateResultViewController_updateTitleMessage_prefixStr_2" = "selected ";
-"LMDuplicateResultViewController_updateTitleMessage_NSString_3" = "%@ files, ";
-"LMDuplicateResultViewController_updateTitleMessage_NSString_4" = "%@ folders, ";
-"LMDuplicateResultViewController_updateTitleMessage_NSString_5" = "%@%@%@ %@ in total";
+"KXDuplicateResultViewController_updateTitleMessage_prefixStr_2" = "selected ";
+"KXDuplicateResultViewController_updateTitleMessage_NSString_3" = "%@ files, ";
+"KXDuplicateResultViewController_updateTitleMessage_NSString_4" = "%@ folders, ";
+"KXDuplicateResultViewController_updateTitleMessage_NSString_5" = "%@%@%@ %@ in total";
 
-"LMDuplicateScanResultViewController_Alert_message" = "Turn on \“Smart Select\”,  KoiX Cleaner will keep the latest one in each item, and move the other files to the Trash. Are you sure to clean up?";
-"LMDuplicateScanResultViewController_Alert_button_ok" = "Clean";
-"LMDuplicateScanResultViewController_Alert_button_cancel" = "Cancel";
+"KXDuplicateScanResultViewController_Alert_message" = "Turn on \“Smart Select\”,  KoiX Cleaner will keep the latest one in each item, and move the other files to the Trash. Are you sure to clean up?";
+"KXDuplicateScanResultViewController_Alert_button_ok" = "Clean";
+"KXDuplicateScanResultViewController_Alert_button_cancel" = "Cancel";
 
-"LMDuplicateCleanViewController_cancelAlert_messageText" = "Stop the cleaning？";
-"LMDuplicateCleanViewController_cancelAlert_informativeText" = "It will discard all current progress.";
-"LMDuplicateCleanViewController_cancelAlert_button_stop" = "Stop";
-"LMDuplicateCleanViewController_cancelAlert_button_continue" = "Continue";
+"KXDuplicateCleanViewController_cancelAlert_messageText" = "Stop the cleaning？";
+"KXDuplicateCleanViewController_cancelAlert_informativeText" = "It will discard all current progress.";
+"KXDuplicateCleanViewController_cancelAlert_button_stop" = "Stop";
+"KXDuplicateCleanViewController_cancelAlert_button_continue" = "Continue";
 "该文件所在磁盘为只读模式，不支持清理" = "The disk containing the file is set to read-only and does not support cleaning.";
 "该文件为只读模式，不支持清理" = "The file is in read-only mode and does not support cleaning.";
 "文件为只读模式，不支持清理" = "The files is in read-only mode and does not support cleaning.";

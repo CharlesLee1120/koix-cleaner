@@ -3,8 +3,8 @@
 import AppKit
 import ServiceManagement
 
-// Port of QMAppLoginItemManage (QMLoginItemManager, QMBaseLoginItem, QMAppLoginItem,
-// QMAppLaunchItem, QMLoginItemCacheHelper, QMLocalApp, QMLocalAppHelper).
+// Port of KXAppLoginItemManage (KXLoginItemManager, KXBaseLoginItem, KXAppLoginItem,
+// KXAppLaunchItem, KXLoginItemCacheHelper, KXLocalApp, KXLocalAppHelper).
 
 enum LILoginItemType {
     case systemItem
@@ -17,7 +17,7 @@ enum LILaunchServiceDomainType {
     case user
 }
 
-/// Port of QMLoginItemCacheHelper: "disabled by user" flags kept in the app's user defaults.
+/// Port of KXLoginItemCacheHelper: "disabled by user" flags kept in the app's user defaults.
 final class LILoginItemCacheHelper {
     static let shared = LILoginItemCacheHelper()
     private var dict: [String: [String: Any]] = [:]
@@ -46,7 +46,7 @@ final class LILoginItemCacheHelper {
     }
 }
 
-/// Port of QMBaseLoginItem (also used as-is for "system" login items).
+/// Port of KXBaseLoginItem (also used as-is for "system" login items).
 class LIBaseLoginItem {
     var appPath: String?
     var appName: String?
@@ -61,7 +61,7 @@ class LIBaseLoginItem {
 
     /// Unique identifier used for the "disabled by user" cache.
     var uid: String? { (appPath?.isEmpty == false) ? appPath : nil }
-    var cacheKey: String { "QMBaseLoginItemCacheKey" }
+    var cacheKey: String { "KXBaseLoginItemCacheKey" }
 
     var isDisabledByUser: Bool {
         get { uid.map { LILoginItemCacheHelper.shared.value(forKey: cacheKey, uid: $0) } ?? false }
@@ -87,7 +87,7 @@ class LIBaseLoginItem {
     }
 }
 
-/// Port of QMAppLoginItem: a helper app in <App>/Contents/Library/LoginItems.
+/// Port of KXAppLoginItem: a helper app in <App>/Contents/Library/LoginItems.
 final class LIAppLoginItem: LIBaseLoginItem {
     var loginItemPath: String
     var loginItemAppName: String
@@ -108,10 +108,10 @@ final class LIAppLoginItem: LIBaseLoginItem {
     }
 
     override var uid: String? { loginItemBundleId }
-    override var cacheKey: String { "QMAppLoginItemCacheKey" }
+    override var cacheKey: String { "KXAppLoginItemCacheKey" }
 }
 
-/// Port of QMAppLaunchItem: a launchd plist.
+/// Port of KXAppLaunchItem: a launchd plist.
 final class LIAppLaunchItem: LIBaseLoginItem {
     static let programArgumentsKey = "ProgramArguments"
     static let labelKey = "Label"
@@ -130,10 +130,10 @@ final class LIAppLaunchItem: LIBaseLoginItem {
     }
 
     override var uid: String? { filePath.isEmpty ? nil : filePath }
-    override var cacheKey: String { "QMAppLaunchItemCacheKey" }
+    override var cacheKey: String { "KXAppLaunchItemCacheKey" }
 }
 
-/// Port of QMLocalApp.
+/// Port of KXLocalApp.
 final class LILocalApp {
     let bundlePath: String
     private(set) lazy var infoDict: [String: Any]? = {
@@ -152,7 +152,7 @@ final class LILocalApp {
     var appName: String { UNPath.lastComponent(bundlePath) }
 }
 
-/// Port of QMLocalAppHelper: apps under /Applications, ~/Applications, ~/Downloads, ~/Desktop, ~/Documents
+/// Port of KXLocalAppHelper: apps under /Applications, ~/Applications, ~/Downloads, ~/Desktop, ~/Documents
 /// (read once per process, like the original singleton).
 final class LILocalAppHelper {
     static let shared = LILocalAppHelper()
@@ -202,7 +202,7 @@ final class LILocalAppHelper {
     }
 }
 
-/// Port of QMLoginItemManager; the delegate methods of LMLoginItemManageViewController are folded in
+/// Port of KXLoginItemManager; the delegate methods of KXLoginItemManageViewController are folded in
 /// (system launchd items go through McCoreFunction / KXPrivileged).
 final class LILoginItemManager {
     static let shared = LILoginItemManager()
@@ -420,10 +420,10 @@ final class LILoginItemManager {
 
     @discardableResult
     private func runLaunchctl(_ arguments: [String]) -> Int32 {
-        QMShellExcuteHelper.run("/bin/launchctl", arguments).status
+        KXShellExcuteHelper.run("/bin/launchctl", arguments).status
     }
 
     private func runLaunchctlOutput(_ arguments: [String]) -> String? {
-        QMShellExcuteHelper.run("/bin/launchctl", arguments).output
+        KXShellExcuteHelper.run("/bin/launchctl", arguments).output
     }
 }

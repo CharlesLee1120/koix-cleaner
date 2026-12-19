@@ -4,7 +4,6 @@ import AppKit
 import CryptoKit
 import zlib
 
-// Port of LemonDuplicateFile QMDuplicateFileScanManager + QMDuplicateFiles + QMDuplicateHelp.
 // 1. Enumerate the chosen folders (packages are compared as a whole).
 // 2. Group files (>= 200 KiB) and leaf folders by exact size.
 // 3. Folders: compare contents recursively. Files: MD5 of the first 10 MiB; files over
@@ -25,7 +24,7 @@ protocol DFDuplicateFilesDelegate: AnyObject {
     func cancelScan() -> Bool
 }
 
-/// Port of QMFileItem.
+/// Port of KXFileItem.
 final class DFFileItem {
     var fileSize: UInt64 = 0
     var isDir = false
@@ -38,14 +37,14 @@ final class DFFileItem {
     func addChildrenItem(_ item: DFFileItem) { childrenItemArray.append(item) }
 }
 
-/// Port of QMFileScanManagerDelegate.
+/// Port of KXFileScanManagerDelegate.
 protocol DFFileScanManagerDelegate: AnyObject {
     /// Returns true when the scan should stop.
     func scanFileItemProgress(_ item: DFFileItem?, progress value: CGFloat, scanPath path: String?) -> Bool
     func scanFileItemDidEnd(_ userCancel: Bool)
 }
 
-/// Port of FileCheckCanRemove (QMDuplicateHelp).
+/// Port of FileCheckCanRemove (KXDuplicateHelp).
 func DFFileCheckCanRemove(_ path: String) -> Bool {
     let fm = FileManager.default
     var isDir: ObjCBool = false
@@ -60,7 +59,7 @@ func DFMD5Hash(_ data: Data) -> String {
     Insecure.MD5.hash(data: data).map { String(format: "%02x", $0) }.joined()
 }
 
-/// Port of QMDuplicateFileScanManager.
+/// Port of KXDuplicateFileScanManager.
 final class DFFileScanManager {
     private let excludeArray: [String]
 
@@ -113,7 +112,7 @@ final class DFFileScanManager {
                         if resultPath.isEmpty { return false }
                         // System folders (iCloud excepted): do not descend.
                         for excludePath in excludeArray
-                        where resultPath.hasPrefix(excludePath) && !LMiCloudPathHelper.isICloudSubPath(path) {
+                        where resultPath.hasPrefix(excludePath) && !KXiCloudPathHelper.isICloudSubPath(path) {
                             enumerator?.skipDescendants()
                         }
                         // Packages are compared as a whole, except photo libraries under ~/Pictures.
@@ -241,7 +240,7 @@ final class DFFileScanManager {
     }
 }
 
-/// Port of QMDuplicateFiles: finds duplicates among the items the scan manager reports.
+/// Port of KXDuplicateFiles: finds duplicates among the items the scan manager reports.
 final class DFDuplicateFiles: DFFileScanManagerDelegate {
     private static let defaultFilterSize: UInt64 = 200 * 1024
     private static let chunkSize = 1024 * 1024
@@ -421,7 +420,7 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate {
                         }
                         let now = CFAbsoluteTimeGetCurrent()
                         if now - lastFileCompareTime >= 0.3 {
-                            let processString = KXLF("QMDuplicateFiles_insertHashDictionary_NSString_1", "Duplicate",
+                            let processString = KXLF("KXDuplicateFiles_insertHashDictionary_NSString_1", "Duplicate",
                                                      DFSizeHelper.getFileSizeStringBySize(Double(fileItem.fileSize)), dotString())
                             showDelegate?.progressRate(process, progressStr: processString)
                             lastFileCompareTime = now
@@ -560,7 +559,7 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate {
                 if needShowProcess {
                     let now = CFAbsoluteTimeGetCurrent()
                     if now - lastFolderCompareTime >= 0.3 {
-                        let processString = KXLF("QMDuplicateFiles_bundleCompare_NSString_1", "Duplicate",
+                        let processString = KXLF("KXDuplicateFiles_bundleCompare_NSString_1", "Duplicate",
                                                  DFSizeHelper.getFileSizeStringBySize(Double(fileItem.fileSize)),
                                                  UInt(pathArray.count), dotString())
                         showDelegate?.progressRate(process, progressStr: processString)
@@ -624,7 +623,7 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate {
             let longSizeKey = Int64(sizeKey) ?? 0
             var progressStr: String?
             if longSizeKey * Int64(array.count) > 1024 * 1024 * 100 {
-                progressStr = KXLF("QMDuplicateFiles_searchDuplicateFiles_NSString_1", "Duplicate",
+                progressStr = KXLF("KXDuplicateFiles_searchDuplicateFiles_NSString_1", "Duplicate",
                                    DFSizeHelper.getFileSizeStringBySize(Double(longSizeKey * Int64(array.count))))
             }
             let process = DFMaxSearchProgress + rate

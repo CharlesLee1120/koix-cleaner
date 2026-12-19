@@ -8,7 +8,7 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     private static let maxProcessTime: CFAbsoluteTime = 1.0
 
     private let scanType: PVScanType
-    private var scanProgressView: QMProgressView!
+    private var scanProgressView: KXProgressView!
     private let scanProgressImageView = NSImageView()
     private var scanProgressTextField: NSTextField!
     private var manager: PVPrivacyDataManager?
@@ -100,7 +100,7 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     // MARK: views
 
     private func setupTextViews() {
-        let titleLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
+        let titleLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
         switch scanType {
         case .get: titleLabel.stringValue = KXL("PrivacyScanViewController_setupTextViews_titleLabel_1", "Privacy")
         case .clean: titleLabel.stringValue = KXL("PrivacyScanViewController_setupTextViews_titleLabel_2", "Privacy")
@@ -108,7 +108,7 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(titleLabel)
 
-        let progressLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        let progressLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
         progressLabel.font = NSFontHelper.getLightSystemFont(12)
         progressLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(progressLabel)
@@ -130,8 +130,8 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
         scanProgressImageView.autoresizingMask = [.minXMargin, .maxXMargin]
         view.addSubview(scanProgressImageView)
 
-        // 300×5, centered, bottom 77 (QMProgressView lays out its layers at init, so size it now)
-        let progress = QMProgressView(frame: NSRect(x: (view.bounds.width - 300) / 2, y: 77, width: 300, height: 5))
+        // 300×5, centered, bottom 77 (KXProgressView lays out its layers at init, so size it now)
+        let progress = KXProgressView(frame: NSRect(x: (view.bounds.width - 300) / 2, y: 77, width: 300, height: 5))
         progress.minValue = 0
         progress.maxValue = 1
         progress.value = 0

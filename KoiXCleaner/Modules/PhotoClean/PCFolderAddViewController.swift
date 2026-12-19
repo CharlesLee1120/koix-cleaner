@@ -3,11 +3,11 @@
 import AppKit
 import QuartzCore
 
-// Port of LMFloderAddViewController (KoiX launch page) and a private port of
-// QMUICommon PathSelectViewController / PathSelectCollectionViewItem /
+// Port of KXFloderAddViewController (KoiX launch page) and a private port of
+// KXUICommon PathSelectViewController / PathSelectCollectionViewItem /
 // NSView+APForwardDraggingDestination for the folder picker.
 
-/// Port of LMFolderSelectorDelegate.
+/// Port of KXFolderSelectorDelegate.
 protocol PCFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
     func duplicateChoosePathChanged(_ path: String, isRemove remove: Bool)
@@ -37,14 +37,14 @@ final class PCDropView: NSView {
     }
 }
 
-// MARK: - LMFloderAddViewController
+// MARK: - KXFloderAddViewController
 
 final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDelegate, NSDraggingDestination {
     private var operateButton: NSButton!
     private let pathSelectViewController = PCPathSelectViewController()
     private var dragShadowView: NSView!
     private var dragShadowViewLayer: CAShapeLayer?
-    private var permissionGuideWndController: LMPermissionGuideWndController?
+    private var permissionGuideWndController: KXPermissionGuideWndController?
 
     override func loadView() {
         let dropView = PCDropView(frame: NSRect(origin: .zero, size: Self.pageSize))
@@ -54,7 +54,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        operateButton = LMViewHelper.createNormalGreenButton(20, title: PCL("LMFloderAddViewController_viewDidLoad_1553065843_1"))
+        operateButton = KXViewHelper.createNormalGreenButton(20, title: PCL("KXFloderAddViewController_viewDidLoad_1553065843_1"))
         view.addSubview(operateButton)
         operateButton.target = self
         operateButton.action = #selector(actionStartScan)
@@ -85,7 +85,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
         imageView.image = NSImage(named: "pc_add_folder_drag_view_btn_bg")
         imageView.translatesAutoresizingMaskIntoConstraints = false
         shadow.addSubview(imageView)
-        let textField = LMViewHelper.createNormalLabel(12, fontColor: .white, fonttype: .light)
+        let textField = KXViewHelper.createNormalLabel(12, fontColor: .white, fonttype: .light)
         textField.stringValue = PCL("add_folder_drag_folder_tips")
         textField.translatesAutoresizingMaskIntoConstraints = false
         shadow.addSubview(textField)
@@ -109,7 +109,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
         layer.cornerRadius = 10
         layer.lineCap = .round
         layer.lineDashPattern = [10, 10]
-        layer.fillColor = LMAppThemeHelper.getDragShadowViewBgColor().cgColor
+        layer.fillColor = KXAppThemeHelper.getDragShadowViewBgColor().cgColor
         if layer.superlayer == nil { dragShadowView.layer?.addSublayer(layer) }
     }
 
@@ -153,8 +153,8 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
                 NSLog("PhotoClean: path not exist :%@", path)
                 continue
             }
-            if LMiCloudPathHelper.isICloudPath(path) { path = LMiCloudPathHelper.getICloudContainerPath() }
-            for protectPath in protectPaths where path.hasPrefix(protectPath) && !LMiCloudPathHelper.isICloudSubPath(path) {
+            if KXiCloudPathHelper.isICloudPath(path) { path = KXiCloudPathHelper.getICloudContainerPath() }
+            for protectPath in protectPaths where path.hasPrefix(protectPath) && !KXiCloudPathHelper.isICloudSubPath(path) {
                 // A system protected folder was chosen.
                 return nil
             }
@@ -195,7 +195,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
                 self.photoWindowController?.showScanView(choosePaths)
             } else if status == .authorized {
                 KXFullDiskAccess.request(from: self.view.window,
-                                         message: PCL("LMFloderAddViewController_alertDialog_content_needPermission"))
+                                         message: PCL("KXFloderAddViewController_alertDialog_content_needPermission"))
             } else {
                 self.popAlertDialogForNeedPermission()
             }
@@ -205,9 +205,9 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
     /// Tells the user that access to the Photos library is needed.
     private func popAlertDialogForNeedPermission() {
         let alert = NSAlert()
-        alert.addButton(withTitle: PCL("LMFloderAddViewController_alertDialog_okButton_getPermission"))
-        alert.addButton(withTitle: PCL("LMFloderAddViewController_alertDialog_cancelButton"))
-        alert.messageText = PCL("LMFloderAddViewController_alertDialog_content_needPermission")
+        alert.addButton(withTitle: PCL("KXFloderAddViewController_alertDialog_okButton_getPermission"))
+        alert.addButton(withTitle: PCL("KXFloderAddViewController_alertDialog_cancelButton"))
+        alert.messageText = PCL("KXFloderAddViewController_alertDialog_content_needPermission")
         guard let window = view.window else { return }
         alert.beginSheetModal(for: window) { [weak self] code in
             if code == .alertFirstButtonReturn { self?.openPermissionGuideWindow() }
@@ -222,9 +222,9 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
     private func openPermissionGuideWindow() {
         if permissionGuideWndController == nil {
             let imageName = KXLanguage.isChinese ? "access_photo_permission_guide_ch" : "access_photo_permission_guide_en"
-            let controller = LMPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
-                                                            title: PCL("LMFloderAddViewController_accessPhoto_permissionGuide_title"),
-                                                            descText: PCL("LMFloderAddViewController_accessPhoto_permissionGuide_descText"),
+            let controller = KXPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
+                                                            title: PCL("KXFloderAddViewController_accessPhoto_permissionGuide_title"),
+                                                            descText: PCL("KXFloderAddViewController_accessPhoto_permissionGuide_descText"),
                                                             image: NSImage(named: imageName))
             controller.settingButtonEvent = { PCPhotoLibrary.openPrivacyPhotoPreference() }
             permissionGuideWndController = controller
@@ -238,7 +238,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
 
 // MARK: - PathSelectViewController
 
-/// Private port of QMUICommon PathSelectViewController (400×80 folder picker).
+/// Private port of KXUICommon PathSelectViewController (400×80 folder picker).
 final class PCPathSelectViewController: NSViewController, NSCollectionViewDelegate, NSCollectionViewDataSource, NSOpenSavePanelDelegate {
     weak var delegate: PCFolderSelectorDelegate?
     /// 1: similar photos, 2: duplicate files.
@@ -248,10 +248,10 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
     private var collectionView: NSCollectionView!
     private var scrollView: NSScrollView!
     private var firstAddContainer: NSView!
-    private var firstAddButton: LMImageButton!
+    private var firstAddButton: KXImageButton!
     private var firstAddTipsLabel: NSTextField!
     private var continueAddContainer: NSView!
-    private var continueAddButton: LMImageButton!
+    private var continueAddButton: KXImageButton!
     private var continueAddTipsLabel: NSTextField!
     private var continueAddSystemPhotoText: NSTextField!
     private static let itemIdentifier = NSUserInterfaceItemIdentifier("FolderSelectCollectionViewIdentifier")
@@ -280,7 +280,7 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
     private func initFirstAddContainer() {
         firstAddContainer = pin(NSView())
         view.addSubview(firstAddContainer)
-        firstAddButton = LMImageButton()
+        firstAddButton = KXImageButton()
         _ = pin(firstAddButton)
         firstAddButton.focusRingType = .none
         firstAddContainer.addSubview(firstAddButton)
@@ -299,14 +299,14 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
         firstAddTipsLabel.isBordered = false
         firstAddTipsLabel.isEditable = false
         firstAddTipsLabel.drawsBackground = false
-        firstAddTipsLabel.textColor = LMAppThemeHelper.getTipsTextColor()
+        firstAddTipsLabel.textColor = KXAppThemeHelper.getTipsTextColor()
         firstAddTipsLabel.font = .systemFont(ofSize: 12)
         firstAddTipsLabel.stringValue = KXL("PathSelectViewController_addFolder_button_tips", "Common")
 
         var constraints: [NSLayoutConstraint] = []
         // "Find system photos" link under the tips when the Photos library exists.
         if sourceType == 1 && PCFileManagerHelper.systemPhotoLibraryPath != nil {
-            let systemPhotoText = pin(LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x057CFF)))
+            let systemPhotoText = pin(KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x057CFF)))
             systemPhotoText.stringValue = KXL("PathSelectViewController_add_system_photo", "Common")
             firstAddContainer.addSubview(systemPhotoText)
             constraints += [
@@ -341,7 +341,7 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
         continueAddContainer.isHidden = true
         continueAddContainer.wantsLayer = true
 
-        continueAddButton = LMImageButton()
+        continueAddButton = KXImageButton()
         _ = pin(continueAddButton)
         continueAddButton.focusRingType = .none
         continueAddContainer.addSubview(continueAddButton)
@@ -356,11 +356,11 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
         continueAddButton.target = self
         continueAddButton.action = #selector(beginOpenPanel)
 
-        continueAddTipsLabel = pin(LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTipsTextColor()))
+        continueAddTipsLabel = pin(KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTipsTextColor()))
         continueAddTipsLabel.stringValue = KXL("PathSelectViewController_addFolder_button_continue_tips", "Common")
         continueAddContainer.addSubview(continueAddTipsLabel)
 
-        continueAddSystemPhotoText = pin(LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x057CFF)))
+        continueAddSystemPhotoText = pin(KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x057CFF)))
         continueAddSystemPhotoText.stringValue = KXL("PathSelectViewController_add_system_photo", "Common")
         continueAddSystemPhotoText.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(addSystemPhotoPath)))
         continueAddContainer.addSubview(continueAddSystemPhotoText)

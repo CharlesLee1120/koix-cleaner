@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of Lemon/Controller/KXDashboard: the 1000×618 main window content.
 // The view is flipped (origin top-left) exactly like the original.
 
 private func KXRound(_ frame: NSRect, _ r: CGFloat) -> NSBezierPath {

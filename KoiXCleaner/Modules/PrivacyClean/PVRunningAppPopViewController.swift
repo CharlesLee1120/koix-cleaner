@@ -9,7 +9,7 @@ final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewData
 
     private let browserApps: [PVBrowserApp]
     private weak var superViewController: PVResultViewController?
-    private let runningAppsLabel = LMViewHelper.createNormalLabel(16, fontColor: LMAppThemeHelper.getTitleColor())
+    private let runningAppsLabel = KXViewHelper.createNormalLabel(16, fontColor: KXAppThemeHelper.getTitleColor())
 
     /// apps: not empty
     init(apps: [PVBrowserApp], superController controller: PVResultViewController?) {
@@ -70,7 +70,7 @@ final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewData
         container.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(container)
 
-        let killAllButton = LMViewHelper.createSmallGreenButton(12, title: KXL("RunningAppPopViewController_setupViews_killAllButton _1", "Privacy"))
+        let killAllButton = KXViewHelper.createSmallGreenButton(12, title: KXL("RunningAppPopViewController_setupViews_killAllButton _1", "Privacy"))
         killAllButton.wantsLayer = true
         killAllButton.layer?.cornerRadius = 2
         killAllButton.target = self
@@ -78,7 +78,7 @@ final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewData
         killAllButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(killAllButton)
 
-        let cancelButton = LMBorderButton()
+        let cancelButton = KXBorderButton()
         cancelButton.title = KXL("RunningAppPopViewController_setupViews_cancelButton_2", "Privacy")
         cancelButton.target = self
         cancelButton.action = #selector(cancelKillButtonClick)
@@ -87,7 +87,7 @@ final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewData
         view.addSubview(cancelButton)
 
         let tableView = NSTableView()
-        tableView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        tableView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         tableView.headerView = nil
         tableView.delegate = self
         tableView.dataSource = self
@@ -148,7 +148,7 @@ final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewData
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 6
         let attributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: LMAppThemeHelper.getTitleColor(),
+            .foregroundColor: KXAppThemeHelper.getTitleColor(),
             .font: NSFontHelper.getRegularSystemFont(16),
             .paragraphStyle: paragraph,
         ]

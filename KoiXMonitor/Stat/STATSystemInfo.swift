@@ -6,7 +6,7 @@ import IOKit.ps
 import DiskArbitration
 import SystemConfiguration
 
-// Ports of LemonStat McCpuInfo / McMemoryInfo / McNetInfo / McDiskInfo / McGpuInfo
+// Ports of McCpuInfo / McMemoryInfo / McNetInfo / McDiskInfo / McGpuInfo
 // and their Cmc* helpers. These are not thread-safe on their own; STATMonitorFunction
 // serialises access.
 

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of libcleaner/QMSpecialClean (QMDirectoryScan, QMSoftScan, QMXcodeScan, QMMailScan,
-// QMMailUtil, the language part of QMAppUnlessFile, QMCacheEnumerator), Util/InstallAppHelper,
-// Util/LMAppSandboxHelper and libcleaner/QMScanCategory.
+// Ports of libcleaner/KXSpecialClean (KXDirectoryScan, KXSoftScan, KXXcodeScan, KXMailScan,
+// KXMailUtil, the language part of KXAppUnlessFile, KXCacheEnumerator), Util/InstallAppHelper,
+// Util/KXAppSandboxHelper and libcleaner/KXScanCategory.
 
-/// Port of QMBaseScan.
+/// Port of KXBaseScan.
 class SCBaseScan {
     weak var delegate: SCScanDelegate?
 
@@ -40,7 +40,7 @@ class SCBaseScan {
     }
 }
 
-// MARK: - QMDirectoryScan
+// MARK: - KXDirectoryScan
 
 final class SCDirectoryScan: SCBaseScan {
     func scanActionWithItem(_ actionItem: SCActionItem) {
@@ -48,7 +48,7 @@ final class SCDirectoryScan: SCBaseScan {
         scanActionCompleted(actionItem)
     }
 
-    /// Shared by QMDirectoryScan and QMSoftScan -scanLeftAppLog:.
+    /// Shared by KXDirectoryScan and KXSoftScan -scanLeftAppLog:.
     func scan(_ actionItem: SCActionItem) {
         let filterParse = makeFilterParse()
         let pathArray = filterParse.enumeratorAtFilePath(actionItem)
@@ -72,7 +72,7 @@ final class SCDirectoryScan: SCBaseScan {
     }
 }
 
-// MARK: - QMSoftScan
+// MARK: - KXSoftScan
 
 final class SCSoftScan: SCBaseScan {
     func scanSketchFileCache(_ actionItem: SCActionItem) {
@@ -118,7 +118,7 @@ final class SCSoftScan: SCBaseScan {
     }
 }
 
-// MARK: - QMXcodeScan
+// MARK: - KXXcodeScan
 
 final class SCXcodeScan: SCBaseScan {
     func scanDerivedDataApp(_ actionItem: SCActionItem) {
@@ -134,7 +134,7 @@ final class SCXcodeScan: SCBaseScan {
     /// Uses Spotlight (`mdfind -onlyin ~/Library/`) to find the bundles quickly.
     private func scan(_ actionItem: SCActionItem, query: String, marker: String) {
         let library = ("~/Library/" as NSString).expandingTildeInPath
-        guard let output = QMShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind", arguments: ["-onlyin", library, query]),
+        guard let output = KXShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind", arguments: ["-onlyin", library, query]),
               !output.isEmpty else { return }
         let paths = output.components(separatedBy: "\n")
         for (i, result) in paths.enumerated() {
@@ -147,7 +147,7 @@ final class SCXcodeScan: SCBaseScan {
     }
 }
 
-// MARK: - QMMailScan / QMMailUtil
+// MARK: - KXMailScan / KXMailUtil
 
 final class SCMailScan: SCBaseScan {
     /// Mail attachments are not selected by default; the user has to select them.
@@ -232,7 +232,7 @@ enum SCMailUtil {
     }
 }
 
-// MARK: - QMAppUnlessFile (unused languages)
+// MARK: - KXAppUnlessFile (unused languages)
 
 final class SCAppUnlessFile: SCBaseScan {
     private let normIdentifier: String? = {
@@ -252,8 +252,8 @@ final class SCAppUnlessFile: SCBaseScan {
         let pathArray = languageFilter.enumeratorAtFilePath(actionItem)
         let fm = FileManager.default
         var languagesResult: [String: SCResultItem] = [:]
-        let keepLanguages = SCDataCenter.object(forKey: "QMCleanerKeepLanguages") as? [String] ?? []
-        let defaultKeepLanguages = SCDataCenter.object(forKey: "QMCleanerDefaultKeepLanguages") as? [String] ?? []
+        let keepLanguages = SCDataCenter.object(forKey: "KXCleanerKeepLanguages") as? [String] ?? []
+        let defaultKeepLanguages = SCDataCenter.object(forKey: "KXCleanerDefaultKeepLanguages") as? [String] ?? []
         let count = Float(pathArray.count)
         for (i, appPath) in pathArray.enumerated() {
             guard Bundle(path: appPath) != nil else { continue }
@@ -376,7 +376,7 @@ enum SCInstallAppHelper {
     }
 }
 
-// MARK: - LMAppSandboxHelper
+// MARK: - KXAppSandboxHelper
 
 final class SCAppSandboxHelper {
     static let shared = SCAppSandboxHelper()
@@ -423,7 +423,7 @@ final class SCAppSandboxHelper {
     }
 }
 
-// MARK: - QMCacheEnumerator
+// MARK: - KXCacheEnumerator
 
 /// Lists ~/Library/Caches, the container caches and the temp dir once per scan, then hands
 /// each adapted app its own entries (removing them from the lists).
@@ -563,7 +563,7 @@ final class SCCacheEnumerator {
     }
 }
 
-// MARK: - QMScanCategory
+// MARK: - KXScanCategory
 
 protocol SCScanCategoryDelegate: AnyObject {
     func startScanCategory(_ categoryID: String?)
@@ -663,7 +663,7 @@ final class SCScanCategory: SCScanDelegate {
     }
 
     func startScanAllCategoryArray(_ itemArray: [SCCategoryItem]) {
-        UserDefaults.standard.set(false, forKey: "LMCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED")
+        UserDefaults.standard.set(false, forKey: "KXCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED")
         isStopScan = false
         DispatchQueue.global().async { self.performAllCategoryScan(itemArray) }
     }

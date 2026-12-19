@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMBigMainViewController (+ LMBigMainViewController.xib): start page, scanning
+/// Port of KXBigMainViewController (+ KXBigMainViewController.xib): start page, scanning
 /// page and "no result" page.
 final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegate {
     private let table = "BigFile"
@@ -20,14 +20,14 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
     private var scanView: NSView!
     private var noResultView: NSView!
     private var scanTitleLabel: NSTextField!
-    private var scanProgressView: QMProgressView!
+    private var scanProgressView: KXProgressView!
     private var scanPathLabel: NSTextField!
     private var picView: NSImageView!
-    private var mainViewBtn: LMRectangleButton!
+    private var mainViewBtn: KXRectangleButton!
     private var noResultTitleLabel: NSTextField!
     private var noResultDescLabel: NSTextField!
-    private var scanDoneBtn: LMRectangleButton!
-    private var cancelBtn: LMBorderButton!
+    private var scanDoneBtn: KXRectangleButton!
+    private var cancelBtn: KXBorderButton!
 
     override func loadView() {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
@@ -44,8 +44,8 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         return page
     }
 
-    private func makeRectangleButton(_ frame: NSRect, title: String, action: Selector) -> LMRectangleButton {
-        let button = LMRectangleButton(frame: frame)
+    private func makeRectangleButton(_ frame: NSRect, title: String, action: Selector) -> KXRectangleButton {
+        let button = KXRectangleButton(frame: frame)
         button.focusRingType = .none
         button.bezelStyle = .shadowlessSquare
         button.imagePosition = .imageOverlaps
@@ -62,7 +62,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         view.addSubview(startView)
         // mainVIewTitleLabel / mainViewDescLabel are hidden by the KoiX start page.
         mainViewBtn = makeRectangleButton(NSRect(x: 72, y: 201, width: 148, height: 48),
-                                          title: KXL("LMBigMainViewController_initViewText_mainViewBtn_2", table),
+                                          title: KXL("KXBigMainViewController_initViewText_mainViewBtn_2", table),
                                           action: #selector(startScanAction(_:)))
         startView.addSubview(mainViewBtn)
     }
@@ -76,12 +76,12 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         scanView.addSubview(picView)
 
         scanTitleLabel = BFMakeLabel(NSRect(x: 274, y: 128, width: 231, height: 39),
-                                     KXL("LMBigMainViewController_initViewText_scanTitleLabel_3", table),
+                                     KXL("KXBigMainViewController_initViewText_scanTitleLabel_3", table),
                                      font: .systemFont(ofSize: 32), color: NSColor(calibratedWhite: 0.2, alpha: 1))
         scanView.addSubview(scanTitleLabel)
 
-        cancelBtn = LMBorderButton(frame: NSRect(x: 520, y: 135, width: 60, height: 24))
-        cancelBtn.title = KXL("LMBigMainViewController_initViewText_cancelBtn_4", table)
+        cancelBtn = KXBorderButton(frame: NSRect(x: 520, y: 135, width: 60, height: 24))
+        cancelBtn.title = KXL("KXBigMainViewController_initViewText_cancelBtn_4", table)
         cancelBtn.font = NSFontHelper.getLightSystemFont(12)
         cancelBtn.target = self
         cancelBtn.action = #selector(cancelScanAction(_:))
@@ -92,7 +92,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
                                     alignment: .center, lineBreak: .byTruncatingMiddle)
         scanView.addSubview(scanPathLabel)
 
-        scanProgressView = QMProgressView(frame: NSRect(x: 240, y: 77, width: 300, height: 5))
+        scanProgressView = KXProgressView(frame: NSRect(x: 240, y: 77, width: 300, height: 5))
         scanProgressView.autoresizingMask = [.maxXMargin, .minYMargin]
         scanView.addSubview(scanProgressView)
 
@@ -123,13 +123,13 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         noResultView.addSubview(noResultTitleLabel)
 
         noResultDescLabel = BFMakeLabel(NSRect(x: 73, y: 131, width: 599, height: 18),
-                                        KXL("LMBigMainViewController_initViewText_noResultDescLabel_5", table),
+                                        KXL("KXBigMainViewController_initViewText_noResultDescLabel_5", table),
                                         font: NSFontHelper.getLightSystemFont(14), color: NSColor(hex: 0x7E7E7E),
                                         alignment: .center)
         noResultView.addSubview(noResultDescLabel)
 
         scanDoneBtn = makeRectangleButton(NSRect(x: 316, y: 58, width: 148, height: 48),
-                                          title: KXL("LMBigMainViewController_initViewText_scanDoneBtn_6", table),
+                                          title: KXL("KXBigMainViewController_initViewText_scanDoneBtn_6", table),
                                           action: #selector(doneAction(_:)))
         noResultView.addSubview(scanDoneBtn)
     }
@@ -172,8 +172,8 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         scanView.isHidden = true
         noResultView.isHidden = false
         noResultTitleLabel.stringValue = isStopScan
-            ? KXL("LMBigMainViewController_showNoResultView__noResultTitleLabel_1", table)
-            : KXL("LMBigMainViewController_showNoResultView__noResultTitleLabel_2", table)
+            ? KXL("KXBigMainViewController_showNoResultView__noResultTitleLabel_1", table)
+            : KXL("KXBigMainViewController_showNoResultView__noResultTitleLabel_2", table)
         setTitleColorForTextField(noResultTitleLabel)
     }
 
@@ -246,7 +246,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         for item in array {
             // Cloud drive files may not use local disk space: check the real usage with du.
             if item.filePath.contains("OneDrive") || item.filePath.contains("Dropbox") {
-                if let result = QMShellExcuteHelper.executeLaunchPath("/usr/bin/du", arguments: ["-m", item.filePath]) {
+                if let result = KXShellExcuteHelper.executeLaunchPath("/usr/bin/du", arguments: ["-m", item.filePath]) {
                     let first = result.components(separatedBy: "\t").first ?? ""
                     if (Int(first.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0) < 50 {
                         continue

@@ -1,9 +1,8 @@
 /*
  Localizable.strings
- LemonClener
+ KoiX Cleaner
  
  
- Copyright © 2019 Tencent. All rights reserved.
  */
 "当日清理" = "Space recovered today";
 "成功清理" = "Cleaned";

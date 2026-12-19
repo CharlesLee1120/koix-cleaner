@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMMonitorView2: base status view forwarding mouse events to blocks.
+/// Port of KXMonitorView2: base status view forwarding mouse events to blocks.
 class MONMonitorView2: NSView {
     var actionBlock: (() -> Void)?
     var mouseDownBlock: (() -> Void)?
@@ -55,7 +55,7 @@ class MONMonitorView2: NSView {
     }
 }
 
-/// Port of QMStatusMonitorView: the content of the status item (logo and/or the selected
+/// Port of KXStatusMonitorView: the content of the status item (logo and/or the selected
 /// CPU / GPU / memory / disk / temperature / fan / network readings).
 ///
 /// Text uses `NSColor.controlTextColor` so the menu bar can tint it (inactive screens, dark mode).
@@ -184,7 +184,7 @@ final class MONStatusMonitorView: MONMonitorView2 {
     private func netContainer() -> (NSView, NSSize) {
         let container = NSView()
         let upIcon = NSImageView()
-        let upImage = NSImage(named: "lemon_status_net_upload_white")
+        let upImage = NSImage(named: "koix_cleaner_status_net_upload_white")
         upImage?.isTemplate = true
         upIcon.image = upImage
         container.monAdd(upIcon)
@@ -195,7 +195,7 @@ final class MONStatusMonitorView: MONMonitorView2 {
         container.monAdd(upText)
 
         let downIcon = NSImageView()
-        let downImage = NSImage(named: "lemon_status_net_download_white")
+        let downImage = NSImage(named: "koix_cleaner_status_net_download_white")
         downImage?.isTemplate = true
         downIcon.image = downImage
         container.monAdd(downIcon)
@@ -406,7 +406,7 @@ final class MONStatusMonitorView: MONMonitorView2 {
     }
 
     func onDarkModeChange() {
-        if LMCommonHelper.isMacOS11() { return }
+        if KXCommonHelper.isMacOS11() { return }
         darkModeOn = Self.systemIsDark()
         updateAllTextColors()
     }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of QMUICommon/KXToolUI: the KoiX look shared by the eight tool windows.
+// Port of KXUICommon/KXToolUI: the KoiX look shared by the eight tool windows.
 // Coordinates follow AppKit's default (non-flipped, origin bottom-left) like the original.
 
 func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) }
@@ -89,7 +89,7 @@ enum KXToolUI {
     /// Blue gradient primary button style.
     static func style(_ button: NSButton) {
         button.font = .systemFont(ofSize: 15, weight: .semibold)
-        guard let b = button as? LMGradientTitleButton else { return }
+        guard let b = button as? KXGradientTitleButton else { return }
         b.radius = button.frame.height > 0 && button.frame.height <= 28 ? 7 : 11
         b.isGradient = true
         b.titleNormalColor = .white
@@ -104,8 +104,8 @@ enum KXToolUI {
     }
 
     /// Creates a KoiX primary (blue gradient) button.
-    static func primaryButton(_ title: String, frame: NSRect, target: AnyObject?, action: Selector?) -> LMRectangleButton {
-        let button = LMRectangleButton(frame: frame)
+    static func primaryButton(_ title: String, frame: NSRect, target: AnyObject?, action: Selector?) -> KXRectangleButton {
+        let button = KXRectangleButton(frame: frame)
         button.title = title
         button.target = target
         button.action = action
@@ -181,7 +181,7 @@ enum KXToolUI {
                 image.image = NSImage(named: "KXStar")
                 image.imageScaling = .scaleProportionallyUpOrDown
             }
-            if let button = child as? LMRectangleButton { style(button) }
+            if let button = child as? KXRectangleButton { style(button) }
         }
     }
 
@@ -225,7 +225,7 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
     let headline: NSTextField
     let caption: NSTextField
     let summary: NSTextField
-    let primary: LMRectangleButton
+    let primary: KXRectangleButton
     let refresh: NSButton
     let filter: NSSegmentedControl
     let search: NSSearchField
@@ -252,7 +252,7 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
         headline = KXLabel(dummy, .zero, nil, 25, true)
         caption = KXLabel(dummy, .zero, nil, 14, false)
         summary = KXLabel(dummy, .zero, nil, 14, true)
-        primary = LMRectangleButton(frame: NSRect(x: 744, y: 17, width: 176, height: 41))
+        primary = KXRectangleButton(frame: NSRect(x: 744, y: 17, width: 176, height: 41))
         refresh = NSButton(title: KXText("刷新", "Refresh"), target: nil, action: nil)
         filter = NSSegmentedControl(labels: segments, trackingMode: .selectOne, target: nil, action: nil)
         search = NSSearchField(frame: NSRect(x: 699, y: 402, width: 220, height: 29))

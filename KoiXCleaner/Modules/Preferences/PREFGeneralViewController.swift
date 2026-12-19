@@ -5,7 +5,7 @@ import AppKit
 /// Port of PreferenceViewController ("通用" tab): language, theme, leftovers watch,
 /// trash size reminder and the close-main-panel (dock) behaviour.
 final class PREFGeneralViewController: KXBaseViewController {
-    /// Original LemonDaemonConst keys / values.
+    /// Monitor preference keys and values.
     static let trashSizeWatchStatusKey = "trash_size_watch_status"
     static let trashSizeWatchThresholdKey = "trash_size_watch_threshold"
     static let trashSizeWatchDisable = -1
@@ -53,21 +53,21 @@ final class PREFGeneralViewController: KXBaseViewController {
     override func viewWillLayout() {
         super.viewWillLayout()
         for line in [languageLineView, themeLineView, uninstallLineView, trashSizeCheckLineView] {
-            if let line { LMAppThemeHelper.setDivideLineColorFor(line) }
+            if let line { KXAppThemeHelper.setDivideLineColorFor(line) }
         }
     }
 
     // MARK: - Factories
 
     private func titleLabel(_ key: String) -> NSTextField {
-        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 14), LMAppThemeHelper.getTitleColor())
+        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
     }
 
     private func itemLabel(_ key: String) -> NSTextField {
-        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 12), LMAppThemeHelper.getTitleColor())
+        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 12), KXAppThemeHelper.getTitleColor())
     }
 
-    private func lightLabel(_ key: String, _ color: NSColor = LMAppThemeHelper.getTitleColor()) -> NSTextField {
+    private func lightLabel(_ key: String, _ color: NSColor = KXAppThemeHelper.getTitleColor()) -> NSTextField {
         PREFLabel(KXL(key, "Main"), NSFontHelper.getLightSystemFont(12), color)
     }
 
@@ -367,7 +367,7 @@ final class PREFGeneralViewController: KXBaseViewController {
     }
 
     private func checkFullDiskAuthorizationStatus() -> Bool {
-        QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+        KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
     private var isMonitorRunning: Bool { KXMonitorLauncher.isRunning }
@@ -442,9 +442,9 @@ final class PREFGeneralViewController: KXBaseViewController {
         }
     }
 
-    /// Port of openFullDiskPermissinGuideWindow (LMPermissionGuideWndController).
+    /// Port of openFullDiskPermissinGuideWindow (KXPermissionGuideWndController).
     private func openFullDiskPermissionGuideWindow() {
-        QMFullDiskAccessManager.openFullDiskAuthPrefreence()
+        KXFullDiskAccessManager.openFullDiskAuthPrefreence()
         if !isMonitorRunning { KXMonitorLauncher.launch() }
         KXSharedDefaults.set(true, KXPrefKey.enableTrashWatch)
     }

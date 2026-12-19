@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of OwlConstant.h / LemonDaemonConst.h (OWL_* keys) / consts.h (LMDeviceType).
+/// Port of OwlConstant.h (OWL_* keys) / consts.h (KXDeviceType).
 enum OWLKey {
-    // Process dictionary keys (LemonDaemonConst.h)
+    // Process dictionary keys
     static let procDelta = "OWL_PROC_DELTA"
     static let procID = "OWL_PROC_ID"
     static let procName = "OWL_PROC_NAME"
@@ -92,7 +92,7 @@ enum OWLLogThirdAppAction: Int {
     case stopForScreenRecording = 21
 }
 
-/// Port of LMDeviceType.
+/// Port of KXDeviceType.
 enum OWLDeviceType: Int {
     case camera = 0
     case microphone

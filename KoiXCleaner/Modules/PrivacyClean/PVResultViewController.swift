@@ -7,7 +7,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
     private(set) var privacyData = PVPrivacyData()
 
     private var outlineView: NSOutlineView!
-    private let titleLabel = LMViewHelper.createNormalLabel(20, fontColor: LMAppThemeHelper.getTitleColor())
+    private let titleLabel = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
     private var cleanButton: NSButton!
     /// 是否有完全磁盘访问权限
     private var hasFullDiskAccessAuthority = false
@@ -20,7 +20,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        hasFullDiskAccessAuthority = QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+        hasFullDiskAccessAuthority = KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
     func updateViews(by data: PVPrivacyData?) {
@@ -46,7 +46,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
 
     private func setupTitleView() {
         let host = view
-        let imageView = LMViewHelper.createNormalImageView()
+        let imageView = KXViewHelper.createNormalImageView()
         imageView.image = NSImage(named: "privacy_clean")
         imageView.imageScaling = .scaleProportionallyUpOrDown
         imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -55,7 +55,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(titleLabel)
 
-        let button = LMViewHelper.createNormalGreenButton(20, title: KXL("PrivacyResultViewController_setupTitleView_cleanButton _1", "Privacy"))
+        let button = KXViewHelper.createNormalGreenButton(20, title: KXL("PrivacyResultViewController_setupTitleView_cleanButton _1", "Privacy"))
         button.translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(button)
         cleanButton = button
@@ -118,7 +118,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         outline.floatsGroupRows = false
         outline.indentationMarkerFollowsCell = false
         outline.headerView = nil
-        outline.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        outline.backgroundColor = KXAppThemeHelper.getMainBgColor()
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col1"))
         column.resizingMask = .autoresizingMask

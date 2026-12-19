@@ -3,7 +3,7 @@
 import AppKit
 import DiskArbitration
 
-// Port of LemonFileMove Scan/Disk + DiskArbitrationPrivateFunctions (from Aaron Burghardt's
+// Disk scanning based on DiskArbitrationPrivateFunctions (from Aaron Burghardt's
 // DiskArbitrator), on the public DiskArbitration API.
 
 extension Notification.Name {

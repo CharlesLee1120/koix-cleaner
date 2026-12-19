@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of LMFileMoveMask, LMCircleDiskView, LMDiskCollectionViewItem and LMFileCustomPathView
+// Ports of KXFileMoveMask, KXCircleDiskView, KXDiskCollectionViewItem and KXFileCustomPathView
 // (the cards on the destination page). Item size 140×202, non-flipped.
 
 private let fmHoverBorder = NSColor(hex: 0x9A9A9A, alpha: 0.2)
@@ -39,7 +39,7 @@ protocol FMFileMoveMaskDelegate: AnyObject {
     func fileMoveMaskSelect(_ select: Bool)
 }
 
-/// Port of LMFileMoveMask: the collection item's root view, reporting hover and selection.
+/// Port of KXFileMoveMask: the collection item's root view, reporting hover and selection.
 final class FMFileMoveMask: NSView {
     weak var delegate: FMFileMoveMaskDelegate?
     private var trackingArea: NSTrackingArea?
@@ -61,7 +61,7 @@ final class FMFileMoveMask: NSView {
     override func mouseExited(with event: NSEvent) { delegate?.fileMoveMaskMoveOut() }
 }
 
-/// Port of LMCircleDiskView: the used-space arc around the disk icon (flipped).
+/// Port of KXCircleDiskView: the used-space arc around the disk icon (flipped).
 final class FMCircleDiskView: NSView {
     private var usedFullSize: UInt64 = 0
     private var totalFullSize: UInt64 = 0
@@ -100,14 +100,14 @@ protocol FMDiskCollectionViewItemDelegate: AnyObject {
     func collectionViewItemBeSelect(_ model: FMDisk?)
 }
 
-/// Port of LMDiskCollectionViewItem: one external volume card.
+/// Port of KXDiskCollectionViewItem: one external volume card.
 final class FMDiskCollectionViewItem: NSCollectionViewItem, FMFileMoveMaskDelegate {
-    static let identifier = NSUserInterfaceItemIdentifier("LMDiskCollectionViewItem")
+    static let identifier = NSUserInterfaceItemIdentifier("KXDiskCollectionViewItem")
 
     let diskImageBgView = NSImageView()
     let diskImageView = NSImageView()
     let diskImageCircleView = FMCircleDiskView()
-    let diskNameLabel = fmCardLabel("DiskName1", size: 15, color: LMAppThemeHelper.getFixedTitleColor())
+    let diskNameLabel = fmCardLabel("DiskName1", size: 15, color: KXAppThemeHelper.getFixedTitleColor())
     let diskSizeLabel = fmCardLabel("999.9TB", size: 13, color: NSColor(hex: 0x989A9E))
     let maskView = NSView(frame: NSRect(x: 0, y: 0, width: 140, height: 202))
     var isNone = false
@@ -185,7 +185,7 @@ final class FMDiskCollectionViewItem: NSCollectionViewItem, FMFileMoveMaskDelega
         } else {
             fmStyleMask(maskView, border: .clear, width: 0, fill: .clear)
             diskImageCircleView.setCircleColor(NSColor(hex: 0x9A9A9A, alpha: 0.2))
-            diskNameLabel.textColor = LMAppThemeHelper.getFixedTitleColor()
+            diskNameLabel.textColor = KXAppThemeHelper.getFixedTitleColor()
         }
     }
 
@@ -194,7 +194,7 @@ final class FMDiskCollectionViewItem: NSCollectionViewItem, FMFileMoveMaskDelega
         isNone = true
         model = nil
         diskNameLabel.stringValue = FML("No external device found")
-        diskNameLabel.textColor = LMAppThemeHelper.getFixedTitleColor()
+        diskNameLabel.textColor = KXAppThemeHelper.getFixedTitleColor()
         diskSizeLabel.stringValue = FML("Please check whether it’s connected")
         diskImageCircleView.setSysFullSize(0, alreadySize: 0)
         diskImageView.image = NSImage(named: "disk_icon_gray")
@@ -241,11 +241,11 @@ protocol FMFileCustomPathViewDelegate: AnyObject {
     func fileCustomPathViewDidClick()
 }
 
-/// Port of LMFileCustomPathView: the "Custom path" card.
+/// Port of KXFileCustomPathView: the "Custom path" card.
 final class FMFileCustomPathView: NSView {
     let diskImageBgView = NSImageView()
     let diskImageView = NSImageView()
-    let diskNameLabel = fmCardLabel(FML("Custom Path"), size: 15, color: LMAppThemeHelper.getFixedTitleColor())
+    let diskNameLabel = fmCardLabel(FML("Custom Path"), size: 15, color: KXAppThemeHelper.getFixedTitleColor())
     let diskSizeLabel = fmCardLabel(FML("Local"), size: 14, color: NSColor(hex: 0x989A9E))
     let maskView = NSView(frame: NSRect(x: 0, y: 0, width: 140, height: 202))
     var selected = false
@@ -315,7 +315,7 @@ final class FMFileCustomPathView: NSView {
             diskNameLabel.textColor = fmSelectedText
         } else {
             fmStyleMask(maskView, border: .clear, width: 0, fill: .clear)
-            diskNameLabel.textColor = LMAppThemeHelper.getFixedTitleColor()
+            diskNameLabel.textColor = KXAppThemeHelper.getFixedTitleColor()
         }
     }
 }

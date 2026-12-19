@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMMonitorPoppverController: the QMBubble under the status item hosting the tabs.
+/// Port of KXMonitorPoppverController: the KXPopupBubble under the status item hosting the tabs.
 final class MONPopoverController: NSObject {
-    private(set) var bubble: QMBubble!
+    private(set) var bubble: KXPopupBubble!
     private(set) var tabViewController: MONTabController!
     private(set) var cleanViewController: MONCleanViewController!
     private(set) var systemFeatureViewController: MONSystemFeatureViewController!
@@ -27,17 +27,17 @@ final class MONPopoverController: NSObject {
     deinit { stopObservingBubbleWindow() }
 
     @discardableResult
-    private func setupBubble() -> QMBubble {
+    private func setupBubble() -> KXPopupBubble {
         if let bubble { return bubble }
-        let bubble = QMBubble()
+        let bubble = KXPopupBubble()
         bubble.distance = 30
         bubble.keyWindow = true
         bubble.draggable = false
-        bubble.cornerRadius = LMCommonHelper.isMacOS11() ? 10 : 5
+        bubble.cornerRadius = KXCommonHelper.isMacOS11() ? 10 : 5
         bubble.arrowHeight = 6
         bubble.arrowWidth = 10
         bubble.borderColor = .clear
-        bubble.backgroudColor = LMAppThemeHelper.getMainBgColor()
+        bubble.backgroudColor = KXAppThemeHelper.getMainBgColor()
 
         systemFeatureViewController = MONSystemFeatureViewController()
         cleanViewController = MONCleanViewController()
@@ -55,7 +55,7 @@ final class MONPopoverController: NSObject {
         let bubble = setupBubble()
         let screenFrame = NSScreen.monWorkScreen?.frame ?? .zero
         let bubbleSize = bubble.contentView?.frame.size ?? .zero
-        var direction = QMArrowDirection.sideTop
+        var direction = KXArrowDirection.sideTop
         var arrowDistance: Double
         var showPoint = NSPoint.zero
         if let statusView, let window = statusView.window {

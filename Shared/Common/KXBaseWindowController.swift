@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMWindowDelegate.
+/// Port of KXWindowDelegate.
 protocol KXWindowDelegate: AnyObject {
     func windowWillDismiss(_ identifier: String)
 }
 
-/// Port of QMBaseWindowController. Every tool window controller subclasses this.
+/// Port of KXBaseWindowController. Every tool window controller subclasses this.
 ///
 /// Subclasses build their window in `init()` (no nibs), typically through
 /// `KXBaseWindowController.makeToolWindow(size:)`, and call `notifyDismiss()`
@@ -63,7 +63,7 @@ class KXBaseWindowController: NSWindowController, NSWindowDelegate {
     func toolWindowWillClose() {}
 }
 
-/// Port of QMBaseViewController: white / 0x242633 background depending on appearance.
+/// Port of KXBaseViewController: white / 0x242633 background depending on appearance.
 class KXBaseViewController: NSViewController {
     override func viewWillLayout() {
         super.viewWillLayout()

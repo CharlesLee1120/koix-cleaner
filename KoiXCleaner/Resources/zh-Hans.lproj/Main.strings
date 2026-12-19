@@ -1,10 +1,9 @@
 /* 
   Localizable.strings
-  Lemon
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"LEMON_LANGUAGE" = "中文";
+"KOIX_CLEANER_LANGUAGE" = "中文";
 
 "add_folder_drag_folder_tips" = "拖拽文件夹完成添加";

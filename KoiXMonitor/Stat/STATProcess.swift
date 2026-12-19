@@ -113,7 +113,7 @@ enum STATProcess {
     }
 }
 
-// MARK: - nettop (QMNetTopHelp) + QMNetworkSpeedCalculator
+// MARK: - nettop (KXNetTopHelp) + KXNetworkSpeedCalculator
 
 enum STATNetTop {
     /// Runs `nettop -P -l 1 -J bytes_in,bytes_out -x` and returns pid -> [UP, DOWN] byte totals.
@@ -159,7 +159,7 @@ enum STATNetTop {
     }
 }
 
-/// Port of QMNetworkSpeedCalculator. `nettop -l 1` takes about 5 s on current macOS, so unlike the
+/// Port of KXNetworkSpeedCalculator. `nettop -l 1` takes about 5 s on current macOS, so unlike the
 /// original (which ran it inline on the stat loop) nettop runs on a background queue and
 /// `calculateNetworkSpeed()` returns the speeds computed from the two latest finished runs
 /// without blocking. The first calls return an empty dictionary, like the original's first call.
@@ -223,7 +223,7 @@ final class STATNetworkSpeedCalculator {
     }
 }
 
-// MARK: - QMSampleStorage
+// MARK: - KXSampleStorage
 
 final class STATSampleStorage {
     private let lock = NSLock()
@@ -321,10 +321,9 @@ final class STATSampleStorage {
     }
 }
 
-// MARK: - LemonMonitroHelpParams (memory part)
+// MARK: - Process memory statistics
 
-/// Port of LemonMonitroHelpParams startStatMemory / stopStatMemory / topMemoryArray:
-/// every 5 s, the resident memory of each process aggregated with all its descendants
+/// Every 5 s, the resident memory of each process aggregated with all its descendants
 /// (the "real memory" of Activity Monitor). Only `pid` and `resident_size` are filled.
 final class STATMemoryTop {
     static let shared = STATMemoryTop()

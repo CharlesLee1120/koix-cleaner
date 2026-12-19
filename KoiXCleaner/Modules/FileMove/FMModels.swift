@@ -2,45 +2,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LemonFileMove Model/* (LMBaseItem, LMAppCategoryItem, LMFileCategoryItem, LMResultItem)
-// and Common/LMFileMoveCommonDefines.h + NSTextAttachment+Addition.
-
 // MARK: - Common defines
 
 let FMStringsTable = "FileMove"
 
-/// LM_LOCALIZED_STRING(key)
+/// KX_LOCALIZED_STRING(key)
 func FML(_ key: String) -> String { KXL(key, FMStringsTable) }
 
-/// LM_COLOR_GRAY / LM_COLOR_YELLOW / LM_COLOR_BLUE
+/// KX_COLOR_GRAY / KX_COLOR_YELLOW / KX_COLOR_BLUE
 let FMColorGray = NSColor(hex: 0x989A9E)
 let FMColorYellow = NSColor(hex: 0xFFAA00)
 let FMColorBlue = NSColor(hex: 0x057CFF)
 
-/// LM_FILE_MOVE_DID_START_NOTIFICATION
-let FMFileMoveDidStartNotification = Notification.Name("lm_file_move_did_start_notification")
+/// KX_FILE_MOVE_DID_START_NOTIFICATION
+let FMFileMoveDidStartNotification = Notification.Name("kx_file_move_did_start_notification")
 
-/// lm_backgroundColor()
+/// kx_backgroundColor()
 func FMBackgroundColor() -> NSColor {
-    LMAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : .white
+    KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : .white
 }
 
-/// lm_localizedCGFloat(zh, en)
+/// kx_localizedCGFloat(zh, en)
 func FMLocalizedCGFloat(_ chinese: CGFloat, _ english: CGFloat) -> CGFloat {
     KXLanguage.isChinese ? chinese : english
 }
 
-/// LM_IS_CHINESE_LANGUAGE
+/// KX_IS_CHINESE_LANGUAGE
 var FMIsChineseLanguage: Bool { KXLanguage.isChinese }
 
 extension NSMutableAttributedString {
-    /// LM_APPEND_ATTRIBUTED_STRING
+    /// KX_APPEND_ATTRIBUTED_STRING
     func fmAppend(_ string: String, _ color: NSColor, _ fontSize: CGFloat) {
         append(NSAttributedString(string: string, attributes: [.foregroundColor: color,
                                                                .font: NSFont.systemFont(ofSize: fontSize)]))
     }
 
-    /// LM_APPEND_ICON_AND_STRING
+    /// KX_APPEND_ICON_AND_STRING
     func fmAppendIcon(_ icon: NSImage?, _ iconSize: CGSize, _ string: String, _ font: NSFont, _ color: NSColor) {
         if let icon {
             append(NSAttributedString(attachment: FMAttachment(image: icon, size: iconSize, font: font)))
@@ -60,28 +57,28 @@ func FMAttachment(image: NSImage, size: CGSize, font: NSFont) -> NSTextAttachmen
 
 // MARK: - Enums
 
-/// LMFileMoveScanType
+/// KXFileMoveScanType
 enum FMScanType: Int {
     case image = 0
     case file
     case video
 }
 
-/// LMFileMoveTargetPathType
+/// KXFileMoveTargetPathType
 enum FMTargetPathType: UInt {
     case unknown = 0
     case localPath = 1
     case disk = 2
 }
 
-/// LMAppCategoryItemType
+/// KXAppCategoryItemType
 enum FMAppCategoryItemType: Int {
     case weChat = 0
     case weCom
     case qq
 }
 
-/// LMFileCategoryItemType
+/// KXFileCategoryItemType
 enum FMFileCategoryItemType: Int {
     case file90Before = 0
     case file90 = 1
@@ -93,9 +90,9 @@ enum FMFileCategoryItemType: Int {
 
 // MARK: - Items
 
-/// Port of LMBaseItem.
+/// Port of KXBaseItem.
 class FMBaseItem: NSObject {
-    /// LMAppCategoryItem holds LMFileCategoryItem, LMFileCategoryItem holds LMResultItem.
+    /// KXAppCategoryItem holds KXFileCategoryItem, KXFileCategoryItem holds KXResultItem.
     var subItems: [FMBaseItem] = []
     /// Mixed = partly selected, On = all selected, Off = none. Result items only use On/Off.
     var selecteState: NSControl.StateValue = .off
@@ -129,7 +126,7 @@ class FMBaseItem: NSObject {
     }
 }
 
-/// Port of LMAppCategoryItem.
+/// Port of KXAppCategoryItem.
 final class FMAppCategoryItem: FMBaseItem {
     var type: FMAppCategoryItemType
     var des = ""
@@ -198,7 +195,7 @@ final class FMAppCategoryItem: FMBaseItem {
     }
 }
 
-/// Port of LMFileCategoryItem.
+/// Port of KXFileCategoryItem.
 final class FMFileCategoryItem: FMBaseItem {
     var type: FMFileCategoryItemType
     var iconName = ""
@@ -252,7 +249,7 @@ final class FMFileCategoryItem: FMBaseItem {
     }
 }
 
-/// Port of LMResultItem.
+/// Port of KXResultItem.
 final class FMResultItem: FMBaseItem {
     /// Folder (or file) path; setting it computes the on-disk size.
     var path: String? {

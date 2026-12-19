@@ -78,7 +78,7 @@ final class MONTrashSizeWatch {
         }
 
         var size: Double = 0
-        let output = QMShellExcuteHelper.executeLaunchPath("/usr/bin/du", arguments: ["-sk", Self.trashPath]) ?? ""
+        let output = KXShellExcuteHelper.executeLaunchPath("/usr/bin/du", arguments: ["-sk", Self.trashPath]) ?? ""
         if let tab = output.firstIndex(of: "\t"), let kb = Double(output[..<tab].trimmingCharacters(in: .whitespaces)) {
             size = kb * 1024
         } else {
@@ -99,12 +99,12 @@ final class MONTrashSizeWatch {
     }
 }
 
-/// Port of QMKeyWindow: a borderless window that can become key.
+/// Port of KXKeyWindow: a borderless window that can become key.
 final class MONKeyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
 
-/// Port of LMTrashSizeCheckWindowController (xib rebuilt in code, 340 x 140, top-right corner):
+/// Port of KXTrashSizeCheckWindowController (xib rebuilt in code, 340 x 140, top-right corner):
 /// "Trash is over X, empty it?" → cleaning progress → "The trash has been cleaned up".
 final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDelegate {
     var trashSize: Double = 0
@@ -114,13 +114,13 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
     private let cleanResultView = NSView(frame: NSRect(x: 0, y: 0, width: 340, height: 140))
     private let needCleanTipsFirst = NSTextField(labelWithString: "")
     private let needCleanTipsSecond = NSTextField(labelWithString: "")
-    private let nextRemindButton = LMBorderButton(frame: NSRect(x: 177, y: 13, width: 80, height: 24))
-    private let cleanButton = LMRectangleButton(frame: NSRect(x: 267, y: 13, width: 60, height: 24))
+    private let nextRemindButton = KXBorderButton(frame: NSRect(x: 177, y: 13, width: 80, height: 24))
+    private let cleanButton = KXRectangleButton(frame: NSRect(x: 267, y: 13, width: 60, height: 24))
     private let progressTitle = NSTextField(labelWithString: "")
-    private let progressView = QMProgressView(frame: NSRect(x: 82, y: 77, width: 233, height: 6))
-    private let cancelButton = LMRectangleButton(frame: NSRect(x: 256, y: 13, width: 60, height: 24))
+    private let progressView = KXProgressView(frame: NSRect(x: 82, y: 77, width: 233, height: 6))
+    private let cancelButton = KXRectangleButton(frame: NSRect(x: 256, y: 13, width: 60, height: 24))
     private let cleanCompleteTips = NSTextField(labelWithString: "")
-    private let completeBtn = LMRectangleButton(frame: NSRect(x: 267, y: 13, width: 60, height: 24))
+    private let completeBtn = KXRectangleButton(frame: NSRect(x: 267, y: 13, width: 60, height: 24))
 
     private var isCanceled = false
     private var deleteCount = 0
@@ -138,7 +138,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         buildViews()
         window.isMovableByWindowBackground = true
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)))
-        window.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        window.backgroundColor = KXAppThemeHelper.getMainBgColor()
         window.isOpaque = false
     }
 
@@ -146,13 +146,13 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
 
     private func titleLabel(_ field: NSTextField, size: CGFloat) {
         field.font = .menuFont(ofSize: size)
-        field.textColor = LMAppThemeHelper.getTitleColor()
+        field.textColor = KXAppThemeHelper.getTitleColor()
         field.lineBreakMode = .byClipping
     }
 
     private func icon(in container: NSView) -> NSImageView {
         let imageView = NSImageView()
-        imageView.image = NSImage(named: "icon_lemon_window")
+        imageView.image = NSImage(named: "icon_koix_cleaner_window")
         imageView.imageScaling = .scaleProportionallyDown
         container.monAdd(imageView)
         MONActivate([
@@ -175,7 +175,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         let icon1 = icon(in: needCleanView)
         titleLabel(needCleanTipsFirst, size: 14)
         needCleanTipsSecond.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        needCleanTipsSecond.textColor = LMAppThemeHelper.getTitleColor()
+        needCleanTipsSecond.textColor = KXAppThemeHelper.getTitleColor()
         needCleanTipsSecond.lineBreakMode = .byClipping
         needCleanView.monAdd(needCleanTipsFirst)
         needCleanView.monAdd(needCleanTipsSecond)
@@ -243,7 +243,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         guard let window else { return }
         if let frameView = window.contentView?.superview {
             frameView.wantsLayer = true
-            frameView.layer?.cornerRadius = LMCommonHelper.isMacOS11() ? 10 : 5
+            frameView.layer?.cornerRadius = KXCommonHelper.isMacOS11() ? 10 : 5
         }
         resetContentView()
         needCleanView.isHidden = false
@@ -284,7 +284,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         }
         let source = String(format: format, sizeString)
         let attributed = NSMutableAttributedString(string: source, attributes: [
-            .font: NSFont.systemFont(ofSize: 12), .foregroundColor: LMAppThemeHelper.getTitleColor(),
+            .font: NSFont.systemFont(ofSize: 12), .foregroundColor: KXAppThemeHelper.getTitleColor(),
         ])
         attributed.addAttribute(.foregroundColor, value: NSColor(hex: 0x64DFA7), range: (source as NSString).range(of: sizeString))
         needCleanTipsSecond.attributedStringValue = attributed
@@ -301,7 +301,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
 
     @objc private func cleanAction(_ sender: Any?) {
         UserDefaults.standard.set(0.0, forKey: MONConst.trashSizeNextRemindTime)
-        if QMFullDiskAccessManager.getFullDiskAuthorationStatus() != .authorized {
+        if KXFullDiskAccessManager.getFullDiskAuthorationStatus() != .authorized {
             openFullDiskAccessSettingGuidePage()
             return
         }

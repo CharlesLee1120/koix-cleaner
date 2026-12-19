@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Private port of QMUICommon PathSelectViewController + PathSelectCollectionViewItem
+// Private port of KXUICommon PathSelectViewController + PathSelectCollectionViewItem
 // (sourceType 2, duplicate files): "add folder" button and the list of chosen folders.
 
-/// Port of LMFolderSelectorDelegate.
+/// Port of KXFolderSelectorDelegate.
 protocol DFFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
     func duplicateChoosePathChanged(_ path: String, isRemove remove: Bool)
@@ -94,10 +94,10 @@ final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDa
     private let collectionView = NSCollectionView()
     private let scrollView = NSScrollView()
     private let firstAddContainer = NSView()
-    private let firstAddButton = LMImageButton()
+    private let firstAddButton = KXImageButton()
     private let firstAddTipsLabel = NSTextField()
     private let continueAddContainer = NSView()
-    private let continueAddButton = LMImageButton()
+    private let continueAddButton = KXImageButton()
     private var continueAddTipsLabel: NSTextField!
     private var scrollConstraintsInstalled = false
 
@@ -141,7 +141,7 @@ final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDa
         firstAddTipsLabel.isBordered = false
         firstAddTipsLabel.isEditable = false
         firstAddTipsLabel.drawsBackground = false
-        firstAddTipsLabel.textColor = LMAppThemeHelper.getTipsTextColor()
+        firstAddTipsLabel.textColor = KXAppThemeHelper.getTipsTextColor()
         firstAddTipsLabel.font = .systemFont(ofSize: 12)
         firstAddTipsLabel.stringValue = KXL("PathSelectViewController_addFolder_button_tips", "Common")
         firstAddTipsLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -181,7 +181,7 @@ final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDa
         continueAddButton.translatesAutoresizingMaskIntoConstraints = false
         continueAddContainer.addSubview(continueAddButton)
 
-        continueAddTipsLabel = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTipsTextColor())
+        continueAddTipsLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTipsTextColor())
         continueAddTipsLabel.stringValue = KXL("PathSelectViewController_addFolder_button_continue_tips", "Common")
         continueAddTipsLabel.translatesAutoresizingMaskIntoConstraints = false
         continueAddContainer.addSubview(continueAddTipsLabel)

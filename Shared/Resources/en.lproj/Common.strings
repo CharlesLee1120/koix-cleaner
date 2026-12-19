@@ -1,9 +1,8 @@
 /*
  Localizable.strings
- QMUICommon
+ KXUICommon
  
  
- Copyright © 2019 Tencent. All rights reserved.
  */
 "GetFullDiskPopViewController_viewWillAppear_settingBtn_1" = "Finish";
 "GetFullDiskPopViewController_viewWillAppear_settingBtn_2" = "Go to Settings";
@@ -24,9 +23,9 @@
 "GetFullDiskPopViewController_setupViews_setupBtn_4" = "Finish";
 "GetFullDiskPopViewController_setupViews_cancelButton_5" = "Cancel";
 
-"LMPermissionGuideViewController_setupViews_okBtn_get_permission" = "Go to Settings";
-"LMPermissionGuideViewController_setupViews_cancelButton" = "Cancel";
-"LMPermissionGuideViewController_setupViews_okBtn_finish" = "Confirm";
+"KXPermissionGuideViewController_setupViews_okBtn_get_permission" = "Go to Settings";
+"KXPermissionGuideViewController_setupViews_cancelButton" = "Cancel";
+"KXPermissionGuideViewController_setupViews_okBtn_finish" = "Confirm";
 
 "DropViewContinueAdd" = "Add";
 

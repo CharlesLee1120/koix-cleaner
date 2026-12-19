@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMSplashViewController: hosts the two guide pages, arrows and the page dots.
+/// Port of KXSplashViewController: hosts the two guide pages, arrows and the page dots.
 final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
     private enum SplashType: Int {
         case menubar = 0
@@ -49,7 +49,7 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
     }
 
     private func setupArrowButtons() {
-        let left = LMViewHelper.createNormalButton()
+        let left = KXViewHelper.createNormalButton()
         leftArrowButton = left
         view.addSubview(left)
         left.setButtonType(.momentaryChange)
@@ -62,7 +62,7 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
         left.target = self
         left.action = #selector(onLeftButtonClick)
 
-        let right = LMViewHelper.createNormalButton()
+        let right = KXViewHelper.createNormalButton()
         rightArrowButton = right
         right.imagePosition = .imageOnly
         view.addSubview(right)
@@ -157,7 +157,7 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
     }
 }
 
-/// Port of LMSplashMenuBarViewController: status bar page with the cross-fading screenshots.
+/// Port of KXSplashMenuBarViewController: status bar page with the cross-fading screenshots.
 final class SPLSplashMenuBarViewController: NSViewController {
     private var cleanAndReleaseView: NSImageView!
     private var systemFunctionView: NSImageView!
@@ -193,7 +193,7 @@ final class SPLSplashMenuBarViewController: NSViewController {
     }
 
     private func setupMenubarView() {
-        let menubar = LMViewHelper.createNormalImageView()
+        let menubar = KXViewHelper.createNormalImageView()
         view.addSubview(menubar)
         menubar.image = NSImage(named: "splash_menu_bar")
         menubar.translatesAutoresizingMaskIntoConstraints = false
@@ -206,18 +206,18 @@ final class SPLSplashMenuBarViewController: NSViewController {
     }
 
     private func setupPage(_ imageName: String, alpha: CGFloat) -> NSImageView {
-        let page = LMViewHelper.createNormalImageView()
+        let page = KXViewHelper.createNormalImageView()
         view.addSubview(page)
         page.image = NSImage(named: imageName)
         page.alphaValue = alpha
 
-        let cleanTab = LMViewHelper.createNormalLabel(9, fontColor: NSColor(hex: 0x515151))
-        LMAppThemeHelper.setTitleColorForTextField(cleanTab)
+        let cleanTab = KXViewHelper.createNormalLabel(9, fontColor: NSColor(hex: 0x515151))
+        KXAppThemeHelper.setTitleColorForTextField(cleanTab)
         page.addSubview(cleanTab)
         cleanTab.stringValue = KXL("清理释放", "Main")
 
-        let systemTab = LMViewHelper.createNormalLabel(9, fontColor: NSColor(hex: 0x515151))
-        LMAppThemeHelper.setTitleColorForTextField(systemTab)
+        let systemTab = KXViewHelper.createNormalLabel(9, fontColor: NSColor(hex: 0x515151))
+        KXAppThemeHelper.setTitleColorForTextField(systemTab)
         page.addSubview(systemTab)
         systemTab.stringValue = KXL("系统功能", "Main")
 
@@ -236,12 +236,12 @@ final class SPLSplashMenuBarViewController: NSViewController {
     }
 
     private func setupTitleView() {
-        let title = LMViewHelper.createNormalLabel(24, fontColor: NSColor(hex: 0x515151), fonttype: .regular)
-        LMAppThemeHelper.setTitleColorForTextField(title)
+        let title = KXViewHelper.createNormalLabel(24, fontColor: NSColor(hex: 0x515151), fonttype: .regular)
+        KXAppThemeHelper.setTitleColorForTextField(title)
         view.addSubview(title)
         title.stringValue = KXL("查看网速，快捷清理", "Main")
 
-        let desc = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x7E7E7E), fonttype: .regular)
+        let desc = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x7E7E7E), fonttype: .regular)
         view.addSubview(desc)
         desc.stringValue = KXL("方便查看实时状态指标，轻轻一点，快速清理垃圾释放内存", "Main")
 
@@ -271,7 +271,7 @@ final class SPLSplashMenuBarViewController: NSViewController {
     }
 }
 
-/// Port of LMSplashMainAppViewController: main app page with the "立即体验" button.
+/// Port of KXSplashMainAppViewController: main app page with the "立即体验" button.
 final class SPLSplashMainAppViewController: NSViewController {
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 432))
@@ -283,16 +283,16 @@ final class SPLSplashMainAppViewController: NSViewController {
         view.addSubview(pageImage)
         pageImage.image = NSImage(named: "splash_main_page")
 
-        let title = LMViewHelper.createNormalLabel(24, fontColor: NSColor(hex: 0x515151), fonttype: .regular)
-        LMAppThemeHelper.setTitleColorForTextField(title)
+        let title = KXViewHelper.createNormalLabel(24, fontColor: NSColor(hex: 0x515151), fonttype: .regular)
+        KXAppThemeHelper.setTitleColorForTextField(title)
         view.addSubview(title)
         title.stringValue = KXL("多维扫描，深度清理", "Main")
 
-        let desc = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x7E7E7E), fonttype: .regular)
+        let desc = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x7E7E7E), fonttype: .regular)
         view.addSubview(desc)
         desc.stringValue = KXL("全方位深度分析系统，揪出占用磁盘元凶，彻底卸载软件", "Main")
 
-        let button = LMRectangleButton()
+        let button = KXRectangleButton()
         view.addSubview(button)
         button.target = self
         button.action = #selector(onClickButton)

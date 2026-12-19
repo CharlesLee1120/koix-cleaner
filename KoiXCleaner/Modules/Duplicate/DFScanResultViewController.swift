@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMDuplicateScanResultViewController: result outline with category filters,
+/// Port of KXDuplicateScanResultViewController: result outline with category filters,
 /// smart selection, preview mode, check boxes and the clean button.
 final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     NSOutlineViewDataSource, NSOutlineViewDelegate, DFExpandItemDelegate, DFCheckBoxUpdateDelegate {
@@ -32,7 +32,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
     private let topLineView = NSView()
     private let bottomLineView = NSView()
     private var cleanBtn: NSButton!
-    private var previewView: LMFilePreviewView?
+    private var previewView: KXFilePreviewView?
     private let previewContainer = NSView()
     private let outlineSplitLineView = NSView()
     private let noDataAlertView = NSView()
@@ -82,24 +82,24 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         iconImageView.imageScaling = .scaleProportionallyUpOrDown
         view.addSubview(iconImageView)
 
-        let titleTextField = LMViewHelper.createNormalLabel(24, fontColor: LMAppThemeHelper.getTitleColor())
-        titleTextField.stringValue = KXLF("LMDuplicateResultViewController_setupTitleViews_NSString_1", table,
+        let titleTextField = KXViewHelper.createNormalLabel(24, fontColor: KXAppThemeHelper.getTitleColor())
+        titleTextField.stringValue = KXLF("KXDuplicateResultViewController_setupTitleViews_NSString_1", table,
                                           calculateTotalDuplicateFilesSize())
         view.addSubview(titleTextField)
 
-        descTextField = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
+        descTextField = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
         descTextField.font = NSFontHelper.getLightSystemFont(14)
-        descTextField.stringValue = KXL("LMDuplicateResultViewController_setupTitleViews_descTextField_2", table)
+        descTextField.stringValue = KXL("KXDuplicateResultViewController_setupTitleViews_descTextField_2", table)
         view.addSubview(descTextField)
 
-        let backBtn = LMBorderButton()
-        backBtn.title = KXL("LMDuplicateResultViewController_setupTitleViews_backBtn_3", table)
+        let backBtn = KXBorderButton()
+        backBtn.title = KXL("KXDuplicateResultViewController_setupTitleViews_backBtn_3", table)
         backBtn.font = .systemFont(ofSize: 12)
         backBtn.target = self
         backBtn.action = #selector(clickBackBtn)
         view.addSubview(backBtn)
 
-        cleanBtn = LMViewHelper.createNormalGreenButton(20, title: KXL("LMDuplicateResultViewController_setupTitleViews_1553072147_4", table))
+        cleanBtn = KXViewHelper.createNormalGreenButton(20, title: KXL("KXDuplicateResultViewController_setupTitleViews_1553072147_4", table))
         cleanBtn.target = self
         cleanBtn.action = #selector(clickCleanBtn)
         cleanBtn.isEnabled = false
@@ -142,16 +142,16 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         ])
 
         categoryArray = [
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072448_1", table),
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072448_2", table),
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072448_3", table),
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072448_4", table),
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072591_1", table),
-            KXL("LMDuplicateResultViewController_setupCategoryViews_1553072147_1", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072448_1", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072448_2", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072448_3", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072448_4", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072591_1", table),
+            KXL("KXDuplicateResultViewController_setupCategoryViews_1553072147_1", table),
         ]
         var previous: NSView?
         for (i, title) in categoryArray.enumerated() {
-            let categoryButton = LMViewHelper.createNormalTextButton(14, title: "", textColor: NSColor(hex: 0x515151))
+            let categoryButton = KXViewHelper.createNormalTextButton(14, title: "", textColor: NSColor(hex: 0x515151))
             categoryButton.tag = i
             categoryButton.title = title
             clickTextViewArray.append(categoryButton)
@@ -162,7 +162,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             ])
             previous = categoryButton
             if i == 0 {
-                filterBtnSetFont(categoryButton, font: NSFontHelper.getRegularSystemFont(14), color: LMAppThemeHelper.getFixedTitleColor())
+                filterBtnSetFont(categoryButton, font: NSFontHelper.getRegularSystemFont(14), color: KXAppThemeHelper.getFixedTitleColor())
                 filterCategoryBtn = categoryButton
             } else {
                 filterBtnSetFont(categoryButton, font: NSFontHelper.getLightSystemFont(14), color: NSColor(hex: Self.filterColorNoSel))
@@ -178,9 +178,9 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             bottomLineView.topAnchor.constraint(equalTo: topLineView.bottomAnchor, constant: 41),
         ])
 
-        let previewLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
+        let previewLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
         previewLabel.font = NSFontHelper.getLightSystemFont(14)
-        previewLabel.stringValue = KXL("LMDuplicateResultViewController_setupCategoryViews_previewLabel_2", table)
+        previewLabel.stringValue = KXL("KXDuplicateResultViewController_setupCategoryViews_previewLabel_2", table)
         view.addSubview(previewLabel)
         let previewSwitch = COSwitch(frame: .zero)
         view.addSubview(previewSwitch)
@@ -199,9 +199,9 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             previewLabel.rightAnchor.constraint(equalTo: previewSwitch.leftAnchor, constant: -10),
         ])
 
-        let autoSelectLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
+        let autoSelectLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
         autoSelectLabel.font = NSFontHelper.getLightSystemFont(14)
-        autoSelectLabel.stringValue = KXL("LMDuplicateResultViewController_setupCategoryViews_autoSelectLabel", table)
+        autoSelectLabel.stringValue = KXL("KXDuplicateResultViewController_setupCategoryViews_autoSelectLabel", table)
         view.addSubview(autoSelectLabel)
         let autoSelectSwitch = COSwitch(frame: .zero)
         view.addSubview(autoSelectSwitch)
@@ -223,12 +223,12 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(topLineView)
-        LMAppThemeHelper.setDivideLineColorFor(bottomLineView)
-        LMAppThemeHelper.setDivideLineColorFor(outlineSplitLineView)
+        KXAppThemeHelper.setDivideLineColorFor(topLineView)
+        KXAppThemeHelper.setDivideLineColorFor(bottomLineView)
+        KXAppThemeHelper.setDivideLineColorFor(outlineSplitLineView)
         // Button colours do not follow appearance changes by themselves.
         if let filterCategoryBtn {
-            filterBtnSetFont(filterCategoryBtn, font: NSFontHelper.getRegularSystemFont(14), color: LMAppThemeHelper.getFixedTitleColor())
+            filterBtnSetFont(filterCategoryBtn, font: NSFontHelper.getRegularSystemFont(14), color: KXAppThemeHelper.getFixedTitleColor())
         }
     }
 
@@ -240,9 +240,9 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         view.addSubview(previewContainer)
         previewContainer.isHidden = true
 
-        previewFileNameLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        previewFileNameLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         previewFileNameLabel.lineBreakMode = .byTruncatingHead
-        previewFileSizeLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        previewFileSizeLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
 
         let previewScrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
         previewScrollView.drawsBackground = false
@@ -253,7 +253,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         previewTableView.headerView = nil
         previewTableView.delegate = self
         previewTableView.dataSource = self
-        previewTableView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        previewTableView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("tableViewCol1"))
         column.resizingMask = .autoresizingMask
         column.isEditable = false
@@ -290,8 +290,8 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         let alertImageView = NSImageView()
         alertImageView.image = NSImage(named: "no_data_alert")
         alertImageView.imageScaling = .scaleProportionallyUpOrDown
-        let alertLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
-        alertLabel.stringValue = KXL("LMDuplicateResultViewController_setupAlertView_alertLabel_1", table)
+        let alertLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        alertLabel.stringValue = KXL("KXDuplicateResultViewController_setupAlertView_alertLabel_1", table)
         alertLabel.font = NSFontHelper.getLightSystemFont(12)
         pin(noDataAlertView, [
             noDataAlertView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -314,7 +314,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
     /// A fresh preview view for every file (the original works around stuck Quick Look states).
     private func resetPreview() {
         previewView?.removeFromSuperview()
-        let preview = LMFilePreviewView(frame: .zero)
+        let preview = KXFilePreviewView(frame: .zero)
         previewView = preview
         pin(preview, in: previewContainer, [
             preview.topAnchor.constraint(equalTo: previewContainer.topAnchor),
@@ -367,7 +367,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         }
     }
 
-    private func resetDataByType(_ fileType: QMFileTypeEnum) {
+    private func resetDataByType(_ fileType: KXFileTypeEnum) {
         currentItemArray = resultArray.filter { fileType.isSuperset(of: $0.fileType) }
         privateReloadOutlineViewData()
         if showPreview { showDefaultPreview() }
@@ -381,7 +381,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         fileOutlineView.outlineTableColumn = resultColumn
         fileOutlineView.delegate = self
         fileOutlineView.dataSource = self
-        fileOutlineView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        fileOutlineView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         fileOutlineView.headerView = nil
         fileOutlineView.target = self
         fileOutlineView.action = #selector(clickOutlineView(_:))
@@ -549,9 +549,9 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         guard let window = view.window else { return }
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = KXL("LMDuplicateScanResultViewController_Alert_message", table)
-        let cancelButton = alert.addButton(withTitle: KXL("LMDuplicateScanResultViewController_Alert_button_cancel", table))
-        let okButton = alert.addButton(withTitle: KXL("LMDuplicateScanResultViewController_Alert_button_ok", table))
+        alert.messageText = KXL("KXDuplicateScanResultViewController_Alert_message", table)
+        let cancelButton = alert.addButton(withTitle: KXL("KXDuplicateScanResultViewController_Alert_button_cancel", table))
+        let okButton = alert.addButton(withTitle: KXL("KXDuplicateScanResultViewController_Alert_button_ok", table))
         // Return cancels, Escape confirms (as in the original).
         okButton.keyEquivalent = "\u{1b}"
         cancelButton.keyEquivalent = "\r"
@@ -574,7 +574,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             filterBtnSetFont(filterCategoryBtn, font: NSFontHelper.getLightSystemFont(14), color: NSColor(hex: Self.filterColorNoSel))
         }
         filterCategoryBtn = sender
-        filterBtnSetFont(sender, font: NSFontHelper.getRegularSystemFont(14), color: LMAppThemeHelper.getFixedTitleColor())
+        filterBtnSetFont(sender, font: NSFontHelper.getRegularSystemFont(14), color: KXAppThemeHelper.getFixedTitleColor())
         resetClickView(sender.tag)
     }
 
@@ -637,28 +637,28 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         }
         if selectedFileItemsCount == 0 && selectedFolderItemsCount == 0 {
             cleanBtn.isEnabled = false
-            descTextField.stringValue = KXL("LMDuplicateResultViewController_updateTitleMessage_descTextField_1", table)
+            descTextField.stringValue = KXL("KXDuplicateResultViewController_updateTitleMessage_descTextField_1", table)
             return
         }
         cleanBtn.isEnabled = true
         var fileStr = ""
         var folderStr = ""
         var fileStart = 0, fileLen = 0, folderStart = 0, folderLen = 0
-        let prefixStr = KXL("LMDuplicateResultViewController_updateTitleMessage_prefixStr_2", table)
+        let prefixStr = KXL("KXDuplicateResultViewController_updateTitleMessage_prefixStr_2", table)
         if selectedFileItemsCount > 0 {
             let countStr = "\(selectedFileItemsCount)"
-            fileStr = KXLF("LMDuplicateResultViewController_updateTitleMessage_NSString_3", table, countStr)
+            fileStr = KXLF("KXDuplicateResultViewController_updateTitleMessage_NSString_3", table, countStr)
             fileStart = (prefixStr as NSString).length
             fileLen = (countStr as NSString).length
         }
         if selectedFolderItemsCount > 0 {
             let countStr = "\(selectedFolderItemsCount)"
-            folderStr = KXLF("LMDuplicateResultViewController_updateTitleMessage_NSString_4", table, countStr)
+            folderStr = KXLF("KXDuplicateResultViewController_updateTitleMessage_NSString_4", table, countStr)
             folderStart = (prefixStr as NSString).length + (fileStr as NSString).length
             folderLen = (countStr as NSString).length
         }
         let sizeString = DFSizeHelper.getFileSizeStringBySize(selectedItemsSize)
-        let totalString = KXLF("LMDuplicateResultViewController_updateTitleMessage_NSString_5", table, prefixStr, fileStr, folderStr, sizeString)
+        let totalString = KXLF("KXDuplicateResultViewController_updateTitleMessage_NSString_5", table, prefixStr, fileStr, folderStr, sizeString)
         let colorAttributes: [NSAttributedString.Key: Any] = [.foregroundColor: NSColor(hex: 0x087ff0)]
         let attributed = NSMutableAttributedString(string: totalString, attributes: [
             .foregroundColor: NSColor(hex: 0x94979B), .font: NSFontHelper.getLightSystemFont(14),

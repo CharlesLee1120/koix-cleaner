@@ -3,9 +3,9 @@
 import AppKit
 import Photos
 
-// Port of LMAuthorizationManager (photo / automation parts), LMSystemPhotoCleanerHelper
-// and LMAppleScriptStringEscape.h. Photos library items can't be deleted directly, so,
-// like the original, the selected ones are gathered into the "LemonCleaner" album for
+// Port of KXAuthorizationManager (photo / automation parts), KXSystemPhotoCleanerHelper
+// and KXAppleScriptStringEscape.h. Photos library items can't be deleted directly, so,
+// like the original, the selected ones are gathered into the "KoiX Cleaner" album for
 // the user to delete in Photos. PhotoKit is used when the user granted Photos access,
 // the original AppleScript otherwise.
 
@@ -15,8 +15,8 @@ enum PCPhotoAccessState {
 }
 
 enum PCPhotoLibrary {
-    /// Name of the album the original created.
-    static let albumName = "LemonCleaner"
+    /// Destination for selected photos.
+    static let albumName = KXConstants.appName
 
     // MARK: authorization
 
@@ -147,7 +147,7 @@ enum PCPhotoLibrary {
         return true
     }
 
-    /// Port of LMEscapeAppleScriptString: backslash then quote; names with a newline
+    /// Port of KXEscapeAppleScriptString: backslash then quote; names with a newline
     /// can't be escaped safely and are skipped.
     static func escapeAppleScriptString(_ string: String) -> String? {
         if string.rangeOfCharacter(from: .newlines) != nil { return nil }
@@ -176,7 +176,7 @@ enum PCPhotoLibrary {
 
     private static let appScriptForCreateAlbum1015 = """
     tell application "Photos"
-    set finalAlbum to my makeAlbum("LemonCleaner")
+    set finalAlbum to my makeAlbum("\(albumName)")
     set mediaItems to every media item
     set listImages to {%@}
     set imageNames to my getFileNamesAndRemoveExtensions(listImages)

@@ -1,11 +1,10 @@
 /* 
   Localizable.strings
-  LemonHardware
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"LemonHardwareViewController_initView_1558009402_1" = "硬件检测";
+"hardwareWindowTitle" = "硬件检测";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_1" = "硬盘";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_2" = "可用空间";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_3" = "全部空间";

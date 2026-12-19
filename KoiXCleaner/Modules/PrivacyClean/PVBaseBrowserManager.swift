@@ -9,7 +9,7 @@ private func PVIsSystemPathAlias(_ prefix: String) -> Bool {
     prefix == "/tmp" || prefix == "/var" || prefix == "/etc"
 }
 
-/// Port of LMPrivacyPathHasUnsafeSymlink: rejects a path when any component (other than the
+/// Port of KXPrivacyPathHasUnsafeSymlink: rejects a path when any component (other than the
 /// /tmp, /var, /etc aliases) is a symlink.
 func PVPathHasUnsafeSymlink(_ path: String?) -> Bool {
     guard let path, !path.isEmpty else { return true }
@@ -38,7 +38,7 @@ func PVPathHasUnsafeSymlink(_ path: String?) -> Bool {
     return false
 }
 
-/// Port of LMPrivacyContainmentKey.
+/// Port of KXPrivacyContainmentKey.
 func PVContainmentKey(_ path: String?) -> String? {
     guard let path, !path.isEmpty else { return nil }
     var s = (path as NSString).standardizingPath
@@ -51,7 +51,7 @@ func PVContainmentKey(_ path: String?) -> String? {
     return s
 }
 
-/// Port of LMPrivacyPathKeyStaysUnderVenueKey.
+/// Port of KXPrivacyPathKeyStaysUnderVenueKey.
 func PVPathKeyStaysUnderVenueKey(_ pathKey: String?, _ venueKey: String?) -> Bool {
     guard let pathKey, let venueKey, !pathKey.isEmpty, !venueKey.isEmpty else { return false }
     return pathKey == venueKey || pathKey.hasPrefix(venueKey + "/")

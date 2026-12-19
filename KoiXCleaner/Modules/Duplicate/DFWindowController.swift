@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Base of the duplicate pages (port of QMBaseViewController use in LemonDuplicateFile).
+/// Base of the duplicate pages.
 class DFBaseViewController: KXBaseViewController {
     var dfWindowController: DFWindowController? { view.window?.windowController as? DFWindowController }
 }
 
-/// Port of LMDuplicateWindowController (780 × 482): the Duplicates tool.
+/// Port of KXDuplicateWindowController (780 × 482): the Duplicates tool.
 ///
 /// The original swapped `window.contentViewController`; here the pages are swapped inside a
 /// fixed content view so views the router adds there (the Full Disk Access link) stay visible.
@@ -78,10 +78,10 @@ final class DFWindowController: KXBaseWindowController {
         guard let window else { return }
         let table = "Duplicate"
         let alert = NSAlert()
-        alert.addButton(withTitle: KXL("LMDuplicateCleanViewController_cancelAlert_button_continue", table))
-        alert.addButton(withTitle: KXL("LMDuplicateCleanViewController_cancelAlert_button_stop", table))
-        alert.messageText = KXL("LMDuplicateCleanViewController_cancelAlert_messageText", table)
-        alert.informativeText = KXL("LMDuplicateCleanViewController_cancelAlert_informativeText", table)
+        alert.addButton(withTitle: KXL("KXDuplicateCleanViewController_cancelAlert_button_continue", table))
+        alert.addButton(withTitle: KXL("KXDuplicateCleanViewController_cancelAlert_button_stop", table))
+        alert.messageText = KXL("KXDuplicateCleanViewController_cancelAlert_messageText", table)
+        alert.informativeText = KXL("KXDuplicateCleanViewController_cancelAlert_informativeText", table)
         alert.beginSheetModal(for: window) { [weak self] returnCode in
             if returnCode == .alertSecondButtonReturn {
                 self?.itemManager.cancelCleaning()

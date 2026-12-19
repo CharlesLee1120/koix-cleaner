@@ -3,7 +3,7 @@
 import Foundation
 
 // Squarified treemap layout, ported from the YMTreeMap pod 1.2.0
-// (Adam Kaplan, Copyright 2017 Yahoo Holdings Inc., MIT License) that LemonSpaceAnalyse used.
+// (Adam Kaplan, Copyright 2017 Yahoo Holdings Inc., MIT License).
 
 final class SATreeMap {
     private struct Rect {

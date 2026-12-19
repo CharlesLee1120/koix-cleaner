@@ -2,21 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Opens tool windows by their original class name (port of LMToolViewController's
-/// openTool: + LemonVCModel.toolConMap). One window controller per tool is kept alive
-/// until its window closes.
+/// Keeps one controller per tool alive until its window closes.
 final class KXToolRouter: KXWindowDelegate {
     static let shared = KXToolRouter()
 
     static let bigFile = "McBigFileWndController"
-    static let duplicate = "LMDuplicateWindowController"
-    static let photo = "LMPhotoCleanerWndController"
+    static let duplicate = "KXDuplicateWindowController"
+    static let photo = "KXPhotoCleanerWndController"
     static let spaceAnalyse = "McSpaceAnalyseWndController"
     static let uninstall = "McUninstallWindowController"
-    static let loginItem = "LMLoginItemManageWindowController"
+    static let loginItem = "KXLoginItemManageWindowController"
     static let privacy = "PrivacyWindowController"
-    static let fileMove = "LMFileMoveWnController"
-    static let lemonLab = "lemon_lab"
+    static let fileMove = "KXFileMoveWnController"
+    static let koixCleanerLab = "koix_cleaner_lab"
     static let moreFunction = "more_function"
 
     private var controllers: [String: KXBaseWindowController] = [:]
@@ -53,7 +51,7 @@ final class KXToolRouter: KXWindowDelegate {
             NSWorkspace.shared.open(KXConstants.feedbackURL)
             return
         }
-        if name == Self.lemonLab {
+        if name == Self.koixCleanerLab {
             NSWorkspace.shared.open(KXConstants.homepageURL)
             return
         }
@@ -69,7 +67,7 @@ final class KXToolRouter: KXWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         if Self.needsFullDiskAccess.contains(name), let host = window.contentView {
             let existing = host.viewWithTag(Self.accessButtonTag)
-            if QMFullDiskAccessManager.isAuthorized {
+            if KXFullDiskAccessManager.isAuthorized {
                 existing?.removeFromSuperview()
             } else if existing == nil {
                 let access = NSButton(title: KXText("访问受限 · 查看权限", "Limited access · Permissions"),
@@ -86,7 +84,7 @@ final class KXToolRouter: KXWindowDelegate {
     }
 
     @objc private func showToolPermissions(_ sender: NSButton) {
-        if QMFullDiskAccessManager.isAuthorized {
+        if KXFullDiskAccessManager.isAuthorized {
             sender.removeFromSuperview()
             return
         }
@@ -111,7 +109,7 @@ enum KXFullDiskAccess {
         alert.addButton(withTitle: KXText("前往设置", "Open Settings"))
         alert.addButton(withTitle: KXText("取消", "Cancel"))
         let handler: (NSApplication.ModalResponse) -> Void = { result in
-            if result == .alertFirstButtonReturn { QMFullDiskAccessManager.openFullDiskAuthPrefreence() }
+            if result == .alertFirstButtonReturn { KXFullDiskAccessManager.openFullDiskAuthPrefreence() }
         }
         if let window { alert.beginSheetModal(for: window, completionHandler: handler) } else { handler(alert.runModal()) }
     }

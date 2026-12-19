@@ -23,7 +23,7 @@ private func owlWlAppItems(_ dic: [String: OWLAppItem], keepingExpandFrom list: 
     }
 }
 
-/// Port of QMHoverStackView: a stack view reporting hover changes.
+/// Port of KXHoverStackView: a stack view reporting hover changes.
 final class OWLHoverStackView: NSStackView {
     var hoverDidChange: ((OWLHoverStackView) -> Void)?
     private(set) var isHovered = false
@@ -54,7 +54,7 @@ final class OWLListPlaceHolderView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         let imageView = NSImageView()
-        imageView.image = NSImage(named: "lemon_privacy_blank_placeholder")
+        imageView.image = NSImage(named: "koix_cleaner_privacy_blank_placeholder")
         imageView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(imageView)
         let titleField = OWLUI.label(title, font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x989A9E), alignment: .center)
@@ -103,7 +103,7 @@ final class OWLWLTableRowView: OWLTableRowView {
     }
 
     private func updateColor() {
-        let dark = LMAppThemeHelper.isDarkMode()
+        let dark = KXAppThemeHelper.isDarkMode()
         expandBgView.layer?.backgroundColor = NSColor(hex: dark ? 0x9A9A9A : 0xF3F3F3, alpha: dark ? 0.2 : 1).cgColor
     }
 }
@@ -111,14 +111,14 @@ final class OWLWLTableRowView: OWLTableRowView {
 /// Port of OwlWhitelistCell (folded row) — also the base of the expanded row.
 class OWLWhitelistCell: NSTableCellView {
     let appIcon = NSImageView()
-    let tfAppName = OWLUI.label("", font: NSFontHelper.getRegularSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    let tfKind = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    let tfGrantedPermission = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    let tfItem = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
+    let tfAppName = OWLUI.label("", font: NSFontHelper.getRegularSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    let tfKind = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    let tfGrantedPermission = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    let tfItem = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
     private(set) lazy var grantedPermissionStackView: OWLHoverStackView = makeGrantedStack()
-    private lazy var bubbleView = LMBubbleView.bubbleWithStyle(.text, arrowDirection: .topLeft)
-    let foldOrExpandButton = LMTitleButton(frame: .zero)
-    let removeBtn = LMTitleButton(frame: NSRect(x: 0, y: 0, width: 36, height: 20))
+    private lazy var bubbleView = KXBubbleView.bubbleWithStyle(.text, arrowDirection: .topLeft)
+    let foldOrExpandButton = KXTitleButton(frame: .zero)
+    let removeBtn = KXTitleButton(frame: NSRect(x: 0, y: 0, width: 36, height: 20))
 
     var foldOrExpandAction: (() -> Void)?
     var removeAction: (() -> Void)?
@@ -290,28 +290,28 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
 
     private let foldContainer = NSView(frame: .zero)
     private let expandContainer = NSView(frame: .zero)
-    private let tfPermissionType = OWLUI.label(OWLL("权限类型："), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
+    private let tfPermissionType = OWLUI.label(OWLL("权限类型："), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
     private lazy var cameraCheck = makeCheck(#selector(checkCamera(_:)), mixed: false)
     private lazy var audioCheck = makeCheck(#selector(checkAudio(_:)), mixed: true)
     private lazy var speakerCheck = makeCheck(#selector(checkSpeaker(_:)), mixed: true)
     private lazy var screenCheck = makeCheck(#selector(checkScreen(_:)), mixed: true)
     private lazy var automaticCheck = makeCheck(#selector(checkAutomatic(_:)), mixed: true)
-    private let checkLabelCamera = OWLUI.label(OWLL("摄像头"), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    private let checkLabelAudio = OWLUI.label(OWLL("麦克风"), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    private let checkLabelSpeaker = OWLUI.label(OWLL("录制音频"), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    private let checkLabelScreen = OWLUI.label(OWLL("截屏&录屏"), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
-    private let checkLabelAutomatic = OWLUI.label(OWLL("自动操作"), font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
+    private let checkLabelCamera = OWLUI.label(OWLL("摄像头"), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    private let checkLabelAudio = OWLUI.label(OWLL("麦克风"), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    private let checkLabelSpeaker = OWLUI.label(OWLL("录制音频"), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    private let checkLabelScreen = OWLUI.label(OWLL("截屏&录屏"), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
+    private let checkLabelAutomatic = OWLUI.label(OWLL("自动操作"), font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
 
-    var cameraCheckAction: ((LMCheckboxButton) -> Void)?
-    var audioCheckAction: ((LMCheckboxButton) -> Void)?
-    var speakerCheckAction: ((LMCheckboxButton) -> Void)?
-    var screenCheckAction: ((LMCheckboxButton) -> Void)?
-    var automaticCheckAction: ((LMCheckboxButton) -> Void)?
+    var cameraCheckAction: ((KXCheckboxButton) -> Void)?
+    var audioCheckAction: ((KXCheckboxButton) -> Void)?
+    var speakerCheckAction: ((KXCheckboxButton) -> Void)?
+    var screenCheckAction: ((KXCheckboxButton) -> Void)?
+    var automaticCheckAction: ((KXCheckboxButton) -> Void)?
 
     override var foldHost: NSView { foldContainer }
 
-    private func makeCheck(_ action: Selector, mixed: Bool) -> LMCheckboxButton {
-        let check = LMCheckboxButton(frame: .zero)
+    private func makeCheck(_ action: Selector, mixed: Bool) -> KXCheckboxButton {
+        let check = KXCheckboxButton(frame: .zero)
         check.imageScaling = .scaleProportionallyDown
         check.title = ""
         check.setButtonType(.switch)
@@ -335,7 +335,7 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
         }
     }
 
-    private var pairs: [(LMCheckboxButton, NSTextField)] {
+    private var pairs: [(KXCheckboxButton, NSTextField)] {
         [(cameraCheck, checkLabelCamera), (audioCheck, checkLabelAudio), (speakerCheck, checkLabelSpeaker),
          (screenCheck, checkLabelScreen), (automaticCheck, checkLabelAutomatic)]
     }
@@ -404,7 +404,7 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
         return true
     }
 
-    private func handleCheck(_ check: LMCheckboxButton, label: NSTextField, action: ((LMCheckboxButton) -> Void)?) {
+    private func handleCheck(_ check: KXCheckboxButton, label: NSTextField, action: ((KXCheckboxButton) -> Void)?) {
         if let action {
             let allClosed = allCheckBoxesClosed { remove in
                 if !remove { check.state = check.state == .off ? .on : .off }
@@ -421,7 +421,7 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
     @objc private func checkAutomatic(_ sender: Any?) { handleCheck(automaticCheck, label: checkLabelAutomatic, action: automaticCheckAction) }
 
     private func updateCheckLabel(_ label: NSTextField, state: Bool) {
-        label.textColor = state ? LMAppThemeHelper.getTitleColor() : NSColor(hex: 0x94979B)
+        label.textColor = state ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0x94979B)
     }
 }
 
@@ -474,9 +474,9 @@ final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegat
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(view)
-        LMAppThemeHelper.setDivideLineColorFor(bLineview)
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(view)
+        KXAppThemeHelper.setDivideLineColorFor(bLineview)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
     }
 
     private func setupSubviews() {
@@ -487,11 +487,11 @@ final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegat
         [titleContainer, topContainer, centerContainer, bottomContainer].forEach(view.addSubview)
 
         let tfTitle = OWLUI.label(OWLL("白名单"), font: NSFontHelper.getMediumSystemFont(16),
-                                  color: LMAppThemeHelper.getTitleColor(), alignment: .center)
+                                  color: KXAppThemeHelper.getTitleColor(), alignment: .center)
         titleContainer.addSubview(tfTitle)
 
         let headerFont = NSFontHelper.getMediumSystemFont(12)
-        let headerColor = LMAppThemeHelper.getSecondTextColor()
+        let headerColor = KXAppThemeHelper.getSecondTextColor()
         let margin = OWLUI.leftRightMarginForTableCell
         let labelSpecApp = OWLUI.label(OWLL("软件进程"), font: headerFont, color: headerColor)
         let labelSpecType = OWLUI.label(OWLL("应用类型"), font: headerFont, color: headerColor)
@@ -512,7 +512,7 @@ final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegat
         tableView.dataSource = self
         tableView.autoresizesSubviews = true
         tableView.intercellSpacing = .zero
-        tableView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        tableView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         tableView.headerView = nil
         tableView.style = .fullWidth
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(""))
@@ -525,12 +525,12 @@ final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegat
         scrollView.autohidesScrollers = true
         scrollView.autoresizesSubviews = true
         scrollView.autoresizingMask = [.width, .height]
-        scrollView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        scrollView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         scrollView.verticalScroller = scroller
         scrollView.documentView = tableView
         centerContainer.addSubview(scrollView)
 
-        let addBtn = LMViewHelper.createSmallGreenButton(12, title: OWLL("添加应用"))
+        let addBtn = KXViewHelper.createSmallGreenButton(12, title: OWLL("添加应用"))
         addBtn.wantsLayer = true
         addBtn.layer?.cornerRadius = 2
         addBtn.target = self

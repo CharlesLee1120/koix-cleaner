@@ -4,15 +4,15 @@ import AppKit
 
 /// Port of OwlSelectCellView (one app row with a checkbox).
 private final class OWLSelectCellView: NSView {
-    let selectCheckBox = LMCheckboxButton(frame: .zero)
+    let selectCheckBox = KXCheckboxButton(frame: .zero)
     let iconImageView = NSImageView()
     let labelProcess: NSTextField
     let labelAppType: NSTextField
     var selectedBlock: ((Bool) -> Void)?
 
     override init(frame frameRect: NSRect) {
-        labelProcess = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getColor(.titleBlack))
-        labelAppType = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getColor(.titleBlack))
+        labelProcess = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getColor(.titleBlack))
+        labelAppType = OWLUI.label("", font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getColor(.titleBlack))
         super.init(frame: frameRect)
         selectCheckBox.imageScaling = .scaleProportionallyDown
         selectCheckBox.title = ""
@@ -49,7 +49,7 @@ private final class OWLSelectCellView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    @objc private func selectCheckBoxClicked(_ sender: LMCheckboxButton) {
+    @objc private func selectCheckBoxClicked(_ sender: KXCheckboxButton) {
         selectedBlock?(sender.state != .off)
     }
 }
@@ -101,9 +101,9 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
         scrollView.autoresizingMask = [.width, .height]
         scrollView.documentView = tableView
         scroller.wantsLayer = true
-        scroller.layer?.backgroundColor = LMAppThemeHelper.getMainBgColor().cgColor
+        scroller.layer?.backgroundColor = KXAppThemeHelper.getMainBgColor().cgColor
         scrollView.verticalScroller = scroller
-        tableView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        tableView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("owlSelectCellView"))
         column.width = scrollRect.width
         tableView.addTableColumn(column)
@@ -112,7 +112,7 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
         view = contentView
 
         let tfTitle = OWLUI.label(OWLL("应用列表"), font: NSFontHelper.getMediumSystemFont(16),
-                                  color: LMAppThemeHelper.getTitleColor(), alignment: .center)
+                                  color: KXAppThemeHelper.getTitleColor(), alignment: .center)
         contentView.addSubview(tfTitle)
 
         bLineview.wantsLayer = true
@@ -121,7 +121,7 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
         contentView.addSubview(bLineview)
 
         let headerFont = NSFontHelper.getMediumSystemFont(12)
-        let headerColor = LMAppThemeHelper.getSecondTextColor()
+        let headerColor = KXAppThemeHelper.getSecondTextColor()
         let labelProcess = OWLUI.label(OWLL("软件进程"), font: headerFont, color: headerColor)
         let labelAppType = OWLUI.label(OWLL("应用类型"), font: headerFont, color: headerColor)
         contentView.addSubview(labelProcess)
@@ -131,13 +131,13 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
         tfSelected.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(tfSelected)
 
-        let cancelBtn = LMBorderButton(frame: .zero)
+        let cancelBtn = KXBorderButton(frame: .zero)
         cancelBtn.title = OWLL("取消")
         cancelBtn.target = self
         cancelBtn.action = #selector(cancelBtnClicked(_:))
         cancelBtn.font = NSFontHelper.getRegularSystemFont(12)
         cancelBtn.translatesAutoresizingMaskIntoConstraints = false
-        let addBtn = LMViewHelper.createSmallGreenButton(12, title: OWLL("添加应用"))
+        let addBtn = KXViewHelper.createSmallGreenButton(12, title: OWLL("添加应用"))
         addBtn.wantsLayer = true
         addBtn.layer?.cornerRadius = 2
         addBtn.target = self
@@ -175,8 +175,8 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(bLineview)
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
+        KXAppThemeHelper.setDivideLineColorFor(bLineview)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
     }
 
     private func loadData() {
@@ -297,12 +297,12 @@ final class OWLNotificationPermissionViewController: NSViewController {
         warnImageView.imageScaling = .scaleProportionallyUpOrDown
         warnImageView.translatesAutoresizingMaskIntoConstraints = false
 
-        let titleTF = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        let titleTF = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         titleTF.stringValue = OWLL("请开启通知提醒权限")
         titleTF.translatesAutoresizingMaskIntoConstraints = false
 
         let descTF = OWLUI.label(OWLL("若存在摄像头、麦克风或扬声器等隐私设备被调用情况，将发送通知告知隐私保护的情况"),
-                                 font: NSFontHelper.getLightSystemFont(14), color: LMAppThemeHelper.getTitleColor())
+                                 font: NSFontHelper.getLightSystemFont(14), color: KXAppThemeHelper.getTitleColor())
         let stepTF = OWLUI.label(OWLL("步骤：\n【系统设置】——【通知】——【应用程序通知】——开启【KoiXMonitor】"),
                                  font: NSFontHelper.getLightSystemFont(14), color: NSColor(hex: 0x94979B))
         for label in [titleTF, descTF, stepTF] {
@@ -316,14 +316,14 @@ final class OWLNotificationPermissionViewController: NSViewController {
         stepImageView.imageScaling = .scaleProportionallyUpOrDown
         stepImageView.translatesAutoresizingMaskIntoConstraints = false
 
-        let cancelBtn = LMBorderButton(frame: .zero)
+        let cancelBtn = KXBorderButton(frame: .zero)
         cancelBtn.title = OWLL("取消")
         cancelBtn.target = self
         cancelBtn.action = #selector(cancelBtnClicked(_:))
         cancelBtn.font = NSFontHelper.getRegularSystemFont(12)
         cancelBtn.translatesAutoresizingMaskIntoConstraints = false
 
-        let goSettingBtn = LMViewHelper.createSmallGreenButton(12, title: OWLL("前往设置"))
+        let goSettingBtn = KXViewHelper.createSmallGreenButton(12, title: OWLL("前往设置"))
         goSettingBtn.wantsLayer = true
         goSettingBtn.layer?.cornerRadius = 2
         goSettingBtn.target = self

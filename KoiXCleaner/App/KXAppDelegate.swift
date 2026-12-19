@@ -3,7 +3,6 @@
 import AppKit
 import ServiceManagement
 
-/// Port of Lemon/AppDelegate (non-App-Store build), minus the root daemon installer.
 final class KXAppDelegate: NSObject, NSApplicationDelegate {
     private var splash: NSWindowController?
     private var mainWC: KXMainWindowController { KXMainWindowController.shared }
@@ -112,13 +111,13 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         center.addObserver(self, selector: #selector(liteScanRequest), name: Notification.Name("org.koix.cleaner.monitor.liteScanRequest"), object: nil)
         center.addObserver(self, selector: #selector(liteCleanRequest), name: Notification.Name("org.koix.cleaner.monitor.liteCleanRequest"), object: nil)
         center.addObserver(self, selector: #selector(showPreferences(_:)), name: Notification.Name("kShowPreferenceWindow"), object: nil)
-        center.addObserver(self, selector: #selector(showSpaceAnalyse), name: Notification.Name("kLEMON_MONITOR_NEED_DISK_SPACE"), object: nil)
+        center.addObserver(self, selector: #selector(showSpaceAnalyse), name: Notification.Name(KXConstants.Notification.needDiskSpace), object: nil)
         center.addObserver(self, selector: #selector(showMainWindow), name: Notification.Name(KXConstants.Notification.showMainWindow), object: nil)
         center.addObserver(self, selector: #selector(openToolFromMonitor(_:)), name: Notification.Name(KXConstants.Notification.openTool), object: nil)
         center.addObserver(self, selector: #selector(updateTheme), name: Notification.Name(KXPrefKey.themeMode), object: nil)
     }
 
-    /// The monitor launches the app with a command code (port of LemonStartUpParams).
+    /// The monitor launches the app with a command code.
     private func handleLaunchArguments() {
         let args = CommandLine.arguments
         if args.contains("1030") { showSpaceAnalyse(); mainWC.window?.orderOut(nil) }
@@ -202,7 +201,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(KXConstants.homepageURL)
     }
 
-    /// Port of collectLemonLogInfoAction: gathers recent unified logs for both processes
+    /// Gathers recent unified logs for both processes
     /// into ~/Library/Caches/org.koix.cleaner/koixLogInfoTemp and reveals it.
     @objc func collectLogs(_ sender: Any?) {
         let folder = FileManager.default.homeDirectoryForCurrentUser

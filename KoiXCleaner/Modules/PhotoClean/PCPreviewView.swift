@@ -7,7 +7,7 @@ import ImageIO
 /// the result page, with the group's thumbnails on the right. Selections are made on
 /// copies and written back on "OK".
 final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout {
-    /// Called after the preview closed and the selections were written back (LM_NOTIFICATION_RELOAD).
+    /// Called after the preview closed and the selections were written back (KX_NOTIFICATION_RELOAD).
     var onClose: (() -> Void)?
 
     private var collectionView: NSCollectionView!
@@ -18,7 +18,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     private var preView: NSImageView!
     private var descriptionTextField: NSTextField!
     private var dateTextField: NSTextField!
-    private var pathBarView: LMPathBarView!
+    private var pathBarView: KXPathBarView!
     private var magnifyingGlassButton: NSButton!
     private var confirmButton: NSButton!
     private var indicator: NSProgressIndicator!
@@ -37,9 +37,9 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
 
     private func updateColors() {
         wantsLayer = true
-        layer?.backgroundColor = LMAppThemeHelper.getMainBgColor().cgColor
-        contentView?.layer?.backgroundColor = LMAppThemeHelper.getMainBgColor().cgColor
-        collectionView?.backgroundColors = [LMAppThemeHelper.getMainBgColor()]
+        layer?.backgroundColor = KXAppThemeHelper.getMainBgColor().cgColor
+        contentView?.layer?.backgroundColor = KXAppThemeHelper.getMainBgColor().cgColor
+        collectionView?.backgroundColors = [KXAppThemeHelper.getMainBgColor()]
     }
 
     func drawContentview(withBgimage image: NSImage?) {
@@ -54,7 +54,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
         borderLayer.borderColor = NSColor(hex: 0x000000, alpha: 0.05).cgColor
         borderLayer.borderWidth = 1
         borderLayer.cornerRadius = 2
-        borderLayer.backgroundColor = LMAppThemeHelper.getMainBgColor().cgColor
+        borderLayer.backgroundColor = KXAppThemeHelper.getMainBgColor().cgColor
         contentView.layer = borderLayer
         contentView.wantsLayer = true
 
@@ -134,7 +134,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     }
 
     private func addDescriptionTextField() {
-        descriptionTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
+        descriptionTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
         descriptionTextField.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(descriptionTextField)
         NSLayoutConstraint.activate([
@@ -144,7 +144,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     }
 
     private func addPathTextField() {
-        pathBarView = LMPathBarView(frame: .zero)
+        pathBarView = KXPathBarView(frame: .zero)
         pathBarView.rightAlignment = false
         pathBarView.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(pathBarView)
@@ -181,7 +181,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     }
 
     private func addImageNotExistDescriptionTextField() {
-        imageNotExistDescriptionTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
+        imageNotExistDescriptionTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
         imageNotExistDescriptionTextField.alignment = .center
         imageNotExistDescriptionTextField.frame = NSRect(x: 145, y: 155, width: 200, height: 17)
         contentView.addSubview(imageNotExistDescriptionTextField)
@@ -189,13 +189,13 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     }
 
     private func addDateTextField() {
-        dateTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
+        dateTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
         dateTextField.frame = NSRect(x: 20, y: 13, width: 200, height: 20)
         contentView.addSubview(dateTextField)
     }
 
     private func addConfirmButton() {
-        confirmButton = LMViewHelper.createSmallGreenButton(14, title: PCL("SimilatorPhotosPreviewView_addConfirmButton_1553065843_1"))
+        confirmButton = KXViewHelper.createSmallGreenButton(14, title: PCL("SimilatorPhotosPreviewView_addConfirmButton_1553065843_1"))
         confirmButton.frame = NSRect(x: 520, y: 10, width: 60, height: 24)
         contentView.addSubview(confirmButton)
         confirmButton.target = self
@@ -228,7 +228,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
         scrollView.drawsBackground = false
 
         collectionView = NSCollectionView(frame: NSRect(x: 0, y: 0, width: 100, height: 286))
-        collectionView.backgroundColors = [LMAppThemeHelper.getMainBgColor()]
+        collectionView.backgroundColors = [KXAppThemeHelper.getMainBgColor()]
         collectionView.collectionViewLayout = PCPhotoCollectionViewLayout.preview()
         collectionView.register(PCPhotoViewItem.self, forItemWithIdentifier: PCPhotoViewItem.previewIdentifier)
         collectionView.autoresizingMask = scrollView.autoresizingMask

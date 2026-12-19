@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMFileGroup -delSelectedItem: without the root daemon.
+/// Port of KXFileGroup -delSelectedItem: without the root daemon.
 ///
 /// Everything is first attempted with user privileges (files go to the Trash). What the user
 /// cannot do (root-owned files, system launchd plists, kernel extensions, pkg receipts) is batched
@@ -147,7 +147,7 @@ final class UNLeftoverRemover {
     /// `launchctl unload` as the user; system plists are also unloaded as root.
     private func unloadLaunchPlist(_ item: UNFileItem) {
         guard UNPath.ext(item.path).lowercased() == "plist" else { return }
-        _ = QMShellExcuteHelper.executeLaunchPath("/bin/launchctl", arguments: ["unload", item.path])
+        _ = KXShellExcuteHelper.executeLaunchPath("/bin/launchctl", arguments: ["unload", item.path])
         let path = item.path
         guard path.hasPrefix("/Library/LaunchDaemons/") || path.hasPrefix("/Library/LaunchAgents/") else { return }
         guard !["..", ";", "|", "&", "`", "$"].contains(where: { path.contains($0) }), fileExists(path) else { return }

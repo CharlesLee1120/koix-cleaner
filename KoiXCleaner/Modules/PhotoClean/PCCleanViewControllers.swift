@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LMPhotoCleanViewController (cleaning progress), LMPhotoCleanFinishedViewController,
-// LMNoSimilarPhotoResultViewController and CheckDeleteSystemPhotoViewController (Photos
+// Port of KXPhotoCleanViewController (cleaning progress), KXPhotoCleanFinishedViewController,
+// KXNoSimilarPhotoResultViewController and CheckDeleteSystemPhotoViewController (Photos
 // library items moved to an album for manual deletion).
 
-// MARK: - LMPhotoCleanViewController
+// MARK: - KXPhotoCleanViewController
 
 final class PCPhotoCleanViewController: PCBaseViewController {
     private var cleanningTitleTextFileld: NSTextField!
-    private var progressView: QMProgressView!
+    private var progressView: KXProgressView!
     private var currentPath: NSTextField!
 
     private var totalCountToDel = 0
@@ -33,7 +33,7 @@ final class PCPhotoCleanViewController: PCBaseViewController {
         cleanningTitleTextFileld = PCLabel(NSRect(x: 156, y: 124, width: 468, height: 45), "",
                                            font: .systemFont(ofSize: 32), color: NSColor(hex: 0x333333), alignment: .center)
         view.addSubview(cleanningTitleTextFileld)
-        progressView = QMProgressView(frame: NSRect(x: 240, y: 80, width: 300, height: 5))
+        progressView = KXProgressView(frame: NSRect(x: 240, y: 80, width: 300, height: 5))
         progressView.autoresizingMask = [.maxXMargin, .minYMargin]
         view.addSubview(progressView)
         let imageView = NSImageView(frame: NSRect(x: 300, y: 200, width: 180, height: 180))
@@ -44,7 +44,7 @@ final class PCPhotoCleanViewController: PCBaseViewController {
                               font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x7E7E7E), alignment: .center)
         view.addSubview(currentPath)
 
-        cleanningTitleTextFileld.stringValue = PCL("LMPhotoCleanViewController_viewDidLoad_cleanningTitleTextFileld_1")
+        cleanningTitleTextFileld.stringValue = PCL("KXPhotoCleanViewController_viewDidLoad_cleanningTitleTextFileld_1")
         setTitleColorForTextField(cleanningTitleTextFileld)
         currentPath.lineBreakMode = .byTruncatingMiddle
         progressView.value = 0
@@ -136,7 +136,7 @@ final class PCPhotoCleanViewController: PCBaseViewController {
     }
 }
 
-// MARK: - LMPhotoCleanFinishedViewController
+// MARK: - KXPhotoCleanFinishedViewController
 
 final class PCPhotoCleanFinishedViewController: PCBaseViewController {
     var deleteCount = 0
@@ -153,14 +153,14 @@ final class PCPhotoCleanFinishedViewController: PCBaseViewController {
         imageView.image = NSImage(named: "DeletePhotoFinish")
         view.addSubview(imageView)
 
-        operateButton = LMViewHelper.createNormalGreenButton(20, title: PCL("LMPhotoCleanFinishedViewController_viewDidLoad_1553065843_2"))
+        operateButton = KXViewHelper.createNormalGreenButton(20, title: PCL("KXPhotoCleanFinishedViewController_viewDidLoad_1553065843_2"))
         operateButton.frame = NSRect(x: 316, y: 77, width: 148, height: 48)
         operateButton.target = self
         operateButton.action = #selector(actionFinish)
         view.addSubview(operateButton)
         operateButton.isEnabled = true
 
-        descriptionTextField.stringValue = String(format: PCL("LMPhotoCleanFinishedViewController_viewDidLoad_description _3"), deleteCount)
+        descriptionTextField.stringValue = String(format: PCL("KXPhotoCleanFinishedViewController_viewDidLoad_description _3"), deleteCount)
         setTitleColorForTextField(descriptionTextField)
     }
 
@@ -169,7 +169,7 @@ final class PCPhotoCleanFinishedViewController: PCBaseViewController {
     }
 }
 
-// MARK: - LMNoSimilarPhotoResultViewController
+// MARK: - KXNoSimilarPhotoResultViewController
 
 final class PCNoSimilarPhotoResultViewController: PCBaseViewController {
     var descriptionString = ""
@@ -186,9 +186,9 @@ final class PCNoSimilarPhotoResultViewController: PCBaseViewController {
         imageView.image = NSImage(named: "main_logo")
         view.addSubview(imageView)
 
-        descriptionTextField.stringValue = PCL("LMNoSimilarPhotoResultViewController_viewDidLoad_descriptionTextField_1")
+        descriptionTextField.stringValue = PCL("KXNoSimilarPhotoResultViewController_viewDidLoad_descriptionTextField_1")
         setTitleColorForTextField(descriptionTextField)
-        operateButton = LMViewHelper.createNormalGreenButton(20, title: PCL("LMNoSimilarPhotoResultViewController_viewDidLoad_1553065843_2"))
+        operateButton = KXViewHelper.createNormalGreenButton(20, title: PCL("KXNoSimilarPhotoResultViewController_viewDidLoad_1553065843_2"))
         operateButton.frame = NSRect(x: 316, y: 77, width: 148, height: 48)
         operateButton.target = self
         operateButton.action = #selector(actionFinish)
@@ -239,8 +239,8 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
     private var selfDefineFloderSize: Int64 = 0
     private var photoFloderSize: Int64 = 0
     private var operateButtonState: OperateButtonState = .openPhotoApp
-    private var permissionGuideWndController: LMPermissionGuideWndController?
-    private var loadingView: LMBigLoadingView?
+    private var permissionGuideWndController: KXPermissionGuideWndController?
+    private var loadingView: KXBigLoadingView?
     private var loadingText: NSTextField?
 
     override func viewDidLoad() {
@@ -255,7 +255,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
         noUseButton.layer?.cornerRadius = 3
         operateButtonState = authorizedForCreateAlbum ? .openPhotoApp : .getPermission
 
-        operateButton = LMViewHelper.createNormalGreenButton(20, title: PCL("CheckDeleteSystemPhotoViewController_viewDidLoad_1553065843_1"))
+        operateButton = KXViewHelper.createNormalGreenButton(20, title: PCL("CheckDeleteSystemPhotoViewController_viewDidLoad_1553065843_1"))
         resetView()
         operateButton.frame = NSRect(x: 415, y: 69, width: 148, height: 48)
         operateButton.target = self
@@ -267,7 +267,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let attributed = NSMutableAttributedString(string: alreadyStr, attributes: [
-            .foregroundColor: LMAppThemeHelper.getTitleColor(),
+            .foregroundColor: KXAppThemeHelper.getTitleColor(),
             .paragraphStyle: paragraph,
             .font: NSFont.systemFont(ofSize: 24),
         ])
@@ -347,7 +347,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
         if extraText != nil { return }
         let textField = NSTextField()
         textField.backgroundColor = .clear
-        textField.textColor = LMAppThemeHelper.getTitleColor()
+        textField.textColor = KXAppThemeHelper.getTitleColor()
         textField.font = NSFontHelper.getRegularSystemFont(22)
         textField.stringValue = PCL("CheckDeleteSystemPhotoViewController_automation_needPermission_extraTips")
         textField.isEditable = false
@@ -366,7 +366,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
 
     private func initLoadingView() {
         if loadingView == nil {
-            let loading = LMBigLoadingView(frame: NSRect(x: (view.bounds.width - Self.loadingViewSize) / 2, y: 184,
+            let loading = KXBigLoadingView(frame: NSRect(x: (view.bounds.width - Self.loadingViewSize) / 2, y: 184,
                                                          width: Self.loadingViewSize, height: Self.loadingViewSize))
             view.addSubview(loading)
             loadingView = loading
@@ -513,7 +513,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
     private func showAutomationGuide() {
         if permissionGuideWndController == nil {
             let imageName = KXLanguage.isChinese ? "automation_permission_guide_ch" : "automation_permission_guide_en"
-            let controller = LMPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
+            let controller = KXPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
                                                             title: PCL("CheckDeleteSystemPhotoViewController_automation_permissionGuide_title"),
                                                             descText: PCL("CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText"),
                                                             image: NSImage(named: imageName))

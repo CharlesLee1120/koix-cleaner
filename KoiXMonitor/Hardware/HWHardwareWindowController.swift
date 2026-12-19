@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LemonHardwareViewController (LemonHardwareViewController.xib recreated in code: 780×482).
 final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegate, NSOutlineViewDataSource,
     HWHardwareCellViewDelegate {
     private static let cellIdentifier = NSUserInterfaceItemIdentifier("HardwareCellView")
@@ -59,9 +58,9 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
     }
 
     private func initView() {
-        let titleLabel = NSTextField.labelWithStringCompat(KXL("LemonHardwareViewController_initView_1558009402_1", "Hardware"))
+        let titleLabel = NSTextField.labelWithStringCompat(KXL("hardwareWindowTitle", "Hardware"))
         titleLabel.alignment = .center
-        titleLabel.textColor = LMAppThemeHelper.getTitleColor()
+        titleLabel.textColor = KXAppThemeHelper.getTitleColor()
         titleLabel.font = .systemFont(ofSize: 16)
         view.addSubview(titleLabel)
 
@@ -70,7 +69,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
         view.addSubview(titleLineView)
 
         nameLabel.alignment = .center
-        nameLabel.textColor = LMAppThemeHelper.getTitleColor()
+        nameLabel.textColor = KXAppThemeHelper.getTitleColor()
         nameLabel.font = .systemFont(ofSize: 24)
         view.addSubview(nameLabel)
 
@@ -85,7 +84,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
         progressView.usesThreadedAnimation = true
         view.addSubview(progressView)
 
-        outlineView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        outlineView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         outlineView.headerView = nil
         // Single click expands / collapses.
         outlineView.target = self
@@ -120,7 +119,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(titleLineView)
+        KXAppThemeHelper.setDivideLineColorFor(titleLineView)
     }
 
     private func getData() {
@@ -262,7 +261,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
                 }
             }
         } else {
-            KXSharedDefaults.post("kLEMON_MONITOR_NEED_DISK_SPACE")
+            KXSharedDefaults.post(KXConstants.Notification.needDiskSpace)
         }
         view.window?.close()
     }
@@ -276,7 +275,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
     }
 }
 
-/// Port of LemonHardwareWindowController (LemonHardwareWindowController.xib: 780×482, titled,
+/// Hardware window (780×482, titled,
 /// closable, miniaturizable, full size content, transparent titlebar, movable by background).
 final class HWHardwareWindowController: KXBaseWindowController {
     private let hardViewController = HWHardwareViewController()
@@ -284,7 +283,7 @@ final class HWHardwareWindowController: KXBaseWindowController {
     /// Replaces the original delegate's windowWillDismiss:.
     var onWindowWillDismiss: (() -> Void)?
 
-    override var toolIdentifier: String { "LemonHardwareWindowController" }
+    override var toolIdentifier: String { "KoiXCleanerHardwareWindowController" }
 
     init() {
         let window = KXBaseWindowController.makeToolWindow(size: NSSize(width: 780, height: 482))

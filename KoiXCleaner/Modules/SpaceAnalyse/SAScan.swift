@@ -3,11 +3,7 @@
 import AppKit
 import Darwin
 
-// Port of LemonSpaceAnalyse LMItem / LMFileScanTask / LMFileScanManager, LMSpaceModel /
-// LMSpaceModelManager and LMThemeManager, plus the NSFileManager+iCloudHelper pieces
-// the scanner needs.
-
-// MARK: - LMThemeManager
+// MARK: - KXThemeManager
 
 enum SAThemeManager {
     /// Port of `+cureentTheme`: YES (dark) / NO (light).
@@ -55,7 +51,7 @@ enum SAICloud {
         return status == .current
     }
 
-    /// Port of `qm_safeFileSizeAtPath:` for iCloud items (no download is triggered).
+    /// Port of `kx_safeFileSizeAtPath:` for iCloud items (no download is triggered).
     static func safeFileSize(_ path: String) -> Int64 {
         guard FileManager.default.fileExists(atPath: path) else { return 0 }
         if isICloudFile(path) {
@@ -67,7 +63,7 @@ enum SAICloud {
     }
 }
 
-// MARK: - LMItem
+// MARK: - KXItem
 
 final class SAItem {
     var childItems: [SAItem] = []
@@ -110,7 +106,7 @@ final class SAItem {
     }
 }
 
-// MARK: - LMFileScanTask
+// MARK: - KXFileScanTask
 
 private let saCmnReturnedAttrs = attrgroup_t(truncatingIfNeeded: 0x8000_0000 as UInt32)
 private let saCmnError = attrgroup_t(truncatingIfNeeded: 0x2000_0000 as UInt32)
@@ -246,7 +242,7 @@ final class SAFileScanTask {
     }
 }
 
-// MARK: - LMFileScanManager
+// MARK: - KXFileScanManager
 
 protocol SAFileScanManagerDelegate: AnyObject {
     func progressRate(_ value: Float, progressStr path: String)
@@ -423,7 +419,7 @@ private func KXMainSync(_ block: () -> Void) {
     if Thread.isMainThread { block() } else { DispatchQueue.main.sync(execute: block) }
 }
 
-// MARK: - LMSpaceModel / LMSpaceModelManager
+// MARK: - KXSpaceModel / KXSpaceModelManager
 
 final class SASpaceModel {
     var topItem: SAItem?
@@ -435,7 +431,7 @@ final class SASpaceModel {
 
 final class SASpaceModelManager {
     static let shared = SASpaceModelManager()
-    static let needCleanNotification = Notification.Name("LEMON_SPACE_RESULT_NEED_CLEAN")
+    static let needCleanNotification = Notification.Name("org.koix.cleaner.spaceResultNeedClean")
 
     var itemModel = SASpaceModel()
     var itemModelOne = SASpaceModel()

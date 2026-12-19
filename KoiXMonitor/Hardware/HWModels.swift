@@ -13,7 +13,7 @@ enum HWKeys {
 
 // MARK: - BaseModel
 
-/// Port of BaseModel (LemonHardware). Hardware info is collected with `system_profiler -xml`
+/// Hardware info is collected with `system_profiler -xml`
 /// into ~/Library/Application Support/<bundle id>/ and parsed from there.
 class HWBaseModel: NSObject {
     var isInit = false
@@ -52,7 +52,7 @@ class HWBaseModel: NSObject {
         let pathName = getHardWareInfoPathByName(fileName)
         let tempPathName = getHardWareInfoTempPathByName(fileName)
         let shell = "system_profiler \(dataTypes) -xml > \"\(tempPathName)\" && mv \"\(tempPathName)\" \"\(pathName)\""
-        _ = QMShellExcuteHelper.excuteCmd(shell)
+        _ = KXShellExcuteHelper.excuteCmd(shell)
     }
 
     /// First dictionary of the plist array written by system_profiler.
@@ -352,7 +352,7 @@ final class HWBatteryModel: HWBaseModel {
 
     @discardableResult
     private func getPercentageFromShell() -> Bool {
-        guard let ret = QMShellExcuteHelper.excuteCmd("pmset -g batt"), !ret.isEmpty else { return false }
+        guard let ret = KXShellExcuteHelper.excuteCmd("pmset -g batt"), !ret.isEmpty else { return false }
         if ret.contains("discharging") {
             ischarge = false
         } else if ret.contains("charged") {
@@ -456,7 +456,7 @@ final class HWMachineModel: HWBaseModel {
 
     @discardableResult
     func getThunderInfo() -> Bool {
-        guard let ret = QMShellExcuteHelper.excuteCmd("system_profiler SPThunderboltDataType"), !ret.isEmpty else { return false }
+        guard let ret = KXShellExcuteHelper.excuteCmd("system_profiler SPThunderboltDataType"), !ret.isEmpty else { return false }
         if ret.contains(HWKeys.thunderbolt) { thunderbolts = ret.components(separatedBy: HWKeys.thunderbolt).count - 1 }
         if ret.contains(HWKeys.port) { ports = ret.components(separatedBy: HWKeys.port).count - 1 }
         return true
@@ -530,10 +530,10 @@ final class HWMachineModel: HWBaseModel {
 
 // MARK: - Device migration
 
-/// Port of the monitor's deviceMigration (QMDeviceMigrationHelper): when the serial number differs
+/// Port of the monitor's deviceMigration (KXDeviceMigrationHelper): when the serial number differs
 /// from the cached one, the cached model description is dropped so it is read again.
 enum HWDeviceMigration {
-    private static let serialNumberKey = "QMDeviceMigrationHelperSerialNumberKey"
+    private static let serialNumberKey = "KXDeviceMigrationHelperSerialNumberKey"
 
     static func check() {
         DispatchQueue.global(qos: .default).async {

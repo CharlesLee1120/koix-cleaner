@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMMemoryItem.
+/// Port of KXMemoryItem.
 final class MONMemoryItem: NSObject {
     var icon: NSImage?
     var name: String?
@@ -21,7 +21,7 @@ private final class MONMessageViewController: NSViewController {
 
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 250, height: 27))
-        messageLabel = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTipsTextColor())
+        messageLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTipsTextColor())
         view.monAdd(messageLabel)
         messageLabel.stringValue = MONL("关闭将直接退出程序，请先保存重要数据")
         MONActivate([
@@ -31,7 +31,7 @@ private final class MONMessageViewController: NSViewController {
     }
 }
 
-/// Port of LMMemoryCellView: a process row (icon, name, memory bar, hover "关闭" button).
+/// Port of KXMemoryCellView: a process row (icon, name, memory bar, hover "关闭" button).
 final class MONMemoryCellView: NSTableCellView {
     var progress: Double = 0
     var cellRow = 0
@@ -45,14 +45,14 @@ final class MONMemoryCellView: NSTableCellView {
     private let closeImageView: NSImageView
     private var gradient: NSGradient?
     private var trackingArea: NSTrackingArea?
-    private var bubble: QMBubble?
+    private var bubble: KXPopupBubble?
     private var observers: [NSObjectProtocol] = []
 
     override init(frame frameRect: NSRect) {
-        procImageView = LMViewHelper.createNormalImageView()
-        procField = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
-        memoryField = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
-        closeImageView = LMViewHelper.createNormalImageView()
+        procImageView = KXViewHelper.createNormalImageView()
+        procField = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
+        memoryField = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
+        closeImageView = KXViewHelper.createNormalImageView()
         super.init(frame: frameRect)
         setupMemoryViews()
         setupCloseInfoViews()
@@ -79,7 +79,7 @@ final class MONMemoryCellView: NSTableCellView {
     deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
 
     private func setGradient() {
-        let gray = LMAppThemeHelper.getMonitorMemoryViewFillColor()
+        let gray = KXAppThemeHelper.getMonitorMemoryViewFillColor()
         gradient = NSGradient(colors: [gray, gray])
     }
 
@@ -105,7 +105,7 @@ final class MONMemoryCellView: NSTableCellView {
     private func setupCloseInfoViews() {
         monAdd(closeContainer)
         closeContainer.isHidden = true
-        let closeButton = LMViewHelper.createNormalTextButton(12, title: MONL("关闭"), textColor: NSColor(hex: 0x1A83F7))
+        let closeButton = KXViewHelper.createNormalTextButton(12, title: MONL("关闭"), textColor: NSColor(hex: 0x1A83F7))
         closeButton.target = self
         closeButton.action = #selector(closeProcess(_:))
         closeContainer.monAdd(closeButton)
@@ -196,9 +196,9 @@ final class MONMemoryCellView: NSTableCellView {
         bubble.showToPoint(point, ofWindow: window)
     }
 
-    private func setupBubble() -> QMBubble {
+    private func setupBubble() -> KXPopupBubble {
         if let bubble { return bubble }
-        let bubble = QMBubble()
+        let bubble = KXPopupBubble()
         bubble.distance = 30
         bubble.keyWindow = true
         bubble.draggable = false
@@ -206,7 +206,7 @@ final class MONMemoryCellView: NSTableCellView {
         bubble.arrowHeight = 6
         bubble.arrowWidth = 10
         bubble.borderColor = .clear
-        bubble.backgroudColor = LMAppThemeHelper.getTipsViewBgColor()
+        bubble.backgroudColor = KXAppThemeHelper.getTipsViewBgColor()
         bubble.arrowDistance = 20
         bubble.direction = .topRight
         bubble.animation = false

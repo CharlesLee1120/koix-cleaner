@@ -4,9 +4,9 @@ import AppKit
 import UniformTypeIdentifiers
 
 private let SATable = "SpaceAnalyse"
-private let SASpaceModeKey = "kLemonSpaceMode"
+private let SASpaceModeKey = "kKoiXCleanerSpaceMode"
 
-/// Port of LMSpaceResultViewController (+ LMSpaceResultViewController.xib): treemap ("visualization")
+/// Port of KXSpaceResultViewController (+ KXSpaceResultViewController.xib): treemap ("visualization")
 /// mode with a folder list on the left, and a three-column list mode.
 final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     SASpaceViewDelegate {
@@ -40,10 +40,10 @@ final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewD
     // File view
     private let fileBigView = NSView(frame: NSRect(x: 0, y: 0, width: 696, height: 563))
     private let fileName = NSTextField(labelWithString: "文件名")
-    private let filePath = LMPathBarView(frame: NSRect(x: 12, y: 48, width: 364, height: 17))
+    private let filePath = KXPathBarView(frame: NSRect(x: 12, y: 48, width: 364, height: 17))
     private let fileSize = NSTextField(labelWithString: "Label")
     private let finderButton = NSButton(frame: NSRect(x: 644, y: 49, width: 16, height: 16))
-    private var previewView: LMFilePreviewView!
+    private var previewView: KXFilePreviewView!
     // Tables
     private var tableView: NSTableView!
     private var tableScrollView: NSScrollView!
@@ -333,7 +333,7 @@ final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewD
         rightButton.layer?.cornerRadius = 2
         filePath.rightAlignment = false
 
-        previewView = LMFilePreviewView(frame: NSRect(x: 22, y: 113, width: 652, height: 430))
+        previewView = KXFilePreviewView(frame: NSRect(x: 22, y: 113, width: 652, height: 430))
         previewView.autoresizingMask = [.width, .height]
         fileBigView.addSubview(previewView)
 

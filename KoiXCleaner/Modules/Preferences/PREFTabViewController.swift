@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMPreferenceTabViewController: title bar, "General / Status bar" baseline segments, content.
+/// Port of KXPreferenceTabViewController: title bar, "General / Status bar" baseline segments, content.
 final class PREFTabViewController: KXBaseViewController {
     private var segmentedControl: PREFBaseLineSegmentedControl!
     private var controllers: [NSViewController] = []
@@ -36,7 +36,7 @@ final class PREFTabViewController: KXBaseViewController {
             bg.wantsLayer = true
             bg.layer?.backgroundColor = (isDarkMode ? NSColor(hex: 0x353743) : NSColor(hex: 0xF9F9F9)).cgColor
         }
-        if let line = dividLineView { LMAppThemeHelper.setDivideLineColorFor(line) }
+        if let line = dividLineView { KXAppThemeHelper.setDivideLineColorFor(line) }
     }
 
     private func initView() {
@@ -50,7 +50,7 @@ final class PREFTabViewController: KXBaseViewController {
         ] }
         windowTitleBgView = titleBg
 
-        let title = PREFLabel(KXL("偏好设置", "Main"), .systemFont(ofSize: 16), LMAppThemeHelper.getTitleColor())
+        let title = PREFLabel(KXL("偏好设置", "Main"), .systemFont(ofSize: 16), KXAppThemeHelper.getTitleColor())
         titleBg.addSubview(title)
         title.prefPin { [
             $0.centerXAnchor.constraint(equalTo: titleBg.centerXAnchor),
@@ -137,9 +137,9 @@ final class PREFTabViewController: KXBaseViewController {
     }
 }
 
-// MARK: - LMBaseLineSegmentedControl / Cell
+// MARK: - KXBaseLineSegmentedControl / Cell
 
-/// Port of LMBaseLineSegmentedCell: plain text segments with an orange baseline under the selected one.
+/// Port of KXBaseLineSegmentedCell: plain text segments with an orange baseline under the selected one.
 final class PREFBaseLineSegmentedCell: NSSegmentedCell {
     private static let selectedLineWidth: CGFloat = 1.5
     private static let divisionLineWidth: CGFloat = 1
@@ -147,7 +147,7 @@ final class PREFBaseLineSegmentedCell: NSSegmentedCell {
     override func drawSegment(_ segment: Int, inFrame frame: NSRect, with controlView: NSView) {
         var frame = frame
         frame.origin.y += 1
-        let highlightedColor = LMAppThemeHelper.getTitleColor()
+        let highlightedColor = KXAppThemeHelper.getTitleColor()
         let baselineColor = NSColor(hex: 0xFFAA09)
         let normalColor = NSColor(hex: 0x94979B)
         let isSelected = segment == selectedSegment
@@ -183,7 +183,7 @@ final class PREFBaseLineSegmentedCell: NSSegmentedCell {
     }
 }
 
-/// Port of LMBaseLineSegmentedControl.
+/// Port of KXBaseLineSegmentedControl.
 final class PREFBaseLineSegmentedControl: NSSegmentedControl {
     override class var cellClass: AnyClass? {
         get { PREFBaseLineSegmentedCell.self }

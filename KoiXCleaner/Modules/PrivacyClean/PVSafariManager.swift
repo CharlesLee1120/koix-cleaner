@@ -13,7 +13,7 @@ final class PVSafariManager: PVBaseBrowserManager {
 
     /// 10.14 起有完全磁盘访问权限, 给予权限后即可扫描.
     private func isHasDataAccessPrivilege() -> Bool {
-        QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+        KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
     private var safariPath: String { userHomeDirectory() + "/Library/Safari" }

@@ -138,7 +138,6 @@ final class UNTrashWatch {
     private func shouldSkipProtectedBundleID(_ id: String?) -> Bool {
         guard let id, !id.isEmpty else { return true }
         return id.hasPrefix("com.apple.") || id.hasPrefix(KXConstants.mainBundleID) || id.hasPrefix(KXConstants.monitorBundleID)
-            || id.hasPrefix("com.tencent.TeamSecurityManager")
     }
 
     private func pathIsInstalledOutsideTrash(_ path: String?, trashDir: String) -> Bool {

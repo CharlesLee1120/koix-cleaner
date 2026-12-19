@@ -1,9 +1,8 @@
 /* 
   Localizable.strings
-  LemonLoginItemManager
+  KoiX Cleaner
 
   
-  Copyright © 2020 Tencent. All rights reserved.
 */
 
 "搜索到以下多个开机自启项:" = "搜索到以下 %d 个开机自启项:";

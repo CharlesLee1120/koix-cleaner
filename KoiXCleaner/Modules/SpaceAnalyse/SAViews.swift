@@ -3,23 +3,19 @@
 import AppKit
 import QuartzCore
 
-// Ports of the LemonSpaceAnalyse views: LMImageView, LMTextField, LMSpaceButton, LMSpacePathView,
-// LMSpaceTableRowView (+ xib), LMSpaceView, LMBigSpaceView, LMSpaceBubbleViewController,
-// LMPopoverRootView / LMPopoverBackgroundView and MPScrollingTextField.
-
 private let SATable = "SpaceAnalyse"
 
-/// Port of LMImageView: an image view that ignores the mouse.
+/// Port of KXImageView: an image view that ignores the mouse.
 final class SAImageView: NSImageView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Port of LMTextField: a text field that ignores the mouse.
+/// Port of KXTextField: a text field that ignores the mouse.
 final class SATextField: NSTextField {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Port of LMSpaceButton: plain button with a light hover background.
+/// Port of KXSpaceButton: plain button with a light hover background.
 final class SASpaceButton: NSButton {
     private var trackingArea: NSTrackingArea?
     private var mouseEnter = false
@@ -54,7 +50,7 @@ final class SASpaceButton: NSButton {
     }
 }
 
-/// Port of LMSpacePathView: draws the item name (path components without "/").
+/// Port of KXSpacePathView: draws the item name (path components without "/").
 final class SASpacePathView: NSView {
     var rightAlignment = true
     private var pathArray: [NSMutableAttributedString] = []
@@ -141,9 +137,9 @@ final class SASpacePathView: NSView {
     }
 }
 
-/// Port of LMSpaceTableRowView (+ LMSpaceTableRowView.xib), 52 points high.
+/// Port of KXSpaceTableRowView (+ KXSpaceTableRowView.xib), 52 points high.
 final class SASpaceTableRowView: NSTableRowView {
-    static let identifier = NSUserInterfaceItemIdentifier("LMSpaceTableRowIdentifier")
+    static let identifier = NSUserInterfaceItemIdentifier("KXSpaceTableRowIdentifier")
 
     var fullPath = ""
     private let iconImage = SAImageView(frame: NSRect(x: 8, y: 11, width: 30, height: 30))
@@ -327,7 +323,7 @@ final class SASpaceTableRowView: NSTableRowView {
     }
 }
 
-// MARK: - LMSpaceView (one treemap tile)
+// MARK: - KXSpaceView (one treemap tile)
 
 protocol SASpaceViewDelegate: AnyObject {
     func spaceViewMouseDown(_ view: SASpaceView)
@@ -531,7 +527,7 @@ final class SASpaceView: NSButton {
     }
 }
 
-// MARK: - LMBigSpaceView (treemap container, shows the info bubble)
+// MARK: - KXBigSpaceView (treemap container, shows the info bubble)
 
 final class SABigSpaceView: NSView, SASpaceViewMoveDelegate {
     private weak var item: SAItem?
@@ -587,7 +583,7 @@ final class SABigSpaceView: NSView, SASpaceViewMoveDelegate {
     }
 }
 
-// MARK: - LMPopoverRootView / LMPopoverBackgroundView
+// MARK: - KXPopoverRootView / KXPopoverBackgroundView
 
 private final class SAPopoverBackgroundView: NSView {
     override func draw(_ dirtyRect: NSRect) {
@@ -608,7 +604,7 @@ private final class SAPopoverRootView: NSView {
     }
 }
 
-// MARK: - LMSpaceBubbleViewController
+// MARK: - KXSpaceBubbleViewController
 
 final class SASpaceBubbleViewController: NSViewController {
     private let iconImage = NSImageView()

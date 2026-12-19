@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LemonMonitroHelpParams' start command (LemonAppRunning* / LemonMonitorRunning*).
 enum MONStartParams {
     static let appRunningNormal = 0
     static let appRunningFirstInstall = 1021
@@ -13,11 +12,11 @@ enum MONStartParams {
     static let startParamsCmd: Int? = CommandLine.arguments.dropFirst().compactMap { Int($0) }.first
 }
 
-/// Port of LemonMonitorDNCServer: another process asks the monitor to restart (full disk access
+/// Another process asks the monitor to restart (full disk access
 /// granted, or the bundle on disk was updated).
 final class MONDNCServer {
     static let shared = MONDNCServer()
-    private static let restartName = "LemonDNCRestartNotificationName"
+    private static let restartName = "org.koix.cleaner.monitor.restart"
     private static let typeMonitor = 1
     private static let reasonFullDiskAccess = 1 << 0
     private static let reasonMonitorHasUpdated = 1 << 1
@@ -33,7 +32,7 @@ final class MONDNCServer {
         DispatchQueue.main.async {
             guard type == Self.typeMonitor else { return }
             if reason & Self.reasonFullDiskAccess != 0,
-               QMFullDiskAccessManager.getFullDiskAuthorationStatus() != .authorized {
+               KXFullDiskAccessManager.getFullDiskAuthorationStatus() != .authorized {
                 self.restart()
                 return
             }
@@ -50,8 +49,7 @@ final class MONDNCServer {
         return onDisk != running
     }
 
-    /// The original asked the main app to relaunch it (LemonDNCHelpStartNotificationName); the
-    /// monitor relaunches itself through a detached shell instead.
+    /// Relaunch the monitor through a detached shell.
     private func restart() {
         let path = Bundle.main.bundlePath
         let process = Process()

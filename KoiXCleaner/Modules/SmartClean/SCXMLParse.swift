@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of libcleaner/QMXMLParse, libcleaner/QMXMLParseManager and
-// libcleaner/QMXMLItem/QMItemCreateHelper.
+// Ports of libcleaner/KXXMLParse, libcleaner/KXXMLParseManager and
+// libcleaner/KXXMLItem/KXItemCreateHelper.
 
-// MARK: - QMXMLParse
+// MARK: - KXXMLParse
 
 protocol SCXMLParseDelegate: AnyObject {
     func xmlParseErro(_ error: Error)
@@ -54,7 +54,7 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
         let versionParser = XMLParser(data: data)
         versionParser.delegate = self
         versionParser.parse()
-        NSLog("lm cleaner use current verison = %@", version ?? "")
+        NSLog("KoiX Cleaner use current version = %@", version ?? "")
         if version == nil { return false }
 
         onlyVersion = false
@@ -290,7 +290,7 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
     }
 }
 
-// MARK: - QMXMLParseManager
+// MARK: - KXXMLParseManager
 
 final class SCXMLParseManager: SCXMLParseDelegate {
     static let shared = SCXMLParseManager()
@@ -312,20 +312,20 @@ final class SCXMLParseManager: SCXMLParseDelegate {
         var st = stat()
         guard lstat(path, &st) == 0 else { return }
         guard (st.st_mode & S_IFMT) == S_IFREG else {
-            NSLog("lm cleaner skip knowledge delete, not a regular file: %@", path)
+            NSLog("KoiX Cleaner skip knowledge delete, not a regular file: %@", path)
             return
         }
         let supportRoot = ("~/Library/Application Support/org.koix.cleaner" as NSString).expandingTildeInPath
         let bound = supportRoot.hasSuffix("/") ? supportRoot : supportRoot + "/"
         guard path == supportRoot || path.hasPrefix(bound) else {
-            NSLog("lm cleaner skip knowledge delete, outside support dir: %@", path)
+            NSLog("KoiX Cleaner skip knowledge delete, outside support dir: %@", path)
             return
         }
         do {
             try FileManager.default.removeItem(atPath: path)
-            NSLog("lm cleaner removed unsigned knowledge file: %@", path)
+            NSLog("KoiX Cleaner removed unsigned knowledge file: %@", path)
         } catch {
-            NSLog("lm cleaner knowledge delete failed: %@ error = %@", path, "\(error)")
+            NSLog("KoiX Cleaner knowledge delete failed: %@ error = %@", path, "\(error)")
         }
     }
 
@@ -341,7 +341,7 @@ final class SCXMLParseManager: SCXMLParseDelegate {
         defer { lock.unlock() }
         if !refresh && parseEnd { return true }
         safeRemoveKnowledgeFileIfNeeded()
-        NSLog("lm cleaner use built-in xml")
+        NSLog("KoiX Cleaner use built-in xml")
         let parse = SCXMLParse()
         parse.delegate = self
         let ok = parse.parseXMLWithData(nil)
@@ -383,7 +383,7 @@ final class SCXMLParseManager: SCXMLParseDelegate {
     // MARK: SCXMLParseDelegate
 
     func xmlParseErro(_ error: Error) {
-        NSLog("lm cleaner xml parse error = %@", "\(error)")
+        NSLog("KoiX Cleaner xml parse error = %@", "\(error)")
         safeRemoveKnowledgeFileIfNeeded()
     }
 
@@ -426,7 +426,7 @@ final class SCXMLParseManager: SCXMLParseDelegate {
     }
 }
 
-// MARK: - QMItemCreateHelper
+// MARK: - KXItemCreateHelper
 
 /// Builds cache/log rules for installed apps that the rule file does not know.
 enum SCItemCreateHelper {

@@ -20,10 +20,10 @@ final class DFExpandOutlineView: NSOutlineView {
 
 /// Port of DuplicateRowView: plain background and flat selection colour.
 final class DFRowView: NSTableRowView {
-    private let selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().setFill()
+        KXAppThemeHelper.getMainBgColor().setFill()
         bounds.fill()
     }
 
@@ -61,7 +61,7 @@ class DFHoverCellView: NSTableCellView {
     }
 
     /// Shows `bubble` above `checkBox` like the original read-only hint.
-    func showBubble(_ bubble: LMBubbleView, from checkBox: NSView) {
+    func showBubble(_ bubble: KXBubbleView, from checkBox: NSView) {
         guard let contentView = window?.contentView else { return }
         var point = checkBox.convert(NSPoint(x: -23, y: -2), to: nil)
         let size = bubble.calculateViewSize()
@@ -74,21 +74,21 @@ class DFHoverCellView: NSTableCellView {
 final class DFRootCellView: DFHoverCellView {
     static let identifier = NSUserInterfaceItemIdentifier("duplicateRootCellView")
 
-    let fileNameLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
-    let totalItemLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+    let fileNameLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
+    let totalItemLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
     let expandButton = NSButton()
     var item: DFDuplicateBatch?
     weak var expandItemDelegate: DFExpandItemDelegate?
     weak var checkBoxUpdateDelegate: DFCheckBoxUpdateDelegate?
 
     private let iconImageView = NSImageView()
-    private let checkBox = LMCheckboxButton()
+    private let checkBox = KXCheckboxButton()
     private var isPreview = false
     private var normalConstraints: [NSLayoutConstraint] = []
     private var previewConstraints: [NSLayoutConstraint] = []
 
-    private lazy var bubbleView: LMBubbleView = {
-        let bubble = LMBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
+    private lazy var bubbleView: KXBubbleView = {
+        let bubble = KXBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
         bubble.setBubbleTitle(KXL("文件为只读模式，不支持清理", "Duplicate"))
         bubble.arrowOffset = 30
         return bubble
@@ -222,22 +222,22 @@ final class DFSubItemCellView: DFHoverCellView {
     static let outlineIdentifier = NSUserInterfaceItemIdentifier("duplicateSubItemCellView")
     static let tableIdentifier = NSUserInterfaceItemIdentifier("duplicateItemTableCellView")
 
-    let checkBox = LMCheckboxButton()
-    let sizeText = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor(), fonttype: .light)
-    let modifyTimeText = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+    let checkBox = KXCheckboxButton()
+    let sizeText = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor(), fonttype: .light)
+    let modifyTimeText = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
     let openFolderBtn = NSButton()
     var item: DFDuplicateFile?
     weak var checkBoxUpdateDelegate: DFCheckBoxUpdateDelegate?
 
     private let iconImageView = NSImageView()
-    private let pathBarView = LMPathBarView(frame: .zero)
+    private let pathBarView = KXPathBarView(frame: .zero)
     private var isPreview = false
     private var checkBoxLeft: NSLayoutConstraint!
     private var normalConstraints: [NSLayoutConstraint] = []
     private var previewConstraints: [NSLayoutConstraint] = []
 
-    private lazy var bubbleView: LMBubbleView = {
-        let bubble = LMBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
+    private lazy var bubbleView: KXBubbleView = {
+        let bubble = KXBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
         bubble.arrowOffset = 30
         return bubble
     }()

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMMonitorController: owns the status item, feeds it with the stats and opens the popover.
+/// Port of KXMonitorController: owns the status item, feeds it with the stats and opens the popover.
 final class MONMonitorController: NSObject, MONToolConfigureDelegate {
-    private static let notchTipKey = "kLMMonitorControllerTip"
+    private static let notchTipKey = "kKXMonitorControllerTip"
 
     private(set) var isShow = false
     private(set) var statusItem: NSStatusItem?
@@ -26,8 +26,8 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
 
     override init() {
         super.init()
-        if UserDefaults.standard.string(forKey: "QMMonitorShowNetworkKey")?.isEmpty ?? true {
-            UserDefaults.standard.set(true, forKey: "QMMonitorShowNetworkKey")
+        if UserDefaults.standard.string(forKey: "KXMonitorShowNetworkKey")?.isEmpty ?? true {
+            UserDefaults.standard.set(true, forKey: "KXMonitorShowNetworkKey")
         }
         setupViews()
         setupViewNotification()

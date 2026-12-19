@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMFileMoveMainVC (+ LMFileMoveMainVC.xib): scanning page, file selection page and
+/// Port of KXFileMoveMainVC (+ KXFileMoveMainVC.xib): scanning page, file selection page and
 /// destination (disk) page. 1000×618, non-flipped, frames from the xib.
 final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegate, NSOutlineViewDataSource,
     NSOutlineViewDelegate, NSCollectionViewDelegate, NSCollectionViewDataSource, FMFileCustomPathViewDelegate,
@@ -19,7 +19,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
     private var scanView: NSView!
     private var scanBigText: NSTextField!
     private var currentScanFileName: NSTextField!
-    private var scanViewProgressView: QMProgressView!
+    private var scanViewProgressView: KXProgressView!
 
     // selection page
     private var selecetView: NSView!
@@ -27,14 +27,14 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
     private var totalSizeDesTextFiled: NSTextField!
     private var selectSizeDesTextField: NSTextField!
     private var defaultTextFiled: NSTextField!
-    private var nextButton: LMRectangleButton!
+    private var nextButton: KXRectangleButton!
     private var scrollerView: NSScrollView!
     private var outlineView: NSOutlineView!
 
     // destination page
     private var diskView: NSView!
     private var diskBigTitleTextField: NSTextField!
-    private var diskNextButton: LMRectangleButton!
+    private var diskNextButton: KXRectangleButton!
     private var diskDefaultTextField: NSTextField!
     private var diskLocalBgView: NSView!
     private var diskLocationTip: NSTextField!
@@ -46,7 +46,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
     private var verticalLine: NSBox!
     private var customFilePathView: FMFileCustomPathView!
     private var customTip: NSTextField!
-    private var backButton: LMBorderButton!
+    private var backButton: KXBorderButton!
     private var diskSelectSizeTextField: NSTextField!
     private var externalTip: NSTextField!
 
@@ -101,7 +101,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         view.addSubview(diskView)
     }
 
-    // MARK: - Building (LMFileMoveMainVC.xib)
+    // MARK: - Building (KXFileMoveMainVC.xib)
 
     private func makePage() -> NSView {
         let page = NSView(frame: NSRect(origin: .zero, size: pageSize))
@@ -127,7 +127,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         currentScanFileName.frame = NSRect(x: 288, y: 136, width: 424, height: 17)
         scanView.addSubview(currentScanFileName)
 
-        scanViewProgressView = QMProgressView(frame: NSRect(x: 350, y: 115, width: 300, height: 5))
+        scanViewProgressView = KXProgressView(frame: NSRect(x: 350, y: 115, width: 300, height: 5))
         scanView.addSubview(scanViewProgressView)
     }
 
@@ -142,7 +142,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         separator.boxType = .separator
         selecetView.addSubview(separator)
 
-        nextButton = LMRectangleButton(frame: NSRect(x: 744, y: 491, width: 206, height: 60))
+        nextButton = KXRectangleButton(frame: NSRect(x: 744, y: 491, width: 206, height: 60))
         nextButton.title = FML("Next")
         nextButton.font = .systemFont(ofSize: 28)
         nextButton.focusRingType = .none
@@ -204,7 +204,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         separator.boxType = .separator
         diskView.addSubview(separator)
 
-        diskNextButton = LMRectangleButton(frame: NSRect(x: 744, y: 491, width: 206, height: 60))
+        diskNextButton = KXRectangleButton(frame: NSRect(x: 744, y: 491, width: 206, height: 60))
         diskNextButton.title = FML("Transfer")
         diskNextButton.font = .systemFont(ofSize: 28)
         diskNextButton.focusRingType = .none
@@ -269,7 +269,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         customFilePathView.delegate = self
         diskView.addSubview(customFilePathView)
 
-        backButton = LMBorderButton(frame: NSRect(x: 279, y: 517, width: 60, height: 24))
+        backButton = KXBorderButton(frame: NSRect(x: 279, y: 517, width: 60, height: 24))
         backButton.title = FML("Back")
         backButton.font = .systemFont(ofSize: 12)
         backButton.target = self
@@ -321,7 +321,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         diskView.isHidden = true
         scanViewProgressView.value = 0
         scanBigText.stringValue = FML("Scanning")
-        scanBigText.textColor = LMAppThemeHelper.getTitleColor()
+        scanBigText.textColor = KXAppThemeHelper.getTitleColor()
         currentScanFileName.stringValue = " "
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             self.manager.delegate = self
@@ -392,11 +392,11 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
 
         diskLocalBgView.wantsLayer = true
         diskLocalBgView.layer?.backgroundColor = NSColor(hex: 0x909090, alpha: 0.1).cgColor
-        diskLocationTip.textColor = LMAppThemeHelper.getFixedTitleColor()
-        diskLocationTextField.textColor = LMAppThemeHelper.getFixedTitleColor()
+        diskLocationTip.textColor = KXAppThemeHelper.getFixedTitleColor()
+        diskLocationTextField.textColor = KXAppThemeHelper.getFixedTitleColor()
         diskLocationTextField.font = NSFontHelper.getRegularPingFangFont(13)
-        diskScrollView.backgroundColor = LMAppThemeHelper.getMainBgColor()
-        collectionView.backgroundColors = [LMAppThemeHelper.getMainBgColor()]
+        diskScrollView.backgroundColor = KXAppThemeHelper.getMainBgColor()
+        collectionView.backgroundColors = [KXAppThemeHelper.getMainBgColor()]
         layoutDiskHeader()
         layoutDiskSide()
     }

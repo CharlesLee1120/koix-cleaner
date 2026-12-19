@@ -10,13 +10,13 @@ protocol HWHardwareCellViewDelegate: AnyObject {
 /// Port of HardwareCellView: icon, category and up to three name/value pairs.
 class HWHardwareCellView: NSTableCellView {
     let iconImageView = NSImageView()
-    let categoryTextField = HWHardwareCellView.makeField(color: LMAppThemeHelper.getThirdTextColor(), size: 14)
+    let categoryTextField = HWHardwareCellView.makeField(color: KXAppThemeHelper.getThirdTextColor(), size: 14)
     let name1TextField = HWHardwareCellView.makeField(color: NSColor(hex: 0x94979B), size: 12)
-    let value1TextField = HWHardwareCellView.makeField(color: LMAppThemeHelper.getThirdTextColor(), size: 12)
+    let value1TextField = HWHardwareCellView.makeField(color: KXAppThemeHelper.getThirdTextColor(), size: 12)
     let name2TextField = HWHardwareCellView.makeField(color: NSColor(hex: 0x94979B), size: 12)
-    let value2TextField = HWHardwareCellView.makeField(color: LMAppThemeHelper.getThirdTextColor(), size: 12)
+    let value2TextField = HWHardwareCellView.makeField(color: KXAppThemeHelper.getThirdTextColor(), size: 12)
     let name3TextField = HWHardwareCellView.makeField(color: NSColor(hex: 0x94979B), size: 12)
-    let value3TextField = HWHardwareCellView.makeField(color: LMAppThemeHelper.getThirdTextColor(), size: 12)
+    let value3TextField = HWHardwareCellView.makeField(color: KXAppThemeHelper.getThirdTextColor(), size: 12)
     let topLineView = NSView()
     let spaceIcon = NSImageView()
     let spaceButton = NSButton()
@@ -76,7 +76,7 @@ class HWHardwareCellView: NSTableCellView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        LMAppThemeHelper.setDivideLineColorFor(topLineView)
+        KXAppThemeHelper.setDivideLineColorFor(topLineView)
     }
 
     /// Left offset of the first name label (Chinese / other languages).
@@ -241,7 +241,7 @@ final class HWHardwareElectricCellView: HWHardwareCellView {
                 } else if percent <= 20 {
                     value1TextField.textColor = NSColor(hex: 0xFFAA09)
                 } else {
-                    value1TextField.textColor = LMAppThemeHelper.getTitleColor()
+                    value1TextField.textColor = KXAppThemeHelper.getTitleColor()
                 }
             }
         }
@@ -251,7 +251,7 @@ final class HWHardwareElectricCellView: HWHardwareCellView {
 
 /// Port of HardwareTableRowView: plain background, custom disclosure triangle at x = 670.
 final class HWHardwareTableRowView: NSTableRowView {
-    private let selectedColor = LMAppThemeHelper.getMainBgColor()
+    private let selectedColor = KXAppThemeHelper.getMainBgColor()
 
     override func addSubview(_ view: NSView) {
         super.addSubview(view)
@@ -274,7 +274,7 @@ final class HWHardwareTableRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().set()
+        KXAppThemeHelper.getMainBgColor().set()
         NSBezierPath(rect: bounds).fill()
     }
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMLoginItemManageWindowController (940×610).
+/// Port of KXLoginItemManageWindowController (940×610).
 final class LIWindowController: KXBaseWindowController {
     init() {
         let window = KXBaseWindowController.makeToolWindow(size: NSSize(width: 940, height: 610))
@@ -20,7 +20,7 @@ final class LIWindowController: KXBaseWindowController {
     }
 }
 
-/// Port of LMLoginItemManageViewController (KoiX version: KXToolBrowser with on/off switches,
+/// Port of KXLoginItemManageViewController (KoiX version: KXToolBrowser with on/off switches,
 /// changes applied together after confirmation).
 final class LIViewController: KXBaseViewController {
     private var browser: KXToolBrowser!

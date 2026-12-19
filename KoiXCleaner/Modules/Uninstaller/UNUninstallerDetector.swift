@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMUninstallerDetector: finds an app's own uninstaller next to it or in /Applications/Utilities.
+/// Port of KXUninstallerDetector: finds an app's own uninstaller next to it or in /Applications/Utilities.
 final class UNUninstallerDetector {
     static let shared = UNUninstallerDetector()
 

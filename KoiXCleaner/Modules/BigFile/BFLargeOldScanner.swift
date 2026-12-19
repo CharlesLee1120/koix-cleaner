@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LemonBigOldFile LMBigFileScanManager + QMLargeOldScanner: Spotlight (mdfind) lists
+// Spotlight (mdfind) lists
 // files larger than 50 MiB under the home folder, then each candidate is checked and kept
 // when it is at least 50 MB and the user can delete it.
 
-/// Port of LMBigFileItem (file found by the scan manager).
+/// Port of KXBigFileItem (file found by the scan manager).
 final class BFBigFileItem {
     var fileSize: UInt64 = 0
     var isDir = false
@@ -17,14 +17,14 @@ final class BFBigFileItem {
     func addChildrenItem(_ item: BFBigFileItem) { childrenItemArray.append(item) }
 }
 
-/// Port of LMBigFileScanManagerDelegate.
+/// Port of KXBigFileScanManagerDelegate.
 protocol BFBigFileScanManagerDelegate: AnyObject {
     /// Returns true when the scan should stop.
     func scanFileItemProgress(_ item: BFBigFileItem?, progress value: CGFloat, scanPath path: String?) -> Bool
     func scanFileItemDidEnd(_ userCancel: Bool)
 }
 
-/// Port of LMBigFileScanManager.
+/// Port of KXBigFileScanManager.
 final class BFBigFileScanManager {
     static let maxSearchProgress: CGFloat = 1.0
 
@@ -58,7 +58,7 @@ final class BFBigFileScanManager {
             var cancelScan = false
             let home = String.getUserHomePath()
             for path in pathArray {
-                let output = QMShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind",
+                let output = KXShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind",
                                                                    arguments: ["-onlyin", path, "kMDItemFSSize > 52428800"])
                 let mdfindArr = (output ?? "").components(separatedBy: "\n")
                 resultPathArray.append(path)
@@ -126,7 +126,7 @@ final class BFBigFileScanManager {
         }
     }
 
-    /// Port of `+caluactionSize:` (LMFileAttributesTool, non disk mode): Spotlight physical
+    /// Port of `+caluactionSize:` (KXFileAttributesTool, non disk mode): Spotlight physical
     /// size first, then a 10 s bounded enumeration.
     static func caluactionSize(_ path: String) -> UInt64 {
         guard FileManager.default.fileExists(atPath: path) else { return 0 }
@@ -151,14 +151,14 @@ final class BFBigFileScanManager {
     }
 }
 
-/// Port of QMLargeOldScannerDelegate.
+/// Port of KXLargeOldScannerDelegate.
 protocol BFLargeOldScannerDelegate: AnyObject {
     /// Returns true when the scan should stop.
     @discardableResult func progressRate(_ value: Float, path: String?) -> Bool
     func largeOldFileSearchEnd()
 }
 
-/// Port of QMLargeOldItem.
+/// Port of KXLargeOldItem.
 final class BFLargeOldItem {
     let filePath: String
     let fileSize: UInt64
@@ -175,7 +175,7 @@ final class BFLargeOldItem {
     }
 }
 
-/// Port of QMLargeOldScanner.
+/// Port of KXLargeOldScanner.
 final class BFLargeOldScanner: BFBigFileScanManagerDelegate {
     private static let defaultLargeSize: UInt64 = 50 * 1000 * 1000
 

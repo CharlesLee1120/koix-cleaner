@@ -3,14 +3,14 @@
 import AppKit
 import UserNotifications
 
-/// One notification button (port of the actionButton / otherButton / qm_actions trio).
+/// One notification button (port of the actionButton / otherButton / kx_actions trio).
 struct OWLNotificationAction {
     let identifier: String
     let title: String
     let options: UNNotificationActionOptions
 }
 
-/// UNUserNotificationCenter front end for Owl (port of the parts of QMUserNotificationCenter
+/// UNUserNotificationCenter front end for Owl (port of the parts of KXUserNotificationCenter
 /// that Owl2Manager+Notification uses).
 ///
 /// It becomes the center's delegate and forwards every non-Owl notification to the delegate

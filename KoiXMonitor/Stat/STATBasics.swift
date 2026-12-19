@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of McProcessInfoData (QMCoreFunction).
+/// Port of McProcessInfoData (KXCoreFunction).
 final class STATProcessInfoData: NSObject {
     var pid: Int32 = 0
     var ppid: Int32 = 0

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LemonFileMove LMFileHelper (plus the two LMFileAttributesTool helpers it relies on).
 final class FMFileHelper {
     typealias MoveProgressHandler = (Int64) -> Void
 
@@ -51,7 +50,7 @@ final class FMFileHelper {
 
     /// Number of files under `path` (recursive, hidden files included), via /usr/bin/find.
     static func fileCount(atPath path: String) -> Int {
-        guard let list = QMShellExcuteHelper.executeLaunchPath("/usr/bin/find", arguments: [path, "-type", "f"]),
+        guard let list = KXShellExcuteHelper.executeLaunchPath("/usr/bin/find", arguments: [path, "-type", "f"]),
               !list.isEmpty else { return 0 }
         return list.components(separatedBy: "\n").filter { !$0.isEmpty }.count
     }
@@ -93,9 +92,9 @@ final class FMFileHelper {
         return (attributes?[.size] as? NSNumber)?.int64Value ?? 0
     }
 
-    // MARK: - LMFileAttributesTool
+    // MARK: - KXFileAttributesTool
 
-    /// Port of +[LMFileAttributesTool isHiddenItemForPath:].
+    /// Port of +[KXFileAttributesTool isHiddenItemForPath:].
     static func isHiddenItem(_ path: String) -> Bool {
         if (path as NSString).lastPathComponent.hasPrefix(".") { return true }
         var st = stat()
@@ -103,7 +102,7 @@ final class FMFileHelper {
         return (st.st_flags & UInt32(UF_HIDDEN)) != 0
     }
 
-    /// Port of +[LMFileAttributesTool caluactionSize:diskMode:]: Spotlight size for folders,
+    /// Port of +[KXFileAttributesTool caluactionSize:diskMode:]: Spotlight size for folders,
     /// falling back to a (10 s bounded) enumeration; allocated blocks in disk mode.
     static func calculateSize(_ path: String, diskMode: Bool) -> UInt64 {
         guard !path.isEmpty, FileManager.default.fileExists(atPath: path) else { return 0 }

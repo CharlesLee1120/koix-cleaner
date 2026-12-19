@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of QMCleanerManager/QMCleanManager, QMRemoveManager and QMCleanerUtils.
+// Ports of KXCleanerManager/KXCleanManager, KXRemoveManager and KXCleanerUtils.
 
-/// Port of QMCleanManagerDelegate (all callbacks arrive on the main queue).
+/// Port of KXCleanManagerDelegate (all callbacks arrive on the main queue).
 protocol SCCleanManagerDelegate: AnyObject {
     func scanCategoryStart(_ item: SCCategoryItem)
     func scanSubCategoryDidStart(_ subItem: SCCategorySubItem)
@@ -23,11 +23,11 @@ protocol SCCleanManagerDelegate: AnyObject {
 }
 
 extension Notification.Name {
-    /// kQMCleanXMLItemParseEnd: object is the sorted [SCCategoryItem] or nil on failure.
+    /// kKXCleanXMLItemParseEnd: object is the sorted [SCCategoryItem] or nil on failure.
     static let scCleanXMLItemParseEnd = Notification.Name("SCCleanXMLItemParseEnd")
 }
 
-// MARK: - QMCleanManager
+// MARK: - KXCleanManager
 
 final class SCCleanManager: SCScanCategoryDelegate {
     static let shared = SCCleanManager()
@@ -306,7 +306,7 @@ final class SCCleanManager: SCScanCategoryDelegate {
     }
 }
 
-// MARK: - QMRemoveManager
+// MARK: - KXRemoveManager
 
 final class SCRemoveManager {
     fileprivate weak var manager: SCCleanManager?
@@ -324,10 +324,10 @@ final class SCRemoveManager {
     // MARK: Statistics
 
     private func saveCleanResult(_ size: UInt64) {
-        SCDataCenter.setObject(Date().timeIntervalSince1970, forKey: "QMLastCleanTime")
-        SCDataCenter.setObject(NSNumber(value: size), forKey: "QMLastCleanSize")
-        let total = ((SCDataCenter.object(forKey: "QMTotalCleanSize") as? NSNumber)?.uint64Value ?? 0) &+ size
-        SCDataCenter.setObject(NSNumber(value: total), forKey: "QMTotalCleanSize")
+        SCDataCenter.setObject(Date().timeIntervalSince1970, forKey: "KXLastCleanTime")
+        SCDataCenter.setObject(NSNumber(value: size), forKey: "KXLastCleanSize")
+        let total = ((SCDataCenter.object(forKey: "KXTotalCleanSize") as? NSNumber)?.uint64Value ?? 0) &+ size
+        SCDataCenter.setObject(NSNumber(value: total), forKey: "KXTotalCleanSize")
         SCCleanerUtils.saveCurrentCleanSize(size)
     }
 
@@ -432,7 +432,7 @@ final class SCRemoveManager {
             let fileName = ((path as NSString).lastPathComponent as NSString).deletingPathExtension.lowercased()
             for (key, value) in xcodeRuntimeListInfo where key.lowercased().hasPrefix(fileName) {
                 NSLog("[XR] value : %@", value)
-                let result = QMShellExcuteHelper.executeLaunchPath("/usr/bin/xcrun", arguments: ["simctl", "runtime", "delete", value])
+                let result = KXShellExcuteHelper.executeLaunchPath("/usr/bin/xcrun", arguments: ["simctl", "runtime", "delete", value])
                 NSLog("[XR] result : %@", result ?? "")
             }
         }
@@ -444,7 +444,7 @@ final class SCRemoveManager {
             NSLog("[XR] Xcode not installed. Aborting runtime list update.")
             return
         }
-        let output = QMShellExcuteHelper.executeLaunchPath("/usr/bin/xcrun", arguments: ["simctl", "runtime", "list"]) ?? ""
+        let output = KXShellExcuteHelper.executeLaunchPath("/usr/bin/xcrun", arguments: ["simctl", "runtime", "list"]) ?? ""
         var result: [String: String] = [:]
         var isIOSSection = false
         output.enumerateLines { line, _ in
@@ -516,7 +516,7 @@ final class SCRemoveManager {
             languageDict[path, default: []].append(key)
             languageItemDict[path, default: []].append(item)
         }
-        let keepLanguages = SCDataCenter.object(forKey: "QMCleanerKeepLanguages") as? [String] ?? []
+        let keepLanguages = SCDataCenter.object(forKey: "KXCleanerKeepLanguages") as? [String] ?? []
         var removeLanguageArray: [SCResultItem] = []
         for key in order {
             let localizations = Bundle(path: key)?.localizations ?? []
@@ -625,13 +625,13 @@ final class SCRemoveManager {
     }
 }
 
-// MARK: - QMCleanerUtils
+// MARK: - KXCleanerUtils
 
 enum SCCleanerUtils {
     /// Per-month clean size (keeps the five most recent months).
     static func saveCurrentCleanSize(_ size: UInt64) {
         if size == 0 { return }
-        var dict = SCDataCenter.object(forKey: "QMMothCleanSize") as? [String: NSNumber] ?? [:]
+        var dict = SCDataCenter.object(forKey: "KXMothCleanSize") as? [String: NSNumber] ?? [:]
         let months = Calendar.current.dateComponents([.month], from: Date(timeIntervalSince1970: 0), to: Date()).month ?? 0
         let monthKey = "\(months)"
         dict[monthKey] = NSNumber(value: (dict[monthKey]?.uint64Value ?? 0) &+ size)
@@ -650,6 +650,6 @@ enum SCCleanerUtils {
             }
             if let removeKey { dict.removeValue(forKey: removeKey) }
         }
-        SCDataCenter.setObject(dict, forKey: "QMMothCleanSize")
+        SCDataCenter.setObject(dict, forKey: "KXMothCleanSize")
     }
 }

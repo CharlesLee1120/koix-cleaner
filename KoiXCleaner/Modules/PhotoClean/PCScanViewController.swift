@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LMScanViewController (KoiX status page).
+// Port of KXScanViewController (KoiX status page).
 
 /// Port of FileCheckCanRemove(): existing, deletable, and writable when a folder.
 func PCFileCheckCanRemove(_ path: String) -> Bool {
@@ -21,8 +21,8 @@ final class PCScanViewController: PCBaseViewController {
     private var picView: NSImageView!
     private var scanningTitleTextField: NSTextField!
     private var currentPath: NSTextField!
-    private var progressIndicator: QMProgressView!
-    private var cancelBtn: LMBorderButton!
+    private var progressIndicator: KXProgressView!
+    private var cancelBtn: KXBorderButton!
     private var imageGroupCompare: PCImageGroupCompare?
     private var collectionPathsProgressTimer: Timer?
     private var timerCount = 0
@@ -40,11 +40,11 @@ final class PCScanViewController: PCBaseViewController {
                                          font: .systemFont(ofSize: 32), color: NSColor(hex: 0x333333), alignment: .center)
         view.addSubview(scanningTitleTextField)
 
-        progressIndicator = QMProgressView(frame: NSRect(x: 240, y: 80, width: 300, height: 5))
+        progressIndicator = KXProgressView(frame: NSRect(x: 240, y: 80, width: 300, height: 5))
         progressIndicator.autoresizingMask = [.maxXMargin, .minYMargin]
         view.addSubview(progressIndicator)
 
-        cancelBtn = LMBorderButton(frame: NSRect(x: 545, y: 134, width: 50, height: 23))
+        cancelBtn = KXBorderButton(frame: NSRect(x: 545, y: 134, width: 50, height: 23))
         cancelBtn.font = NSFontHelper.getLightSystemFont(12)
         cancelBtn.target = self
         cancelBtn.action = #selector(actionCancel(_:))
@@ -52,7 +52,7 @@ final class PCScanViewController: PCBaseViewController {
 
         currentPath = PCLabel(NSRect(x: 165, y: 98, width: 460, height: 17), "",
                               font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x7E7E7E), alignment: .center)
-        currentPath.placeholderString = PCL("LMScanViewController_initViewText_currentPath_2")
+        currentPath.placeholderString = PCL("KXScanViewController_initViewText_currentPath_2")
         view.addSubview(currentPath)
 
         initViewText()
@@ -72,10 +72,10 @@ final class PCScanViewController: PCBaseViewController {
     }
 
     private func initViewText() {
-        scanningTitleTextField.stringValue = PCL("LMScanViewController_initViewText_scanningTitleTextField_1")
-        LMAppThemeHelper.setTitleColorForTextField(scanningTitleTextField)
-        currentPath.stringValue = PCL("LMScanViewController_initViewText_currentPath_2")
-        cancelBtn.setTitle(PCL("LMScanViewController_initViewText_cancelBtn_1"), withColor: NSColor(hex: 0x94979B))
+        scanningTitleTextField.stringValue = PCL("KXScanViewController_initViewText_scanningTitleTextField_1")
+        KXAppThemeHelper.setTitleColorForTextField(scanningTitleTextField)
+        currentPath.stringValue = PCL("KXScanViewController_initViewText_currentPath_2")
+        cancelBtn.setTitle(PCL("KXScanViewController_initViewText_cancelBtn_1"), withColor: NSColor(hex: 0x94979B))
         cancelBtn.focusRingType = .none
     }
 
@@ -96,7 +96,7 @@ final class PCScanViewController: PCBaseViewController {
     /// "Searching for the path" with 1-3 animated dots.
     private func timerAction() {
         timerCount += 1
-        var description = PCL("LMScanViewController_timerAction_descriptionString _1")
+        var description = PCL("KXScanViewController_timerAction_descriptionString _1")
         let leftTimerCount = 3 - timerCount % 3
         for _ in 0...(timerCount % 3) { description += "." }
         for _ in 0...leftTimerCount { description += " " }
@@ -189,7 +189,7 @@ final class PCScanViewController: PCBaseViewController {
         }
 
         if groupResult.isEmpty {
-            let key = isClickCancelAction ? "LMScanViewController_showResultView_1553065843_1" : "LMScanViewController_showResultView_1553065843_2"
+            let key = isClickCancelAction ? "KXScanViewController_showResultView_1553065843_1" : "KXScanViewController_showResultView_1553065843_2"
             photoWindowController?.showNoSimilarPhotoViewController(PCL(key))
             return
         }

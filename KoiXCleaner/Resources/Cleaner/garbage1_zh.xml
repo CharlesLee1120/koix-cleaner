@@ -90,7 +90,7 @@
         <filter id="71" column="filepath" relation="contains" value="1Password" action="exclude"/>
         <!--    系统Caches屏蔽Aerial缓存    -->
         <filter id="72" column="filepath" relation="contains" value="Aerial" action="exclude"/>
-        <!--   special 用于扫描剩余的cache 见代码：QMFilterItem *libcacheItem = [fileterDic objectForKey:@"73"];    -->
+        <!--   special 用于扫描剩余的cache 见代码：KXFilterItem *libcacheItem = [fileterDic objectForKey:@"73"];    -->
         <filter id="73" column="filepath" relation="contains" value="(23+25+28+29+30+15+16+17+18+19+20+27+28+29+30+31+33+34+52+64+65+66+67+70+71+76+77+78+79+80+81+82+84+85+86)" action="exclude"/>
         <filter id="74" column="filepath" relation="contains" value="(15+16+17+18+19+20+27+34+36+38+39+52+64+65+66+67+71+76+77+78+79+80+81+82)" action="exclude"/>
         <filter id="75" column="filepath" relation="contains" value="(1+2+3+4+5+6+21+35+52+64+65+66+67+71+77+78+79+80+81+82)" action="exclude"/>

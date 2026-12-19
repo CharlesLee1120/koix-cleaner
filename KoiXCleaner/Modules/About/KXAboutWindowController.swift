@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMHoverButton: a borderless link button showing the pointing-hand cursor on hover.
+/// Port of KXHoverButton: a borderless link button showing the pointing-hand cursor on hover.
 final class KXAboutHoverButton: NSButton {
     private var hoverArea: NSTrackingArea?
 
@@ -19,7 +19,7 @@ final class KXAboutHoverButton: NSButton {
     override func mouseExited(with event: NSEvent) { NSCursor.arrow.set() }
 }
 
-/// Port of LMAboutWindow (360 x 270 about panel) wrapped in a single-instance window controller.
+/// Port of KXAboutWindow (360 x 270 about panel) wrapped in a single-instance window controller.
 final class KXAboutWindowController: NSWindowController {
     private static var instance: KXAboutWindowController?
 
@@ -48,7 +48,7 @@ final class KXAboutWindowController: NSWindowController {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     private static var versionTimeString: String {
-        if let saved = UserDefaults.standard.string(forKey: "kLemon_Version_Time"), !saved.isEmpty { return saved }
+        if let saved = UserDefaults.standard.string(forKey: "kKoiXCleaner_Version_Time"), !saved.isEmpty { return saved }
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy"
         return formatter.string(from: Date())
@@ -77,7 +77,7 @@ final class KXAboutWindowController: NSWindowController {
 
     // swiftlint:disable:next function_body_length
     private static func build(_ window: NSWindow) {
-        window.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        window.backgroundColor = KXAppThemeHelper.getMainBgColor()
         window.title = KXL("关于 KoiX Cleaner", "Main")
         guard let content = window.contentView else { return }
 
@@ -86,7 +86,7 @@ final class KXAboutWindowController: NSWindowController {
         icon.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(icon)
 
-        let name = label(KXL("KoiX Cleaner", "Main"), size: 16, bold: true, color: LMAppThemeHelper.getTitleColor())
+        let name = label(KXL("KoiX Cleaner", "Main"), size: 16, bold: true, color: KXAppThemeHelper.getTitleColor())
         content.addSubview(name)
 
         let info = Bundle.main.infoDictionary ?? [:]

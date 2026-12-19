@@ -62,7 +62,7 @@ final class McProcessInfoData: NSObject {
     var downSpeed: Double = 0
 }
 
-/// Port of QMCoreFunction `McCoreFunction` without the root daemon: operations run as the
+/// Port of KXCoreFunction `McCoreFunction` without the root daemon: operations run as the
 /// user (FileManager / NSWorkspace / Process) and fall back to `KXPrivileged` (one admin prompt
 /// per batch) when root is required. Async variants call back on a background queue.
 final class McCoreFunction {
@@ -291,9 +291,9 @@ final class McCoreFunction {
     /// Port of `removeFileArch` adapted to Apple Silicon: keeps only this Mac's architecture
     /// (the original kept Intel slices only). Fails if the binary is not universal.
     static func removeFileArch(_ path: String) -> Bool {
-        guard let archs = QMShellExcuteHelper.executeLaunchPath("/usr/bin/lipo", arguments: ["-archs", path], timeout: 30)?
+        guard let archs = KXShellExcuteHelper.executeLaunchPath("/usr/bin/lipo", arguments: ["-archs", path], timeout: 30)?
             .split(whereSeparator: \.isWhitespace).map(String.init), archs.count > 1, archs.contains(nativeArch) else { return false }
-        return QMShellExcuteHelper.run("/usr/bin/lipo", [path, "-thin", nativeArch, "-output", path], timeout: 60).status == 0
+        return KXShellExcuteHelper.run("/usr/bin/lipo", [path, "-thin", nativeArch, "-output", path], timeout: 60).status == 0
     }
 
     /// Thins binaries to the architecture named by `type` (`.x86` keeps x86_64, `.arm64` keeps arm64).
@@ -306,7 +306,7 @@ final class McCoreFunction {
         }
         let paths = pathArray ?? path.map { [$0] } ?? []
         var failed: [String] = []
-        for p in paths where QMShellExcuteHelper.run("/usr/bin/lipo", [p, "-thin", arch, "-output", p], timeout: 60).status != 0 {
+        for p in paths where KXShellExcuteHelper.run("/usr/bin/lipo", [p, "-thin", arch, "-output", p], timeout: 60).status != 0 {
             failed.append(p)
         }
         if !failed.isEmpty {
@@ -481,7 +481,7 @@ final class McCoreFunction {
 
     /// Rewrites the "# koix fw filter" section of /etc/pf.conf and reloads pf (admin prompt).
     @discardableResult
-    func setLemonFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String) -> Bool {
+    func setKoiXCleanerFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String) -> Bool {
         let allowed = CharacterSet(charactersIn: "0123456789, ")
         guard strTcpPort.unicodeScalars.allSatisfy({ allowed.contains($0) }),
               strUdpPort.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return false }
@@ -507,8 +507,8 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/bin/cat \(KXPrivileged.quote(tmp)) > \(pfFile) && /sbin/pfctl -ef \(pfFile) 2>/dev/null; true")
     }
 
-    func setLemonFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String, block: ((Bool) -> Void)?) {
-        queue.async { block?(self.setLemonFirewallPortPF(strTcpPort, udpPort: strUdpPort)) }
+    func setKoiXCleanerFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String, block: ((Bool) -> Void)?) {
+        queue.async { block?(self.setKoiXCleanerFirewallPortPF(strTcpPort, udpPort: strUdpPort)) }
     }
 
     /// `launchctl enable system/<label>` + `load <path>` (admin prompt).
@@ -536,7 +536,7 @@ final class McCoreFunction {
     /// Whether `label` is loaded in the system launchd domain (`launchctl print system/<label>`).
     func getLaunchSystemStatusWithlabel(_ label: String) -> Bool {
         guard Self.isValidLabel(label) else { return false }
-        return QMShellExcuteHelper.run("/bin/launchctl", ["print", "system/" + label], timeout: 10).status == 0
+        return KXShellExcuteHelper.run("/bin/launchctl", ["print", "system/" + label], timeout: 10).status == 0
     }
 
     // MARK: - Hardware sensors (were read by the root daemon through SMC)
@@ -555,7 +555,7 @@ final class McCoreFunction {
     func notiflyClientExit() -> Int32 { 0 }
     func notiflyClientExitAsync(_ block: ((Int32) -> Void)?) { block?(0) }
 
-    func getFullDiskAccessForDaemon() -> QMFullDiskAuthorationStatus {
-        QMFullDiskAccessManager.getFullDiskAuthorationStatusWithoutLog()
+    func getFullDiskAccessForDaemon() -> KXFullDiskAuthorationStatus {
+        KXFullDiskAccessManager.getFullDiskAuthorationStatusWithoutLog()
     }
 }

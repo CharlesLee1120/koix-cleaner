@@ -1,19 +1,18 @@
 /* 
   Localizable.strings
-  LemonUninstaller
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"QMSoftwareHelp_dateDistance_showString _1" = "7天内使用过";
-"QMSoftwareHelp_dateDistance_1553153166_2" = "不常用";
-"QMSoftwareHelp_dateDistance_1553153166_3" = "不常用";
-"QMSoftwareHelp_dateDistance_1553153166_4" = "三个月内使用过";
-"QMSoftwareHelp_dateDistance_1553153166_5" = "一个月内使用过";
-"QMSoftwareHelp_downloadTime_NSString_1" = "还剩%.0f秒钟";
-"QMSoftwareHelp_downloadTime_NSString_2" = "还剩%.0f分钟";
-"QMSoftwareHelp_downloadTime_NSString_3" = "还剩%.0f小时";
-"QMSoftwareHelp_downloadTime_1553153166_4" = "超过24小时";
+"KXSoftwareHelp_dateDistance_showString _1" = "7天内使用过";
+"KXSoftwareHelp_dateDistance_1553153166_2" = "不常用";
+"KXSoftwareHelp_dateDistance_1553153166_3" = "不常用";
+"KXSoftwareHelp_dateDistance_1553153166_4" = "三个月内使用过";
+"KXSoftwareHelp_dateDistance_1553153166_5" = "一个月内使用过";
+"KXSoftwareHelp_downloadTime_NSString_1" = "还剩%.0f秒钟";
+"KXSoftwareHelp_downloadTime_NSString_2" = "还剩%.0f分钟";
+"KXSoftwareHelp_downloadTime_NSString_3" = "还剩%.0f小时";
+"KXSoftwareHelp_downloadTime_1553153166_4" = "超过24小时";
 "McUninstallViewController_initViewText_windowTitle_1" = "应用卸载";
 "McUninstallViewController_initViewText_headerButtonName_2" = "名称";
 "McUninstallViewController_initViewText_headerButtonSize_3" = "大小";
@@ -31,23 +30,23 @@
 "McUninstallDetailViewController_initViewText_selectAll_2" = "全选";
 "McUninstallDetailViewController_initViewText_cancelBtn_3" = "返回";
 "McUninstallDetailViewController_initViewText_okBtn_4" = "确认删除";
-"LMFileItem_getLMFileTypeName_1553153166_1" = "程序文件";
-"LMFileItem_getLMFileTypeName_1553153166_2" = "支持文件";
-"LMFileItem_getLMFileTypeName_1553153166_3" = "缓存文件";
-"LMFileItem_getLMFileTypeName_1553153166_4" = "设置文件";
-"LMFileItem_getLMFileTypeName_1553153166_5" = "程序状态文件";
-"LMFileItem_getLMFileTypeName_1553153166_6" = "崩溃日志";
-"LMFileItem_getLMFileTypeName_1553153166_7" = "程序日志";
-"LMFileItem_getLMFileTypeName_1553153166_8" = "沙盒文件";
-"LMFileItem_getLMFileTypeName_1553153166_9" = "守护进程项";
-"LMFileItem_getLMFileTypeName_1553153166_10" = "登录项";
-"LMFileItem_getLMFileTypeName_1553153166_11" = "内核扩展";
-"LMFileItem_getLMFileTypeName_1553153166_12" = "内核扩展";
-"LMFileItem_getLMFileTypeName_1553153166_13" = "运行程序";
-"LMFileItem_getLMFileTypeName_1553153166_14" = "文件系统";
-"LMFileItem_getLMFileTypeName_1553153166_15" = "偏好设置面板";
+"KXFileItem_getKXFileTypeName_1553153166_1" = "程序文件";
+"KXFileItem_getKXFileTypeName_1553153166_2" = "支持文件";
+"KXFileItem_getKXFileTypeName_1553153166_3" = "缓存文件";
+"KXFileItem_getKXFileTypeName_1553153166_4" = "设置文件";
+"KXFileItem_getKXFileTypeName_1553153166_5" = "程序状态文件";
+"KXFileItem_getKXFileTypeName_1553153166_6" = "崩溃日志";
+"KXFileItem_getKXFileTypeName_1553153166_7" = "程序日志";
+"KXFileItem_getKXFileTypeName_1553153166_8" = "沙盒文件";
+"KXFileItem_getKXFileTypeName_1553153166_9" = "守护进程项";
+"KXFileItem_getKXFileTypeName_1553153166_10" = "登录项";
+"KXFileItem_getKXFileTypeName_1553153166_11" = "内核扩展";
+"KXFileItem_getKXFileTypeName_1553153166_12" = "内核扩展";
+"KXFileItem_getKXFileTypeName_1553153166_13" = "运行程序";
+"KXFileItem_getKXFileTypeName_1553153166_14" = "文件系统";
+"KXFileItem_getKXFileTypeName_1553153166_15" = "偏好设置面板";
 
-"LMFileItem_getLMFileTypeName_1553153166_99" = "其他文件（该目录下的文件会被移入废纸篓）";
+"KXFileItem_getKXFileTypeName_1553153166_99" = "其他文件（该目录下的文件会被移入废纸篓）";
 
 
 "McTableCellView_awakeFromNib_btnRemove_1" = "卸载详情";

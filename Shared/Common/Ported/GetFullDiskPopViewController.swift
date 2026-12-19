@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMUICommon `GetFullDiskPopVCStyle`.
+/// Port of KXUICommon `GetFullDiskPopVCStyle`.
 enum GetFullDiskPopVCStyle {
     /// Scan result detail page / Downloads, Mail without permission.
     case `default`
@@ -39,7 +39,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
             if GetFullDiskPopViewController.isSettingSuccess {
                 sender.window?.close()
             } else {
-                QMFullDiskAccessManager.openFullDiskAuthPrefreence()
+                KXFullDiskAccessManager.openFullDiskAuthPrefreence()
             }
         }
 
@@ -51,7 +51,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
     init(closeSetting closeBlock: (() -> Void)?) {
         self.closeBlock = closeBlock
         super.init(nibName: nil, bundle: nil)
-        Self.isSettingSuccess = QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+        Self.isSettingSuccess = KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
     /// Original `-initWithCLoseSetting:`.
@@ -86,12 +86,12 @@ class GetFullDiskPopViewController: KXBaseViewController {
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
     }
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        if QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized {
+        if KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized {
             Self.isSettingSuccess = true
             settingBtn?.title = KXL("GetFullDiskPopViewController_viewWillAppear_settingBtn_1", "Common")
         } else {
@@ -103,7 +103,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
     @objc private func currentApplicationChange(_ notification: Notification) {
         let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
         guard app?.bundleIdentifier == Bundle.main.bundleIdentifier else { return }
-        if QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized {
+        if KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized {
             Self.isSettingSuccess = true
             settingBtn?.title = KXL("GetFullDiskPopViewController_currentApplicationChnage_settingBtn_1", "Common")
             cancelBtn?.isHidden = true
@@ -120,10 +120,10 @@ class GetFullDiskPopViewController: KXBaseViewController {
         alertImageView.imageScaling = .scaleProportionallyUpOrDown
         view.addSubview(alertImageView)
 
-        let titleLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        let titleLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         view.addSubview(titleLabel)
 
-        let descLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        let descLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
         descLabel.font = NSFontHelper.getLightSystemFont(12)
         view.addSubview(descLabel)
 
@@ -144,7 +144,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
         descLabel.stringValue = KXL(descKey, "Common")
 
         let container = NSScrollView()
-        container.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        container.backgroundColor = KXAppThemeHelper.getMainBgColor()
         container.hasVerticalScroller = true
         container.hasHorizontalScroller = false
         container.horizontalScrollElasticity = .none
@@ -156,12 +156,12 @@ class GetFullDiskPopViewController: KXBaseViewController {
         let setImageView = NSImageView()
         setImageView.image = NSImage(named: getPermissionImageName())
         let clipView = KXFlippedClipView()
-        clipView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        clipView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         clipView.documentView = setImageView
         container.contentView = clipView
         view.addSubview(container)
 
-        let setupBtn = LMViewHelper.createSmallGreenButton(12, title: KXL("GetFullDiskPopViewController_setupViews_setupBtn _3", "Common"))
+        let setupBtn = KXViewHelper.createSmallGreenButton(12, title: KXL("GetFullDiskPopViewController_setupViews_setupBtn _3", "Common"))
         if Self.isSettingSuccess {
             setupBtn.title = KXL("GetFullDiskPopViewController_setupViews_setupBtn_4", "Common")
         }
@@ -172,7 +172,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
         view.addSubview(setupBtn)
         self.settingBtn = setupBtn
 
-        let cancelButton = LMBorderButton()
+        let cancelButton = KXBorderButton()
         cancelButton.title = KXL("GetFullDiskPopViewController_setupViews_cancelButton_5", "Common")
         cancelButton.target = ButtonHandler.shared
         cancelButton.action = #selector(ButtonHandler.cancelButtonClick(_:))

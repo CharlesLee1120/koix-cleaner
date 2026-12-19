@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LmTrashWatchUninstallWindowController (+ its xib) and McUninstallSelectedViewController
+// Port of KXTrashWatchUninstallWindowController (+ its xib) and McUninstallSelectedViewController
 // (+ xib): the borderless top-right prompt shown when an app with leftovers lands in the Trash.
 
 private func UNTWString(_ key: String) -> String { KXL(key, "TrashWatch") }
@@ -23,7 +23,7 @@ private func UNTWLabel(_ frame: NSRect, size: CGFloat, color: NSColor, wraps: Bo
     return label
 }
 
-/// Port of QMKeyWindow: a borderless window that can become key.
+/// Port of KXKeyWindow: a borderless window that can become key.
 final class UNKeyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
@@ -53,17 +53,17 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
     private let alertIconView = NSImageView(frame: NSRect(x: 20, y: 71, width: 50, height: 50))
     private let alertTitleView = UNTWLabel(NSRect(x: 84, y: 106, width: 256, height: 20), size: 14, color: .controlTextColor, wraps: false)
     private let alertMessageView = UNTWLabel(NSRect(x: 84, y: 44, width: 256, height: 56), size: 13, color: .white, wraps: true)
-    private let alertCancelButton = LMBorderButton(frame: NSRect(x: 215, y: 14, width: 60, height: 24))
-    private let alertOKButton = LMRectangleButton(frame: NSRect(x: 287, y: 14, width: 60, height: 24))
+    private let alertCancelButton = KXBorderButton(frame: NSRect(x: 215, y: 14, width: 60, height: 24))
+    private let alertOKButton = KXRectangleButton(frame: NSRect(x: 287, y: 14, width: 60, height: 24))
 
     private let progressView = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 140))
     private let progressIconView = NSImageView(frame: NSRect(x: 20, y: 70, width: 50, height: 50))
-    private let progressTitleView = UNTWLabel(NSRect(x: 90, y: 83, width: 240, height: 18), size: 14, color: LMAppThemeHelper.getTitleColor(), wraps: false)
+    private let progressTitleView = UNTWLabel(NSRect(x: 90, y: 83, width: 240, height: 18), size: 14, color: KXAppThemeHelper.getTitleColor(), wraps: false)
     private let progressLoadingView = UNTrashProgressView(frame: NSRect(x: 20, y: 31, width: 320, height: 6))
 
     private let successView = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 140))
-    private let successTitleView = UNTWLabel(NSRect(x: 20, y: 76, width: 320, height: 37), size: 13, color: LMAppThemeHelper.getTitleColor(), wraps: true)
-    private let successButton = LMRectangleButton(frame: NSRect(x: 282, y: 14, width: 60, height: 24))
+    private let successTitleView = UNTWLabel(NSRect(x: 20, y: 76, width: 320, height: 37), size: 13, color: KXAppThemeHelper.getTitleColor(), wraps: true)
+    private let successButton = KXRectangleButton(frame: NSRect(x: 282, y: 14, width: 60, height: 24))
 
     private var selectedVC: UNTrashSelectedViewController?
     private var closeTimer: Timer?
@@ -79,10 +79,10 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)))
         if let frameView = window.contentView?.superview {
             frameView.wantsLayer = true
-            frameView.layer?.cornerRadius = LMCommonHelper.isMacOS11() ? 10 : 5
+            frameView.layer?.cornerRadius = KXCommonHelper.isMacOS11() ? 10 : 5
             frameView.layer?.masksToBounds = true
         }
-        window.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        window.backgroundColor = KXAppThemeHelper.getMainBgColor()
         window.isOpaque = false
         buildViews()
         NotificationCenter.default.addObserver(self, selector: #selector(onAppDeleteProgress(_:)), name: UNUninstallNotice.deleteProgress, object: nil)
@@ -157,7 +157,7 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
 
     private func attributed(_ string: String, keyword: String) -> NSAttributedString {
         let result = NSMutableAttributedString(string: string, attributes: [
-            .foregroundColor: LMAppThemeHelper.getTitleColor(), .font: NSFont.systemFont(ofSize: 13)])
+            .foregroundColor: KXAppThemeHelper.getTitleColor(), .font: NSFont.systemFont(ofSize: 13)])
         let range = (string as NSString).range(of: keyword)
         if range.location != NSNotFound { result.addAttribute(.foregroundColor, value: UNTWColor.blue, range: range) }
         return result
@@ -187,7 +187,7 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
     @objc private func alertCancelClick(_ sender: Any?) { closeAll() }
 
     @objc private func alertOKClick(_ sender: Any?) {
-        guard QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized else {
+        guard KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized else {
             openFullDiskAccessSettingGuidePage()
             return
         }
@@ -257,11 +257,11 @@ final class UNTrashSelectedCellView: NSTableCellView {
     static let sizeNormalX: CGFloat = 215
     static let sizeTrackX: CGFloat = 230
 
-    let checkButton = QMCheckboxButton(frame: NSRect(x: 0, y: 3, width: 24, height: 24))
+    let checkButton = KXSquareCheckboxButton(frame: NSRect(x: 0, y: 3, width: 24, height: 24))
     let iconView = NSImageView(frame: NSRect(x: 26, y: 7, width: 16, height: 16))
     let nameField = NSTextField(labelWithString: "")
     let sizeField = NSTextField(labelWithString: "")
-    weak var outlineView: QMTrackOutlineView?
+    weak var outlineView: KXTrackOutlineView?
 
     var cellRow = -1 {
         didSet { sizeField.frame.origin.x = cellRow == outlineView?.trackRow ? Self.sizeNormalX : Self.sizeTrackX }
@@ -277,19 +277,19 @@ final class UNTrashSelectedCellView: NSTableCellView {
         iconView.autoresizingMask = [.maxXMargin, .minYMargin, .maxYMargin]
         nameField.frame = NSRect(x: 45, y: 6, width: 149, height: 17)
         nameField.font = .systemFont(ofSize: 13)
-        nameField.textColor = LMAppThemeHelper.getTitleColor()
+        nameField.textColor = KXAppThemeHelper.getTitleColor()
         nameField.lineBreakMode = .byTruncatingTail
         nameField.autoresizingMask = [.width, .minYMargin, .maxYMargin]
         sizeField.frame = NSRect(x: 235, y: 6, width: 65, height: 17)
         sizeField.font = .systemFont(ofSize: 13)
-        sizeField.textColor = LMAppThemeHelper.getTitleColor()
+        sizeField.textColor = KXAppThemeHelper.getTitleColor()
         sizeField.alignment = .right
         sizeField.lineBreakMode = .byClipping
         sizeField.autoresizingMask = [.minXMargin, .minYMargin, .maxYMargin]
         [checkButton, iconView, nameField, sizeField].forEach(addSubview)
         imageView = iconView
         textField = nameField
-        NotificationCenter.default.addObserver(self, selector: #selector(trackRowDidChange(_:)), name: QMTrackRowDidChangedNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(trackRowDidChange(_:)), name: KXTrackRowDidChangedNotification, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -309,12 +309,12 @@ final class UNTrashSelectedViewController: KXBaseViewController, NSOutlineViewDa
     var soft: UNLocalApp? { didSet { if isViewLoaded { setUp() } } }
 
     private let iconView = NSImageView(frame: NSRect(x: 20, y: 123, width: 50, height: 50))
-    private let titleView = UNTWLabel(NSRect(x: 84, y: 113, width: 256, height: 61), size: 13, color: LMAppThemeHelper.getTitleColor(), wraps: true)
-    private let listView = QMTrackOutlineView(frame: NSRect(x: 0, y: 0, width: 325, height: 60))
-    private let scrollView = QMTrackScrollView(frame: NSRect(x: 25, y: 48, width: 325, height: 60))
-    private let checkAllButton = QMCheckboxButton(frame: NSRect(x: 24, y: 12, width: 92, height: 24))
-    private let uninstallButton = LMRectangleButton(frame: NSRect(x: 282, y: 14, width: 60, height: 24))
-    private let cancelButton = LMBorderButton(frame: NSRect(x: 210, y: 14, width: 60, height: 24))
+    private let titleView = UNTWLabel(NSRect(x: 84, y: 113, width: 256, height: 61), size: 13, color: KXAppThemeHelper.getTitleColor(), wraps: true)
+    private let listView = KXTrackOutlineView(frame: NSRect(x: 0, y: 0, width: 325, height: 60))
+    private let scrollView = KXTrackScrollView(frame: NSRect(x: 25, y: 48, width: 325, height: 60))
+    private let checkAllButton = KXSquareCheckboxButton(frame: NSRect(x: 24, y: 12, width: 92, height: 24))
+    private let uninstallButton = KXRectangleButton(frame: NSRect(x: 282, y: 14, width: 60, height: 24))
+    private let cancelButton = KXBorderButton(frame: NSRect(x: 210, y: 14, width: 60, height: 24))
     private let lineView = NSView(frame: NSRect(x: 20, y: 47, width: 320, height: 1))
     private var showItems: [UNFileItem] = []
 
@@ -378,7 +378,7 @@ final class UNTrashSelectedViewController: KXBaseViewController, NSOutlineViewDa
         checkAllButton.setFontColor(UNTWColor.title)
         uninstallButton.title = UNTWString("ButtonUninstall")
         cancelButton.title = UNTWString("ButtonCancel")
-        LMAppThemeHelper.setDivideLineColorFor(lineView)
+        KXAppThemeHelper.setDivideLineColorFor(lineView)
         setUp()
     }
 
@@ -416,7 +416,7 @@ final class UNTrashSelectedViewController: KXBaseViewController, NSOutlineViewDa
         let appName = soft.showName.truncatesString(.tail, length: 16)
         let title = String(format: UNTWString("McUninstallSelectedViewController_refreshText_titleString_1"), appName, countString, sizeString)
         let attributed = NSMutableAttributedString(string: title, attributes: [
-            .foregroundColor: LMAppThemeHelper.getTitleColor(), .font: NSFont.systemFont(ofSize: 13)])
+            .foregroundColor: KXAppThemeHelper.getTitleColor(), .font: NSFont.systemFont(ofSize: 13)])
         // Look for the count after removing the name, which may itself contain the digits.
         let withoutName = title.replacingOccurrences(of: appName, with: "") as NSString
         let tempRange = withoutName.range(of: countString)

@@ -35,7 +35,7 @@ final class OWLEvent {
     }
 }
 
-/// Port of LMControlCenterLogStatus.
+/// Port of KXControlCenterLogStatus.
 private struct OWLControlCenterStatus {
     enum Kind { case unknown, systemAudio, microphone, camera, screen }
     var type: Kind

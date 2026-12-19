@@ -2,21 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of QMLiteCleanerDelegate.
+/// Port of KXLiteCleanerDelegate.
 protocol MONLiteCleanerDelegate: AnyObject {
     func scanProgressInfo(_ value: Float, scanPath: String?)
     func scanDidEnd()
     func cleanProgressInfo(_ value: Float)
     func cleanDidEnd(_ size: UInt64)
-    /// LMMonitorTrashManager's delegate call.
+    /// KXMonitorTrashManager's delegate call.
     func changeTrashViewState()
 }
 
 /// The quick junk scan of the popover ("垃圾可清理").
 ///
-/// The original ran LemonClener's QMLiteCleanerManager (XML rules, scanners, remover) inside the
-/// monitor. That engine is ported in the main app (SmartClean) and isn't compiled into the monitor,
-/// so the monitor asks the main app over distributed notifications:
+/// The monitor requests SmartClean operations from the main app over distributed notifications:
 /// - monitor → app `liteScanRequest`; app → monitor `liteScanResult` userInfo["size"] (bytes).
 /// - monitor → app `liteCleanRequest`; app → monitor `liteCleanProgress` userInfo["value"] (0…1,
 ///   scan + clean) and finally `liteCleanResult` userInfo["size"] (bytes removed).
@@ -29,12 +27,12 @@ enum MONLiteCleanerBridge {
     static let liteCleanResult = "org.koix.cleaner.liteCleanResult"
 }
 
-/// Port of QMMonitorTrashPhase.
+/// Port of KXMonitorTrashPhase.
 enum MONTrashPhase {
     case scanNotStart, scanning, scanEnd, needReScan, cleaning
 }
 
-/// Port of LMMonitorTrashManager.
+/// Port of KXMonitorTrashManager.
 final class MONTrashManager {
     static let shared = MONTrashManager()
 
@@ -61,7 +59,7 @@ final class MONTrashManager {
         center.addObserver(self, selector: #selector(onCleanResult(_:)),
                            name: Notification.Name(MONLiteCleanerBridge.liteCleanResult), object: nil)
         // The main app finished a smart clean (MAIN_CLENER_CLEAN_SUCCESS).
-        center.addObserver(self, selector: #selector(onReceiveLemonTrashClean(_:)),
+        center.addObserver(self, selector: #selector(onReceiveKoiXCleanerTrashClean(_:)),
                            name: Notification.Name(KXConstants.Notification.cleanFinished), object: nil)
     }
 
@@ -149,7 +147,7 @@ final class MONTrashManager {
         }
     }
 
-    @objc private func onReceiveLemonTrashClean(_ note: Notification) {
+    @objc private func onReceiveKoiXCleanerTrashClean(_ note: Notification) {
         DispatchQueue.main.async {
             self.trashSize = 0
             self.lastCleanTime = Date().timeIntervalSince1970

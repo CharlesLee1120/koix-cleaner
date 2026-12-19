@@ -3,14 +3,14 @@
 import AppKit
 import CoreImage
 
-// Port of LMSimilarPhotoResultViewContoller (grouped photo grid), LMPhotoCollectionViewHeader,
-// LMPhotoCollectionViewLayout / LMPhotoPreviewCollectionViewLayout, LMPhotoViewItem and
+// Port of KXSimilarPhotoResultViewContoller (grouped photo grid), KXPhotoCollectionViewHeader,
+// KXPhotoCollectionViewLayout / KXPhotoPreviewCollectionViewLayout, KXPhotoViewItem and
 // PhotoCleanerBlurView.
 
 // MARK: - Layouts
 
-/// Port of LMPhotoCollectionViewLayout (80×80 items, 10 pt padding, 20 pt headers) and
-/// LMPhotoPreviewCollectionViewLayout (5 pt padding, no header).
+/// Port of KXPhotoCollectionViewLayout (80×80 items, 10 pt padding, 20 pt headers) and
+/// KXPhotoPreviewCollectionViewLayout (5 pt padding, no header).
 final class PCPhotoCollectionViewLayout: NSCollectionViewFlowLayout {
     let headerHeight: CGFloat
 
@@ -43,25 +43,25 @@ final class PCPhotoCollectionViewLayout: NSCollectionViewFlowLayout {
     }
 }
 
-// MARK: - LMPhotoViewItem
+// MARK: - KXPhotoViewItem
 
 enum PCPhotoViewItemType {
     case `default`, preview
 }
 
-/// Port of LMPhotoViewItem: thumbnail with a checkbox in the bottom-right corner.
+/// Port of KXPhotoViewItem: thumbnail with a checkbox in the bottom-right corner.
 final class PCPhotoViewItem: NSCollectionViewItem {
-    static let identifier = NSUserInterfaceItemIdentifier("LMPhotoViewItem")
-    static let previewIdentifier = NSUserInterfaceItemIdentifier("LMPhotoPreviewItem")
+    static let identifier = NSUserInterfaceItemIdentifier("KXPhotoViewItem")
+    static let previewIdentifier = NSUserInterfaceItemIdentifier("KXPhotoPreviewItem")
 
     var type: PCPhotoViewItemType = .default
-    /// Called after the user toggled the checkbox (port of LM_NOTIFICATION_ITEM_UPDATESELECT).
+    /// Called after the user toggled the checkbox (port of KX_NOTIFICATION_ITEM_UPDATESELECT).
     var onSelectionChanged: ((PCPhotoItem) -> Void)?
 
     let imgThumbnail = NSImageView(frame: NSRect(x: 0, y: 0, width: 80, height: 80))
-    let checkBtnIsSelected = LMCheckboxButton(frame: NSRect(x: 65, y: 0, width: 15, height: 15))
-    private lazy var bubbleView: LMBubbleView = {
-        let bubble = LMBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
+    let checkBtnIsSelected = KXCheckboxButton(frame: NSRect(x: 65, y: 0, width: 15, height: 15))
+    private lazy var bubbleView: KXBubbleView = {
+        let bubble = KXBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
         bubble.arrowOffset = 30
         return bubble
     }()
@@ -146,17 +146,17 @@ final class PCPhotoViewItem: NSCollectionViewItem {
     }
 }
 
-// MARK: - LMPhotoCollectionViewHeader
+// MARK: - KXPhotoCollectionViewHeader
 
-/// Port of LMPhotoCollectionViewHeader (PhotoCollectionViewHeader.xib): group checkbox and date.
+/// Port of KXPhotoCollectionViewHeader (PhotoCollectionViewHeader.xib): group checkbox and date.
 final class PCPhotoCollectionViewHeader: NSView, NSCollectionViewElement {
     static let identifier = NSUserInterfaceItemIdentifier("PhotoCollectionViewHeader")
 
-    let checkBtn = LMCheckboxButton(frame: NSRect(x: 10, y: 0, width: 15, height: 15))
+    let checkBtn = KXCheckboxButton(frame: NSRect(x: 10, y: 0, width: 15, height: 15))
     let textTitle = NSTextField(frame: NSRect(x: 35, y: -1.5, width: 196, height: 18))
     var checkButtonEvent: (() -> Void)?
-    private lazy var bubbleView: LMBubbleView = {
-        let bubble = LMBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
+    private lazy var bubbleView: KXBubbleView = {
+        let bubble = KXBubbleView.bubbleWithStyle(.text, arrowDirection: .bottomLeft)
         bubble.setBubbleTitle(PCL("图片为只读模式，不支持清理"))
         bubble.arrowOffset = 30
         return bubble
@@ -232,14 +232,14 @@ enum PCBlurView {
 func PCDeletePictureSizeDescription(_ size: Int64) -> String {
     let fileSize = size / 1000
     if fileSize > 1000 * 1000 * 1000 {
-        return String(format: PCL("LMSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_1"), Double(fileSize) / (1000 * 1000 * 1000))
+        return String(format: PCL("KXSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_1"), Double(fileSize) / (1000 * 1000 * 1000))
     } else if fileSize > 1000 * 1000 {
-        return String(format: PCL("LMSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_2"), Double(fileSize) / (1000 * 1000))
+        return String(format: PCL("KXSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_2"), Double(fileSize) / (1000 * 1000))
     }
-    return String(format: PCL("LMSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_3"), Double(fileSize) / 1000)
+    return String(format: PCL("KXSimilarPhotoResultViewContoller_getDeletePictureSizeDescription_1553065843_3"), Double(fileSize) / 1000)
 }
 
-// MARK: - LMSimilarPhotoResultViewContoller
+// MARK: - KXSimilarPhotoResultViewContoller
 
 final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout {
     private(set) var similarPhotoGroups: [PCSimilarPhotoGroup] = []
@@ -248,7 +248,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
     private var textDesciption: NSTextField!
     private var collectionView: NSCollectionView!
     private var operateButton: NSButton!
-    private var cancelButton: LMBorderButton!
+    private var cancelButton: KXBorderButton!
     private var containerScrollView: MMScrollView!
     private var intelligentSelectBtn: COSwitch!
     private var similatorPhotosPreviewView: PCSimilarPhotosPreviewView?
@@ -263,7 +263,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
                                           font: .systemFont(ofSize: 24), color: NSColor(hex: 0x333333))
         view.addSubview(textTotalNumDescription)
 
-        cancelButton = LMBorderButton(frame: NSRect(x: 356, y: 417, width: 48, height: 20))
+        cancelButton = KXBorderButton(frame: NSRect(x: 356, y: 417, width: 48, height: 20))
         cancelButton.font = NSFontHelper.getLightSystemFont(12)
         cancelButton.target = self
         cancelButton.action = #selector(actionReturn(_:))
@@ -288,8 +288,8 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
         containerScrollView.documentView = collectionView
         view.addSubview(containerScrollView)
 
-        cancelButton.setTitle(PCL("LMSimilarPhotoResultViewContoller_viewDidLoad_cancelButton_1"), withColor: NSColor(hex: 0x94979B))
-        operateButton = LMViewHelper.createNormalGreenButton(20, title: PCL("LMSimilarPhotoResultViewContoller_viewDidLoad_1553065843_2"))
+        cancelButton.setTitle(PCL("KXSimilarPhotoResultViewContoller_viewDidLoad_cancelButton_1"), withColor: NSColor(hex: 0x94979B))
+        operateButton = KXViewHelper.createNormalGreenButton(20, title: PCL("KXSimilarPhotoResultViewContoller_viewDidLoad_1553065843_2"))
         operateButton.frame = NSRect(x: 592, y: 394, width: 148, height: 48)
         operateButton.target = self
         operateButton.action = #selector(actionClean)
@@ -300,9 +300,9 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
         isIntelligentSelect = true
 
         containerScrollView.verticalScroller = MMScroller()
-        containerScrollView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        containerScrollView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         collectionView.collectionViewLayout = PCPhotoCollectionViewLayout.result()
-        collectionView.backgroundColors = [LMAppThemeHelper.getMainBgColor()]
+        collectionView.backgroundColors = [KXAppThemeHelper.getMainBgColor()]
         collectionView.register(PCPhotoViewItem.self, forItemWithIdentifier: PCPhotoViewItem.identifier)
         collectionView.register(PCPhotoCollectionViewHeader.self, forSupplementaryViewOfKind: NSCollectionView.elementKindSectionHeader,
                                 withIdentifier: PCPhotoCollectionViewHeader.identifier)
@@ -328,8 +328,8 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
 
     override func viewDidLayout() {
         super.viewDidLayout()
-        containerScrollView.backgroundColor = LMAppThemeHelper.getMainBgColor()
-        collectionView.backgroundColors = [LMAppThemeHelper.getMainBgColor()]
+        containerScrollView.backgroundColor = KXAppThemeHelper.getMainBgColor()
+        collectionView.backgroundColors = [KXAppThemeHelper.getMainBgColor()]
     }
 
     /// "Smart select" switch under the clean button.
@@ -341,7 +341,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
         button.onValueChanged = { [weak self] _ in self?.intelligentSelect() }
         intelligentSelectBtn = button
 
-        let textField = NSTextField.labelWithStringCompat(PCL("LMSimilarPhotoResultViewContoller_intelligentSelect_text"))
+        let textField = NSTextField.labelWithStringCompat(PCL("KXSimilarPhotoResultViewContoller_intelligentSelect_text"))
         textField.font = .systemFont(ofSize: 14)
         textField.textColor = NSColor(hex: 0x94979B)
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -504,8 +504,8 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
             }
         }
         let sizeString = PCDeletePictureSizeDescription(selectPhotoTotalSize)
-        textTotalNumDescription.stringValue = String(format: PCL("LMSimilarPhotoResultViewContoller_updateDescription_textTotalNumDescription_1"), totalNummber)
-        let description = String(format: PCL("LMSimilarPhotoResultViewContoller_updateDescription_textDesciptionString _2"), selectPhotoTotalNummber, sizeString)
+        textTotalNumDescription.stringValue = String(format: PCL("KXSimilarPhotoResultViewContoller_updateDescription_textTotalNumDescription_1"), totalNummber)
+        let description = String(format: PCL("KXSimilarPhotoResultViewContoller_updateDescription_textDesciptionString _2"), selectPhotoTotalNummber, sizeString)
         let attrStr = NSMutableAttributedString(string: description)
         let ns = description as NSString
         let blue = NSColor(hex: 0x087FF0)

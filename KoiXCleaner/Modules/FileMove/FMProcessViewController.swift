@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of LMFileMoveProcessViewController, LMFileMoveProcessCell(+RowView),
-// LMFileMoveProcessCellViewItem and LMFileMoveAlertViewController.
+// Ports of KXFileMoveProcessViewController, KXFileMoveProcessCell(+RowView),
+// KXFileMoveProcessCellViewItem and KXFileMoveAlertViewController.
 
-/// LMFileMoveProcessCellStatus
+/// KXFileMoveProcessCellStatus
 enum FMProcessCellStatus: UInt {
     case pending = 0 // waiting
     case moving = 1  // exporting
@@ -13,7 +13,7 @@ enum FMProcessCellStatus: UInt {
     case error = 3   // partly failed
 }
 
-/// Port of LMFileMoveProcessCellViewItem. The cell observes it (KVO in the original).
+/// Port of KXFileMoveProcessCellViewItem. The cell observes it (KVO in the original).
 final class FMProcessCellViewItem {
     let type: FMAppCategoryItemType
     let imageName: String
@@ -61,7 +61,7 @@ final class FMProcessCellViewItem {
     }
 }
 
-/// Port of LMFileMoveProcessRowView.
+/// Port of KXFileMoveProcessRowView.
 final class FMProcessRowView: NSTableRowView {
     override func drawSelection(in dirtyRect: NSRect) {
         FMBackgroundColor().setFill()
@@ -74,9 +74,9 @@ final class FMProcessRowView: NSTableRowView {
     }
 }
 
-/// Port of LMFileMoveProcessCell: one app card with its progress.
+/// Port of KXFileMoveProcessCell: one app card with its progress.
 final class FMProcessCell: NSTableCellView {
-    static let cellID = NSUserInterfaceItemIdentifier("LMFileMoveProcessCell")
+    static let cellID = NSUserInterfaceItemIdentifier("KXFileMoveProcessCell")
     private static let inset: CGFloat = 8
     static var cellHeight: CGFloat { 72 + inset * 2 }
 
@@ -122,7 +122,7 @@ final class FMProcessCell: NSTableCellView {
         appImageView.image = NSImage(named: "wecom_big_icon")
         appNameLabel.font = NSFont(name: "PingFangSC-Semibold", size: 16) ?? .systemFont(ofSize: 16, weight: .semibold)
         appNameLabel.textColor = appNameLabelColor()
-        LMAppThemeHelper.setTitleColorForTextField(appNameLabel)
+        KXAppThemeHelper.setTitleColorForTextField(appNameLabel)
         appNameLabel.cell?.usesSingleLineMode = true
         appNameLabel.lineBreakMode = .byTruncatingTail
         totalSizeLabel.font = .systemFont(ofSize: 14)
@@ -137,7 +137,7 @@ final class FMProcessCell: NSTableCellView {
 
         // status
         statusLabel.font = .systemFont(ofSize: 12)
-        LMAppThemeHelper.setTitleColorForTextField(statusLabel)
+        KXAppThemeHelper.setTitleColorForTextField(statusLabel)
 
         for subview in [bgView, appImageView, appNameLabel, totalSizeLabel, fileNameLabel, fileImageView, fileSizeLabel, statusLabel] {
             subview.translatesAutoresizingMaskIntoConstraints = false
@@ -187,11 +187,11 @@ final class FMProcessCell: NSTableCellView {
     }
 
     private func cellBGColor() -> NSColor {
-        LMAppThemeHelper.isDarkMode() ? NSColor(hex: 0x2D2D40) : .white
+        KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x2D2D40) : .white
     }
 
     private func appNameLabelColor() -> NSColor {
-        LMAppThemeHelper.isDarkMode() ? .white : NSColor(hex: 0x28283C)
+        KXAppThemeHelper.isDarkMode() ? .white : NSColor(hex: 0x28283C)
     }
 
     private static let observedKeyPaths = ["title", "attributedDetail", "imageName", "status", "movingFileImage",
@@ -251,13 +251,13 @@ final class FMProcessCell: NSTableCellView {
     }
 }
 
-/// Port of LMFileMoveProcessViewController: progress while moving.
+/// Port of KXFileMoveProcessViewController: progress while moving.
 final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     FMFileMoveManagerDelegate {
 
     private let titleLabel = NSTextField(labelWithString: FML("Transferring"))
     private let detailLabel = NSTextField(labelWithString: "")
-    private let progressView = QMProgressView(frame: NSRect(x: 0, y: 0, width: 430, height: 5))
+    private let progressView = KXProgressView(frame: NSRect(x: 0, y: 0, width: 430, height: 5))
     private let descLabel = NSTextField(labelWithString: FML("Files can not put back to original folder after transfered."))
     private let scrollView = NSScrollView()
     private let tableView = NSTableView()
@@ -306,7 +306,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
 
     private func setupHeaderView() {
         titleLabel.font = .systemFont(ofSize: 32)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
         detailLabel.font = .systemFont(ofSize: 14)
         progressView.borderColor = .clear
         progressView.minValue = 0
@@ -526,7 +526,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
     }
 }
 
-/// Port of LMFileMoveAlertViewController: "Stop the transfer?" dialog (412×140).
+/// Port of KXFileMoveAlertViewController: "Stop the transfer?" dialog (412×140).
 final class FMAlertViewController: NSViewController {
     static let windowSize = CGSize(width: 412, height: 140)
 
@@ -576,16 +576,16 @@ final class FMAlertViewController: NSViewController {
 
         let titleLabel = NSTextField(labelWithString: alertTitle)
         titleLabel.font = .systemFont(ofSize: 16)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
 
-        let cancelButton = LMBorderButton()
+        let cancelButton = KXBorderButton()
         cancelButton.title = stopButtonTitle
         cancelButton.target = self
         cancelButton.action = #selector(cancelButtonOnClick(_:))
         cancelButton.fontSize = 12
         cancelButton.font = .systemFont(ofSize: 12)
 
-        let continueButton = LMRectangleButton()
+        let continueButton = KXRectangleButton()
         continueButton.title = continueButtonTitle
         continueButton.target = self
         continueButton.action = #selector(continueButtonOnClick(_:))

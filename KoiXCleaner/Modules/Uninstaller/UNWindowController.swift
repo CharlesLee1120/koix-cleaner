@@ -61,7 +61,7 @@ final class UNListViewController: KXBaseViewController {
     private var refreshPending = false
     private var lastCustomUninstallerAppPath: String?
     private var pendingSelectPath: String?
-    private var permissionGuideWndController: LMPermissionGuideWndController?
+    private var permissionGuideWndController: KXPermissionGuideWndController?
     private let manager = UNLocalAppListManager.shared
 
     /// Shown once: "turn on leftover detection when an app is dragged to the Trash".
@@ -226,7 +226,7 @@ final class UNListViewController: KXBaseViewController {
 
     // MARK: Trash leftover detection tips
 
-    private var isFullDiskAccessAuthorized: Bool { QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized }
+    private var isFullDiskAccessAuthorized: Bool { KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized }
 
     private var isMonitorRunning: Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty
@@ -267,20 +267,20 @@ final class UNListViewController: KXBaseViewController {
     }
 
     private func openMonitor() {
-        // LemonMonitorRunningMenu.
+        // Launch the monitor from the menu.
         KXMonitorLauncher.launch(arguments: ["1024"])
     }
 
     private func openFullDiskPermissionGuideWindow() {
         if permissionGuideWndController == nil {
             let image = NSImage(named: KXLanguage.isChinese ? "setstep_ch" : "setstep_en")
-            let controller = LMPermissionGuideWndController(
+            let controller = KXPermissionGuideWndController(
                 paraentCenterPos: centerPoint(),
                 title: UNString("McUninstallWindowController_monitor_full_disk_access_guide_window_title"),
                 descText: UNString("McUninstallWindowController_monitor_full_disk_access_guide_window_desc"),
                 image: image, guideImageViewHeight: 680)
             controller.needCheckMonitorFullDiskAuthorizationStatus = true
-            controller.settingButtonEvent = { QMFullDiskAccessManager.openFullDiskAuthPrefreence() }
+            controller.settingButtonEvent = { KXFullDiskAccessManager.openFullDiskAuthPrefreence() }
             controller.finishButtonEvent = { [weak self] in
                 guard let self else { return }
                 if !self.isMonitorRunning { self.openMonitor() }

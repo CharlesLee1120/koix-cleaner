@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LemonBigOldFile LMBaseViewController (+ BigFileWndEvent): white / 0x242633
+/// White / 0x242633
 /// background and a hook called when the window closes.
 class BFBaseViewController: KXBaseViewController {
     /// Port of `-windowWillClose:`.

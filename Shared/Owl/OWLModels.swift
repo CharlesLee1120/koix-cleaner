@@ -179,7 +179,7 @@ func OWLInt(_ value: Any?) -> Int {
 private let kSuffixApp = ".app/"
 private let kSuffixAppex = ".appex/"
 
-/// Port of Owl2LogProcessItem (+QMConvenient).
+/// Port of Owl2LogProcessItem (+KXConvenient).
 final class OWLLogProcessItem {
     let originalDic: [String: Any]
     let pid: NSNumber?
@@ -263,7 +263,7 @@ final class OWLLogProcessItem {
         return count
     }
 
-    // MARK: QMConvenient
+    // MARK: KXConvenient
 
     var convenientMainAppItem: OWLAppItem? { parentAppItem ?? appItem }
 
@@ -307,7 +307,7 @@ final class OWLLogProcessItem {
     }
 }
 
-/// Notification user-info keys (port of QMUserNotificationCenter constants).
+/// Notification user-info keys (port of KXUserNotificationCenter constants).
 enum OWLNotificationKey {
     static let notificationKey = "_notification_key"
     static let actionIdKey = "ACTION_ID"

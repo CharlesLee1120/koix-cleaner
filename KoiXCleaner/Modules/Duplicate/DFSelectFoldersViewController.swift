@@ -24,7 +24,7 @@ final class DFDropView: NSView {
     }
 }
 
-/// Port of LMDuplicateSelectFoldersViewController: KoiX start page with the folder picker,
+/// Port of KXDuplicateSelectFoldersViewController: KoiX start page with the folder picker,
 /// drag & drop of folders and the start button.
 final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelectorDelegate, NSDraggingDestination {
     private var startScanBtn: NSButton!
@@ -49,7 +49,7 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
         pathSelectViewController.sourceType = 2
         pathSelectViewController.delegate = self
         addChild(pathSelectViewController)
-        startScanBtn = LMViewHelper.createNormalGreenButton(15, title: KXLocalized("开始扫描", "Start scan"))
+        startScanBtn = KXViewHelper.createNormalGreenButton(15, title: KXLocalized("开始扫描", "Start scan"))
         startScanBtn.isEnabled = false
         startScanBtn.target = self
         startScanBtn.action = #selector(startScan)
@@ -78,7 +78,7 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
         imageView.image = NSImage(named: "add_folder_drag_view_btn_bg")
         imageView.translatesAutoresizingMaskIntoConstraints = false
         dragShadowView.addSubview(imageView)
-        let textField = LMViewHelper.createNormalLabel(12, fontColor: .white, fonttype: .light)
+        let textField = KXViewHelper.createNormalLabel(12, fontColor: .white, fonttype: .light)
         textField.stringValue = KXL("add_folder_drag_folder_tips", "Duplicate")
         textField.translatesAutoresizingMaskIntoConstraints = false
         dragShadowView.addSubview(textField)
@@ -100,7 +100,7 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
         dragShadowLayer.cornerRadius = 10
         dragShadowLayer.lineCap = .round
         dragShadowLayer.lineDashPattern = [10, 10]
-        dragShadowLayer.fillColor = LMAppThemeHelper.getDragShadowViewBgColor().cgColor
+        dragShadowLayer.fillColor = KXAppThemeHelper.getDragShadowViewBgColor().cgColor
         if dragShadowLayer.superlayer == nil {
             dragShadowView.layer?.insertSublayer(dragShadowLayer, at: 0)
         }
@@ -163,10 +163,10 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
                 continue
             }
             // iCloud Drive maps to its container (~/Library/Mobile Documents).
-            if LMiCloudPathHelper.isICloudPath(path) {
-                path = LMiCloudPathHelper.getICloudContainerPath()
+            if KXiCloudPathHelper.isICloudPath(path) {
+                path = KXiCloudPathHelper.getICloudContainerPath()
             }
-            for protectPath in protectPaths where path.hasPrefix(protectPath) && !LMiCloudPathHelper.isICloudSubPath(path) {
+            for protectPath in protectPaths where path.hasPrefix(protectPath) && !KXiCloudPathHelper.isICloudSubPath(path) {
                 NSLog("Duplicate: protected system location selected")
                 return nil
             }

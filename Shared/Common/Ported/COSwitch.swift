@@ -3,13 +3,13 @@
 import AppKit
 import QuartzCore
 
-/// Port of QMUICommon `COSwitch`: the animated green toggle switch.
+/// Port of KXUICommon `COSwitch`: the animated green toggle switch.
 class COSwitch: NSView {
     var onBorderColor: NSColor = COSwitch.rgb(0x00D899)
     var offBorderColor: NSColor = COSwitch.rgb(0xE5E5EA)
     var onToggleColor: NSColor = COSwitch.rgb(0xFFFFFF)
     var offToggleColor: NSColor = COSwitch.rgb(0xFFFFFF)
-    var offFillColor: NSColor = LMAppThemeHelper.getMainBgColor()
+    var offFillColor: NSColor = KXAppThemeHelper.getMainBgColor()
     var isEnable = true
     var isAnimator = true
     /// Fired when `on` changes through the setter (clicks or code), not by `updateSwitchState`.

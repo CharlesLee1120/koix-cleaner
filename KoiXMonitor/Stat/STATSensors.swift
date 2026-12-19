@@ -4,7 +4,7 @@ import Foundation
 import IOKit
 
 /// CPU temperature and fan speeds in user space.
-/// Port of LemonDaemon Monitor/SMC (CmcAppleSmc2 / CmcTemperature / CmcFan / McCpuInfoSMC),
+/// SMC monitoring (CmcAppleSmc2 / CmcTemperature / CmcFan / McCpuInfoSMC),
 /// which used to run in the root daemon. Reading the AppleSMC user client does not need root.
 /// On Apple silicon, if no SMC temperature key gives a valid value, the IOHIDEventSystemClient
 /// temperature sensors are used as a fallback.

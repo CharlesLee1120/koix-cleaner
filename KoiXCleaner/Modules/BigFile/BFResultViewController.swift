@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMResultViewController (+ LMResultViewController.xib): grouped result outline with
+/// Port of KXResultViewController (+ KXResultViewController.xib): grouped result outline with
 /// type filters, check boxes and an optional preview pane.
 final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, BFRowViewDelegate {
     private let table = "BigFile"
@@ -16,13 +16,13 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     private var filterBtnSelected: NSButton?
     private var previewing = false
     private var loading = false
-    private var filePreviewView: LMFilePreviewView!
+    private var filePreviewView: KXFilePreviewView!
 
     private var resultView: NSView!
     private var totalSizeText: NSTextField!
     private var selectedSizeText: NSTextField!
-    private var cleanBtn: LMRectangleButton!
-    private var backBtn: LMBorderButton!
+    private var cleanBtn: KXRectangleButton!
+    private var backBtn: KXBorderButton!
     private var titleView: NSView!
     private var filterButtons: [NSButton] = []
     private var previewBtn: COSwitch!
@@ -32,7 +32,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     private var previewContainer: NSView!
     private var previewItemName: NSTextField!
     private var previewItemSize: NSTextField!
-    private var previewItemPath: LMPathBarView!
+    private var previewItemPath: KXPathBarView!
     private var topLineView: NSView!
     private var bottomLineView: NSView!
     private var previewLineView: NSView!
@@ -63,8 +63,8 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
                                     color: NSColor(calibratedWhite: 0.2, alpha: 1))
         resultView.addSubview(totalSizeText)
 
-        backBtn = LMBorderButton(frame: NSRect(x: 370, y: 416, width: 60, height: 24))
-        backBtn.title = KXL("LMResultViewController_initViewText_backBtn_1", table)
+        backBtn = KXBorderButton(frame: NSRect(x: 370, y: 416, width: 60, height: 24))
+        backBtn.title = KXL("KXResultViewController_initViewText_backBtn_1", table)
         backBtn.target = self
         backBtn.action = #selector(backAction(_:))
         resultView.addSubview(backBtn)
@@ -73,12 +73,12 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
                                        color: NSColor(hex: 0x94979B))
         resultView.addSubview(selectedSizeText)
 
-        cleanBtn = LMRectangleButton(frame: NSRect(x: 600, y: 393, width: 148, height: 48))
+        cleanBtn = KXRectangleButton(frame: NSRect(x: 600, y: 393, width: 148, height: 48))
         cleanBtn.focusRingType = .none
         cleanBtn.bezelStyle = .shadowlessSquare
         cleanBtn.imagePosition = .imageOverlaps
         cleanBtn.font = .systemFont(ofSize: 20)
-        cleanBtn.title = KXL("LMResultViewController_initViewText_cleanBtn_10", table)
+        cleanBtn.title = KXL("KXResultViewController_initViewText_cleanBtn_10", table)
         cleanBtn.target = self
         cleanBtn.action = #selector(cleanAction(_:))
         cleanBtn.autoresizingMask = fixed
@@ -91,10 +91,10 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         titleView = NSView(frame: NSRect(x: 0, y: 332, width: 780, height: 40))
         titleView.autoresizingMask = fixed
         resultView.addSubview(titleView)
-        let filterKeys = ["LMResultViewController_initViewText_filterBtnAll_2", "LMResultViewController_initViewText_filterBtnMusic_3",
-                          "LMResultViewController_initViewText_filterBtnVideo_4", "LMResultViewController_initViewText_filterBtnDocument_5",
-                          "LMResultViewController_initViewText_filterBtnInstall_6", "LMResultViewController_initViewText_filterBtnOther_7"]
-        let filterTags: [QMFileTypeEnum] = [.all, .music, .video, .document, .install, [.other, .archive, .folder, .picture]]
+        let filterKeys = ["KXResultViewController_initViewText_filterBtnAll_2", "KXResultViewController_initViewText_filterBtnMusic_3",
+                          "KXResultViewController_initViewText_filterBtnVideo_4", "KXResultViewController_initViewText_filterBtnDocument_5",
+                          "KXResultViewController_initViewText_filterBtnInstall_6", "KXResultViewController_initViewText_filterBtnOther_7"]
+        let filterTags: [KXFileTypeEnum] = [.all, .music, .video, .document, .install, [.other, .archive, .folder, .picture]]
         var previous: NSButton?
         for (key, type) in zip(filterKeys, filterTags) {
             let button = NSButton(frame: .zero)
@@ -117,7 +117,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
             previous = button
         }
         previewDescText = BFMakeLabel(NSRect(x: 655, y: 12, width: 54, height: 16),
-                                      KXL("LMResultViewController_initViewText_previewDescText_8", table),
+                                      KXL("KXResultViewController_initViewText_previewDescText_8", table),
                                       font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x94979B))
         titleView.addSubview(previewDescText)
         previewBtn = COSwitch(frame: NSRect(x: 714, y: 11, width: 33, height: 17))
@@ -165,7 +165,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         previewItemSize = BFMakeLabel(NSRect(x: 315, y: 68, width: 70, height: 18), "", font: .systemFont(ofSize: 14),
                                       color: NSColor(hex: 0x515151), alignment: .right)
         previewFrame.addSubview(previewItemSize)
-        previewItemPath = LMPathBarView(frame: NSRect(x: 12, y: 38, width: 350, height: 20))
+        previewItemPath = KXPathBarView(frame: NSRect(x: 12, y: 38, width: 350, height: 20))
         previewItemPath.autoresizingMask = fixed
         previewFrame.addSubview(previewItemPath)
         let reveal = NSButton(frame: NSRect(x: 369, y: 39, width: 16, height: 16))
@@ -189,7 +189,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         noFileView.addSubview(noFileImage)
         // Centred on the xib label (320, 102, 139 × 16) but wide enough for English.
         noFileDescLabel = BFMakeLabel(NSRect(x: 190, y: 102, width: 400, height: 16),
-                                      KXL("LMResultViewController_initViewText_noFileDescLabel_9", table),
+                                      KXL("KXResultViewController_initViewText_noFileDescLabel_9", table),
                                       font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x94979B), alignment: .center)
         noFileView.addSubview(noFileDescLabel)
     }
@@ -235,7 +235,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         outlineScrollView.verticalScroller = MMScroller()
         outlineScrollView.hasHorizontalScroller = false
         outlineScrollView.hasVerticalScroller = true
-        outlineView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        outlineView.backgroundColor = KXAppThemeHelper.getMainBgColor()
 
         let host = resultView!
         for child in host.subviews where child is NSImageView && child.frame.minY > host.bounds.height - 115 {
@@ -260,10 +260,10 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(topLineView)
-        LMAppThemeHelper.setDivideLineColorFor(bottomLineView)
-        LMAppThemeHelper.setDivideLineColorFor(previewLineView)
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(noFileView)
+        KXAppThemeHelper.setDivideLineColorFor(topLineView)
+        KXAppThemeHelper.setDivideLineColorFor(bottomLineView)
+        KXAppThemeHelper.setDivideLineColorFor(previewLineView)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(noFileView)
     }
 
     private func colorWithSelect(_ isSelect: Bool) -> NSColor {
@@ -271,13 +271,13 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     }
 
     private func setupPreview() {
-        filePreviewView = LMFilePreviewView(frame: previewContainer.bounds)
+        filePreviewView = KXFilePreviewView(frame: previewContainer.bounds)
         previewContainer.addSubview(filePreviewView)
         filePreviewView.autoresizingMask = [.height, .width]
         previewFrame.isHidden = true
     }
 
-    private func privateReloadDataView(_ type: QMFileTypeEnum, orderType: BFResultOrder) {
+    private func privateReloadDataView(_ type: KXFileTypeEnum, orderType: BFResultOrder) {
         loading = true
         BFLargeOldManager.sharedManager().resultWithFilter(type, order: orderType) { [weak self] array, allArray in
             DispatchQueue.main.async {
@@ -307,7 +307,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     func reloadDataView() {
         resultArray = []
         outlineView.reloadData()
-        privateReloadDataView(QMFileTypeEnum(rawValue: filterBtnSelected?.tag ?? -1), orderType: .size)
+        privateReloadDataView(KXFileTypeEnum(rawValue: filterBtnSelected?.tag ?? -1), orderType: .size)
     }
 
     private func refreshDeleteStatus() {
@@ -324,7 +324,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         if count > 0 {
             let countStr = "\(count)"
             let sizeStr = String.stringFromDiskSize(removeSize)
-            let totalStr = KXLF("LMResultViewController__refreshDeleteStatus_NSString_1", table, countStr, sizeStr)
+            let totalStr = KXLF("KXResultViewController__refreshDeleteStatus_NSString_1", table, countStr, sizeStr)
             let attributed = NSMutableAttributedString(string: totalStr, attributes: [
                 .font: NSFontHelper.getLightSystemFont(14), .foregroundColor: NSColor(hex: 0x94979B),
             ])
@@ -334,10 +334,10 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
             selectedSizeText.attributedStringValue = attributed
             cleanBtn.isEnabled = true
         } else {
-            selectedSizeText.stringValue = KXL("LMResultViewController__refreshDeleteStatus_selectedSizeText_2", table)
+            selectedSizeText.stringValue = KXL("KXResultViewController__refreshDeleteStatus_selectedSizeText_2", table)
             cleanBtn.isEnabled = false
         }
-        totalSizeText.stringValue = KXLF("LMResultViewController__refreshDeleteStatus_NSString_3", table,
+        totalSizeText.stringValue = KXLF("KXResultViewController__refreshDeleteStatus_NSString_3", table,
                                          String.stringFromDiskSize(totalSize))
     }
 
@@ -501,7 +501,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         }
         filterBtnSelected = sender
         filterBtnSetFont(sender, font: NSFontHelper.getRegularSystemFont(14), color: colorWithSelect(true))
-        privateReloadDataView(QMFileTypeEnum(rawValue: sender.tag), orderType: .size)
+        privateReloadDataView(KXFileTypeEnum(rawValue: sender.tag), orderType: .size)
     }
 
     private func filterBtnSetFont(_ btn: NSButton, font: NSFont, color: NSColor) {

@@ -3,8 +3,8 @@
 import AppKit
 
 // Ports of View/CleanBigViewCell (BigCleanParaentCellView, CategoryCellView, SubCategoryCellView,
-// ActionItemCellView, ResultCellView, QMResultTableRowView), View/CustomView/CategoryProgressView +
-// CategorySmallProgressView and Util/LMCleanerScroller, rebuilt from LMCleanBigViewController.xib.
+// ActionItemCellView, ResultCellView, KXResultTableRowView), View/CustomView/CategoryProgressView +
+// CategorySmallProgressView and Util/KXCleanerScroller, rebuilt from KXCleanBigViewController.xib.
 
 enum SCCellIdentifier {
     static let category = NSUserInterfaceItemIdentifier("CategoryCellView")
@@ -13,7 +13,7 @@ enum SCCellIdentifier {
     static let result = NSUserInterfaceItemIdentifier("ResultCellView")
 }
 
-/// QMDataConst ProgressViewType.
+/// KXDataConst ProgressViewType.
 enum SCProgressViewType {
     case sys, app, int
 }
@@ -40,7 +40,7 @@ private func SCLabel(_ frame: NSRect, font: NSFont, color: NSColor, alignment: N
 /// metaFont="cellTitle".
 private let SCCellTitleFont = NSFont.systemFont(ofSize: 12)
 
-// MARK: - LMCleanerScroller
+// MARK: - KXCleanerScroller
 
 /// Always an overlay scroller (needs isCompatibleWithOverlayScrollers, else it can't be dragged).
 final class SCCleanerScroller: NSScroller {
@@ -113,10 +113,10 @@ final class SCCategorySmallProgressView: NSImageView {
 // MARK: - BigCleanParaentCellView
 
 class SCBaseCellView: NSTableCellView {
-    var checkButton: LMCheckboxButton?
+    var checkButton: KXCheckboxButton?
     let iconView = NSImageView(frame: .zero)
-    let titleLabel = SCLabel(.zero, font: SCCellTitleFont, color: LMAppThemeHelper.getTitleColor())
-    let sizeLabel = SCLabel(.zero, font: NSFontHelper.getLightSystemFont(12), color: LMAppThemeHelper.getTitleColor())
+    let titleLabel = SCLabel(.zero, font: SCCellTitleFont, color: KXAppThemeHelper.getTitleColor())
+    let sizeLabel = SCLabel(.zero, font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
     /// The xib's fixed-frame container (top-left anchored).
     let container = NSView(frame: .zero)
     private var tracking: NSTrackingArea?
@@ -133,8 +133,8 @@ class SCBaseCellView: NSTableCellView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func makeCheckButton(_ frame: NSRect) -> LMCheckboxButton {
-        let button = LMCheckboxButton(frame: frame)
+    func makeCheckButton(_ frame: NSRect) -> KXCheckboxButton {
+        let button = KXCheckboxButton(frame: frame)
         button.title = ""
         button.allowsMixedState = true
         button.state = .on
@@ -215,7 +215,7 @@ final class SCCategoryCellView: SCBaseCellView {
         super.init(identifier: SCCellIdentifier.category, size: NSSize(width: 977, height: 40),
                    containerFrame: NSRect(x: 40, y: -10, width: 847, height: 50))
         titleLabel.font = .systemFont(ofSize: 14)
-        titleLabel.textColor = LMAppThemeHelper.getTitleColor()
+        titleLabel.textColor = KXAppThemeHelper.getTitleColor()
         sizeLabel.textColor = NSColor(hex: 0x94979B)
         container.addSubview(progressView)
         addSubview(titleLabel)
@@ -247,7 +247,7 @@ final class SCCategoryCellView: SCBaseCellView {
         if id == "1" { icon.image = NSImage(named: "sys_\(suffix)") }
         else if id == "2" { icon.image = NSImage(named: "app_\(suffix)") }
         else if id == "3" { icon.image = NSImage(named: "int_\(suffix)") }
-        titleLabel.textColor = item.showHighlight ? NSColor(hex: 0xFFBE46) : LMAppThemeHelper.getTitleColor()
+        titleLabel.textColor = item.showHighlight ? NSColor(hex: 0xFFBE46) : KXAppThemeHelper.getTitleColor()
 
         if item.isScanning {
             titleLabel.stringValue = item.title ?? ""
@@ -281,7 +281,7 @@ final class SCSubCategoryCellView: SCBaseCellView {
         super.init(identifier: SCCellIdentifier.subCategory, size: NSSize(width: 977, height: 63),
                    containerFrame: NSRect(x: 26, y: 34, width: 854, height: 29))
         container.addSubview(makeCheckButton(NSRect(x: 34, y: 6, width: 14, height: 14)))
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
         sizeLabel.alignment = .right
         addSubview(titleLabel)
         addSubview(descLabel)
@@ -315,7 +315,7 @@ final class SCSubCategoryCellView: SCBaseCellView {
     }
 
     private func shouldShowPrivacyAlert(_ item: SCCategorySubItem) -> Bool {
-        if QMFullDiskAccessManager.getFullDiskAuthorationStatusWithoutLog() == .authorized { return false }
+        if KXFullDiskAccessManager.getFullDiskAuthorationStatusWithoutLog() == .authorized { return false }
         if !item.isScaned { return false }
         let id = item.subCategoryID ?? ""
         if id == "301" { return true }                                   // Mail
@@ -344,7 +344,7 @@ final class SCSubCategoryCellView: SCBaseCellView {
             sizeLabel.textColor = NSColor(hex: 0xFF9600)
             sizeLabel.stringValue = ""
             if noPrivacyBtn == nil {
-                let button = LMViewHelper.createNormalTextButton(12, title: KXL("获取扫描权限", "Cleaner"),
+                let button = KXViewHelper.createNormalTextButton(12, title: KXL("获取扫描权限", "Cleaner"),
                                                                  textColor: NSColor(hex: 0xFF9600), alignment: .right)
                 button.frame = NSRect(x: 775, y: 5, width: 100, height: 19)
                 button.target = self
@@ -359,10 +359,10 @@ final class SCSubCategoryCellView: SCBaseCellView {
 
         let sizeStr = getSizeStr(item)
         if item.isCleanning {
-            LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+            KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
             sizeLabel.stringValue = KXL("正在清理...", "Cleaner")
         } else if item.isScanning {
-            LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+            KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
             sizeLabel.stringValue = KXL("正在扫描...", "Cleaner")
         } else if sizeStr == "0 B" {
             if item.showAction {
@@ -374,17 +374,17 @@ final class SCSubCategoryCellView: SCBaseCellView {
             if item.tips == KXL("默认清理缓存及日志，展开查看更多可清理项", "Cleaner") { descLabel.stringValue = "" }
         } else if item.isScaned {
             if item.showAction {
-                LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+                KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
                 sizeLabel.stringValue = sizeStr
             } else if item.isCautious {
-                LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+                KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
                 sizeLabel.stringValue = String(format: KXL("共 %@，建议清理", "Cleaner"), sizeStr)
             } else {
                 sizeLabel.textColor = NSColor(hex: 0xE6704C)
                 sizeLabel.stringValue = String(format: KXL("共 %@，谨慎清理", "Cleaner"), sizeStr)
             }
         } else {
-            LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+            KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
             sizeLabel.stringValue = "0 B"
         }
     }
@@ -402,7 +402,7 @@ final class SCActionItemCellView: SCBaseCellView {
                    containerFrame: NSRect(x: 26, y: 34, width: 838, height: 29))
         container.addSubview(makeCheckButton(NSRect(x: 43, y: 6, width: 14, height: 14)))
         titleLabel.frame = NSRect(x: 62, y: 3, width: 345, height: 18)
-        titleLabel.textColor = LMAppThemeHelper.getTitleColor()
+        titleLabel.textColor = KXAppThemeHelper.getTitleColor()
         container.addSubview(titleLabel)
         sizeLabel.alignment = .right
         addSubview(sizeLabel)
@@ -427,13 +427,13 @@ final class SCActionItemCellView: SCBaseCellView {
         if sizeStr == KXL("很干净", "Cleaner") {
             sizeLabel.textColor = NSColor(hex: 0x33D39D)
         } else if (item as? SCActionItem)?.recommend == true {
-            sizeLabel.textColor = LMAppThemeHelper.getTitleColor()
+            sizeLabel.textColor = KXAppThemeHelper.getTitleColor()
             sizeLabel.stringValue = String(format: KXL("共 %@，建议清理", "Cleaner"), sizeStr)
         } else {
             sizeLabel.textColor = NSColor(hex: 0xE6704C)
             sizeLabel.stringValue = String(format: KXL("共 %@，谨慎清理", "Cleaner"), sizeStr)
         }
-        titleLabel.textColor = LMAppThemeHelper.getTitleColor()
+        titleLabel.textColor = KXAppThemeHelper.getTitleColor()
         needsLayout = true
     }
 }
@@ -441,7 +441,7 @@ final class SCActionItemCellView: SCBaseCellView {
 // MARK: - ResultCellView
 
 final class SCResultCellView: SCBaseCellView {
-    let pathBarView = LMPathBarView(frame: NSRect(x: 374, y: 3, width: 299, height: 20))
+    let pathBarView = KXPathBarView(frame: NSRect(x: 374, y: 3, width: 299, height: 20))
     let showInFinderButton = NSButton(frame: NSRect(x: 689, y: 7, width: 12, height: 12))
     private(set) var resultItem: SCResultItem?
 
@@ -493,8 +493,8 @@ final class SCResultCellView: SCBaseCellView {
         }
         iconView.image = item.iconImage
         pathBarView.path = item.path
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
-        LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
     }
 
     override func getSizeStr(_ item: SCBaseItem) -> String {
@@ -519,7 +519,7 @@ final class SCResultCellView: SCBaseCellView {
     }
 }
 
-// MARK: - QMResultTableRowView
+// MARK: - KXResultTableRowView
 
 final class SCResultTableRowView: NSTableRowView {
 
@@ -564,12 +564,12 @@ final class SCResultTableRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().setFill()
+        KXAppThemeHelper.getMainBgColor().setFill()
         bounds.fill()
     }
 
     override func drawSelection(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getTableViewRowSelectedColor().setFill()
+        KXAppThemeHelper.getTableViewRowSelectedColor().setFill()
         bounds.fill()
     }
 

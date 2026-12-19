@@ -2,24 +2,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Constants of the original monitor (LemonDaemonConst.h / McStatInfoConst.h / QMDataConst.h)
-/// that are only used inside the status bar app.
+/// Constants used only inside the status bar app.
 enum MONConst {
     /// Strings table of the monitor (KoiXMonitor/Resources/<lang>.lproj/Monitor.strings).
     static let table = "Monitor"
 
     // In-process notifications (NSNotificationCenter).
     static let popoverDismiss = Notification.Name("PopoverDismiss")
-    static let monitorDismiss = Notification.Name("QMMonitorDismiss")
+    static let monitorDismiss = Notification.Name("KXMonitorDismiss")
     static let updateDiskInfo = Notification.Name("diskInfoNotification")
     static let killProcessAtMonitor = Notification.Name("kill_process_at_monitor")
     static let closeInfoBubbleDidShow = Notification.Name("kCloseInfoBubbleDidShowNotificaiton")
-    static let cleanViewWillDisappear = Notification.Name("LMCleanViewWillDisappearNotificaiton")
+    static let cleanViewWillDisappear = Notification.Name("KXCleanViewWillDisappearNotificaiton")
 
     // Distributed notifications.
     static let showPreferenceWindow = "kShowPreferenceWindow"
     static let showOwlWindowFromMonitor = "kShowOwlWindowFromMonitor"
-    static let needDiskSpace = "kLEMON_MONITOR_NEED_DISK_SPACE"
     /// Legacy STATUS reload sent by the original main app (userInfo["type"]).
     static let legacyStatusChanged = "StatusChangedNotification"
     static let appleInterfaceThemeChanged = "AppleInterfaceThemeChangedNotification"
@@ -38,9 +36,9 @@ enum MONConst {
     static let isWatchingAutomatic = "is_watching_automatic"
     /// Monitor's own UserDefaults: "don't remind today" for the Trash size window.
     static let trashSizeNextRemindTime = "kTrashSizeNextRemindTime"
-    static let kLemonNewVersion = "kLemonHasVersion"
-    static let kIgnoreLemonNewVersion = "kIgnoreLemonNewVersion"
-    static let kLemonNewVersionInfo = "kLemonNewVersionInfo"
+    static let kKoiXCleanerNewVersion = "kKoiXCleanerHasVersion"
+    static let kIgnoreKoiXCleanerNewVersion = "kIgnoreKoiXCleanerNewVersion"
+    static let kKoiXCleanerNewVersionInfo = "kKoiXCleanerNewVersionInfo"
 
     static let officialWebsite = "https://github.com/CharlesLee1120/koix-cleaner"
     static let privacyLicenseLink = "https://github.com/CharlesLee1120/koix-cleaner#readme"

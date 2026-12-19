@@ -2,30 +2,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LemonBigOldFile QMLargeOldManager: keeps the scan result, groups it by size range
+// Keeps the scan result, groups it by size range
 // (or kind / access time), and moves the selected files to the Trash.
 
-/// Port of QMAccessTimeEnum.
+/// Port of KXAccessTimeEnum.
 enum BFAccessTime: Int {
     case any = 0, week, twoWeek, month, twoMonth, threeMonth, sixMonth, year, twoYear
 }
 
-/// Port of QMResultOrderEnum.
+/// Port of KXResultOrderEnum.
 enum BFResultOrder {
     case size, accessTime, fileName, kind, filePath
 }
 
-/// Port of QMLargeOldResultItem.
+/// Port of KXLargeOldResultItem.
 final class BFLargeOldResultItem: NSObject {
     var filePath = ""
     var fileSize: UInt64 = 0
     var iconImage: NSImage?
     var lastAccessTime: TimeInterval = 0
     var isSelected = false
-    var fileType: QMFileTypeEnum = .other
+    var fileType: KXFileTypeEnum = .other
 }
 
-/// Port of QMLargeOldResultRoot.
+/// Port of KXLargeOldResultRoot.
 final class BFLargeOldResultRoot: NSObject {
     var minSize: UInt64 = 0
     var maxSize: UInt64 = 0
@@ -44,7 +44,7 @@ final class BFLargeOldResultRoot: NSObject {
     }
 }
 
-/// Port of QMLargeOldManager (singleton released by `destroyManager()` when the window closes).
+/// Port of KXLargeOldManager (singleton released by `destroyManager()` when the window closes).
 final class BFLargeOldManager {
     private static var instance: BFLargeOldManager?
     private static let instanceLock = NSLock()
@@ -77,33 +77,33 @@ final class BFLargeOldManager {
     private init() {
         let t = "BigFile"
         accessItemArray = [
-            (KXL("QMLargeOldManager_init_1553075107_1", t), .any),
-            (KXL("QMLargeOldManager_init_1553075107_2", t), .week),
-            (KXL("QMLargeOldManager_init_1553075107_3", t), .twoWeek),
-            (KXL("QMLargeOldManager_init_1553075107_4", t), .month),
-            (KXL("QMLargeOldManager_init_1553075107_5", t), .twoMonth),
-            (KXL("QMLargeOldManager_init_1553075107_6", t), .threeMonth),
-            (KXL("QMLargeOldManager_init_1553075107_7", t), .sixMonth),
-            (KXL("QMLargeOldManager_init_1553075107_8", t), .year),
-            (KXL("QMLargeOldManager_init_1553075107_9", t), .twoYear),
+            (KXL("KXLargeOldManager_init_1553075107_1", t), .any),
+            (KXL("KXLargeOldManager_init_1553075107_2", t), .week),
+            (KXL("KXLargeOldManager_init_1553075107_3", t), .twoWeek),
+            (KXL("KXLargeOldManager_init_1553075107_4", t), .month),
+            (KXL("KXLargeOldManager_init_1553075107_5", t), .twoMonth),
+            (KXL("KXLargeOldManager_init_1553075107_6", t), .threeMonth),
+            (KXL("KXLargeOldManager_init_1553075107_7", t), .sixMonth),
+            (KXL("KXLargeOldManager_init_1553075107_8", t), .year),
+            (KXL("KXLargeOldManager_init_1553075107_9", t), .twoYear),
         ]
-        typeOrderArray = (10...15).map { KXL("QMLargeOldManager_init_1553075107_\($0)", t) }
+        typeOrderArray = (10...15).map { KXL("KXLargeOldManager_init_1553075107_\($0)", t) }
     }
 
     func sizeArrayValues() -> [UInt64] { sizeArray }
 
     func accessTimeArray() -> [(label: String, value: Int)] {
         var ret = accessItemArray.map { (label: $0.label, value: $0.value.rawValue) }
-        ret[0] = (KXL("QMLargeOldManager_accessTimeArray_1553075107_1", "BigFile"), 0)
+        ret[0] = (KXL("KXLargeOldManager_accessTimeArray_1553075107_1", "BigFile"), 0)
         return ret
     }
 
     private func fileSizeName(maxSize: UInt64, minSize: UInt64) -> String {
         let minSizeStr = String.stringFromDiskSize(minSize)
         if maxSize != UInt64.max {
-            return KXLF("QMLargeOldManager__fileSizeName_NSString_1", "BigFile", minSizeStr, String.stringFromDiskSize(maxSize))
+            return KXLF("KXLargeOldManager__fileSizeName_NSString_1", "BigFile", minSizeStr, String.stringFromDiskSize(maxSize))
         }
-        return KXLF("QMLargeOldManager__fileSizeName_NSString_2", "BigFile", minSizeStr)
+        return KXLF("KXLargeOldManager__fileSizeName_NSString_2", "BigFile", minSizeStr)
     }
 
     private func accessTimeEnum(_ item: BFLargeOldResultItem) -> BFAccessTime {
@@ -124,13 +124,13 @@ final class BFLargeOldManager {
     }
 
     private func fileExtensionName(_ filePath: String) -> String {
-        let type = QMFileClassification.fileExtensionType(filePath)
+        let type = KXFileClassification.fileExtensionType(filePath)
         let t = "BigFile"
-        if type == .music { return KXL("QMLargeOldManager__fileExtensionName_1553075107_1", t) }
-        if type == .video { return KXL("QMLargeOldManager__fileExtensionName_1553075107_2", t) }
-        if type == .document { return KXL("QMLargeOldManager__fileExtensionName_1553075107_3", t) }
-        if type == .picture { return KXL("QMLargeOldManager__fileExtensionName_1553075107_4", t) }
-        return KXL("QMLargeOldManager__fileExtensionName_1553075107_5", t)
+        if type == .music { return KXL("KXLargeOldManager__fileExtensionName_1553075107_1", t) }
+        if type == .video { return KXL("KXLargeOldManager__fileExtensionName_1553075107_2", t) }
+        if type == .document { return KXL("KXLargeOldManager__fileExtensionName_1553075107_3", t) }
+        if type == .picture { return KXL("KXLargeOldManager__fileExtensionName_1553075107_4", t) }
+        return KXL("KXLargeOldManager__fileExtensionName_1553075107_5", t)
     }
 
     func addLargeOldItem(_ path: String, fileSize size: UInt64, accessTime: TimeInterval) {
@@ -141,7 +141,7 @@ final class BFLargeOldManager {
         let image = NSWorkspace.shared.icon(forFile: path)
         image.size = NSSize(width: 32, height: 32)
         item.iconImage = image
-        item.fileType = QMFileClassification.fileExtensionType(path)
+        item.fileType = KXFileClassification.fileExtensionType(path)
         lock.lock(); resultArray.append(item); lock.unlock()
     }
 
@@ -155,7 +155,7 @@ final class BFLargeOldManager {
 
     /// Port of `-resultWithFilter:order:block:`. The block receives (display array, all items)
     /// on a background queue. Display entries are `BFLargeOldResultRoot` (or items when ungrouped).
-    func resultWithFilter(_ type: QMFileTypeEnum, order orderType: BFResultOrder,
+    func resultWithFilter(_ type: KXFileTypeEnum, order orderType: BFResultOrder,
                           block: @escaping (_ array: [AnyObject], _ allArray: [BFLargeOldResultItem]) -> Void) {
         let items = resultItemArray()
         DispatchQueue.global().async { [weak self] in

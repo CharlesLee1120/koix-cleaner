@@ -45,7 +45,7 @@ func MMCGContextStrokeRoundRect(_ context: CGContext, _ rect: CGRect, _ ovalWidt
 
 // MARK: - MMScroller
 
-/// Port of QMUICommon `MMScroller`: legacy-style scroller that draws only a 6pt rounded knob
+/// Port of KXUICommon `MMScroller`: legacy-style scroller that draws only a 6pt rounded knob
 /// (scrollbar_color) on a transparent track.
 class MMScroller: NSScroller {
     private static let frameCount = 10
@@ -91,7 +91,7 @@ class MMScroller: NSScroller {
             NSColor.clear.set()
             bounds.fill(using: .clear)
         }
-        LMAppThemeHelper.getScrollbarColor().setFill()
+        KXAppThemeHelper.getScrollbarColor().setFill()
         var rect = self.rect(for: .knob)
         if bounds.width < bounds.height {
             rect.size.width = 6

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMHoverButton: borderless link button with the pointing-hand cursor.
+/// Port of KXHoverButton: borderless link button with the pointing-hand cursor.
 private final class MONHoverButton: NSButton {
     private var hoverArea: NSTrackingArea?
 
@@ -19,7 +19,7 @@ private final class MONHoverButton: NSButton {
     override func mouseExited(with event: NSEvent) { NSCursor.arrow.set() }
 }
 
-/// Port of LMAboutWindow as shown from the popover's settings menu ("关于 KoiX Cleaner"), 360 x 270.
+/// Port of KXAboutWindow as shown from the popover's settings menu ("关于 KoiX Cleaner"), 360 x 270.
 final class MONAboutWindowController: NSWindowController {
     private static let grayColor = NSColor(hex: 0x989A9E)
 
@@ -34,7 +34,7 @@ final class MONAboutWindowController: NSWindowController {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     private var versionTimeString: String {
-        if let saved = UserDefaults.standard.string(forKey: "kLemon_Version_Time"), !saved.isEmpty { return saved }
+        if let saved = UserDefaults.standard.string(forKey: "kKoiXCleaner_Version_Time"), !saved.isEmpty { return saved }
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy"
         return formatter.string(from: Date())
@@ -61,14 +61,14 @@ final class MONAboutWindowController: NSWindowController {
     }
 
     private func build(_ window: NSWindow) {
-        window.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        window.backgroundColor = KXAppThemeHelper.getMainBgColor()
         window.title = MONL("关于 KoiX Cleaner")
         guard let content = window.contentView else { return }
 
         let icon = NSImageView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
         icon.image = NSImage(named: "new_app_icon")
         content.monAdd(icon)
-        let name = label(MONL("KoiX Cleaner"), size: 16, bold: true, color: LMAppThemeHelper.getTitleColor())
+        let name = label(MONL("KoiX Cleaner"), size: 16, bold: true, color: KXAppThemeHelper.getTitleColor())
         content.monAdd(name)
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] as? String ?? "")(\(info["CFBundleVersion"] as? String ?? ""))"

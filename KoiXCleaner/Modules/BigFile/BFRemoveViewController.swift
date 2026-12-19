@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMRemoveViewController (+ LMRemoveViewController.xib): moves the selected files to
+/// Port of KXRemoveViewController (+ KXRemoveViewController.xib): moves the selected files to
 /// the Trash and shows the "clean finished" page.
 final class BFRemoveViewController: BFBaseViewController {
     private let table = "BigFile"
@@ -13,9 +13,9 @@ final class BFRemoveViewController: BFBaseViewController {
     private var pathText: NSTextField!
     private var removedDescText: NSTextField!
     private var titleLabel: NSTextField!
-    private var scanProgressView: QMProgressView!
+    private var scanProgressView: KXProgressView!
     private var doneTitleTextView: NSTextField!
-    private var doneBtn: LMRectangleButton!
+    private var doneBtn: KXRectangleButton!
 
     override func loadView() {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
@@ -38,7 +38,7 @@ final class BFRemoveViewController: BFBaseViewController {
         pathText = BFMakeLabel(NSRect(x: 240, y: 96, width: 300, height: 17), "", font: .systemFont(ofSize: 12),
                                color: NSColor(hex: 0x7E7E7E), alignment: .center, lineBreak: .byTruncatingMiddle)
         cleaningView.addSubview(pathText)
-        scanProgressView = QMProgressView(frame: NSRect(x: 240, y: 77, width: 300, height: 5))
+        scanProgressView = KXProgressView(frame: NSRect(x: 240, y: 77, width: 300, height: 5))
         scanProgressView.autoresizingMask = fixed
         cleaningView.addSubview(scanProgressView)
 
@@ -49,7 +49,7 @@ final class BFRemoveViewController: BFBaseViewController {
         doneImage.imageScaling = .scaleProportionallyDown
         doneImage.autoresizingMask = fixed
         doneView.addSubview(doneImage)
-        doneBtn = LMRectangleButton(frame: NSRect(x: 317, y: 58, width: 148, height: 48))
+        doneBtn = KXRectangleButton(frame: NSRect(x: 317, y: 58, width: 148, height: 48))
         doneBtn.focusRingType = .none
         doneBtn.bezelStyle = .shadowlessSquare
         doneBtn.imagePosition = .imageOverlaps
@@ -68,11 +68,11 @@ final class BFRemoveViewController: BFBaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        titleLabel.stringValue = KXL("LMRemoveViewController_viewDidLoad_titleLabel_1", table)
+        titleLabel.stringValue = KXL("KXRemoveViewController_viewDidLoad_titleLabel_1", table)
         setTitleColorForTextField(titleLabel)
-        doneTitleTextView.stringValue = KXL("LMRemoveViewController_viewDidLoad_doneTitleTextView_1", table)
+        doneTitleTextView.stringValue = KXL("KXRemoveViewController_viewDidLoad_doneTitleTextView_1", table)
         setTitleColorForTextField(doneTitleTextView)
-        doneBtn.title = KXL("LMRemoveViewController_viewDidLoad_doneBtn_3", table)
+        doneBtn.title = KXL("KXRemoveViewController_viewDidLoad_doneBtn_3", table)
         setProgressViewStyle()
         view.addSubview(doneView)
         pathText.font = NSFontHelper.getLightSystemFont(12)
@@ -104,7 +104,7 @@ final class BFRemoveViewController: BFBaseViewController {
         cleaningView.isHidden = true
         doneView.isHidden = false
         let removedSizeStr = String.stringFromDiskSize(removedSize)
-        let sizeString = KXLF("LMRemoveViewController_viewDidLoad_removedDescText_2", table, removedSizeStr)
+        let sizeString = KXLF("KXRemoveViewController_viewDidLoad_removedDescText_2", table, removedSizeStr)
         let attr = NSMutableAttributedString(string: sizeString)
         attr.addAttribute(.foregroundColor, value: NSColor(hex: 0x04D999),
                           range: NSRange(location: 0, length: (removedSizeStr as NSString).length))

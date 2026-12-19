@@ -4,7 +4,7 @@ import AppKit
 
 /// Port of OwlTableRowView (selection fill).
 class OWLTableRowView: NSTableRowView {
-    var selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    var selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
     override func drawSelection(in dirtyRect: NSRect) {
         selectedColor.set()
@@ -102,9 +102,9 @@ final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NST
         scrollView.autoresizingMask = [.width, .height]
         scrollView.documentView = tableView
         scroller.wantsLayer = true
-        scroller.layer?.backgroundColor = LMAppThemeHelper.getMainBgColor().cgColor
+        scroller.layer?.backgroundColor = KXAppThemeHelper.getMainBgColor().cgColor
         scrollView.verticalScroller = scroller
-        tableView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        tableView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("OwlLogCellTime"))
         column.width = frame.width
         tableView.addTableColumn(column)
@@ -113,7 +113,7 @@ final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NST
         view = contentView
 
         let tfTitle = OWLUI.label(OWLL("监控日志"), font: NSFontHelper.getMediumSystemFont(16),
-                                  color: LMAppThemeHelper.getTitleColor(), alignment: .center)
+                                  color: KXAppThemeHelper.getTitleColor(), alignment: .center)
         contentView.addSubview(tfTitle)
 
         bLineview.wantsLayer = true
@@ -122,7 +122,7 @@ final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NST
         contentView.addSubview(bLineview)
 
         let headerFont = NSFontHelper.getMediumSystemFont(12)
-        let headerColor = LMAppThemeHelper.getSecondTextColor()
+        let headerColor = KXAppThemeHelper.getSecondTextColor()
         let english = !KXLanguage.isChinese
         let headers: [(String, CGFloat)] = [
             ("软件进程", 24 + 5),
@@ -153,8 +153,8 @@ final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NST
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(bLineview)
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
+        KXAppThemeHelper.setDivideLineColorFor(bLineview)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(scroller)
     }
 
     @objc private func owlLogChange(_ notification: Notification) {

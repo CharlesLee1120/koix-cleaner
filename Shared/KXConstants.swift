@@ -11,6 +11,7 @@ enum KXConstants {
 
     /// Distributed notifications shared by the main app and the status bar monitor.
     enum Notification {
+        static let needDiskSpace = "org.koix.cleaner.needDiskSpace"
         /// Monitor asks the main app to show its window (userInfo["tool"] may name a tool to open).
         static let showMainWindow = "org.koix.cleaner.showMainWindow"
         /// Monitor asks the main app to open a tool window by class name (userInfo["tool"]).
@@ -28,10 +29,10 @@ enum KXConstants {
     }
 }
 
-/// Preference keys shared by the main app, Preferences and the monitor (original names kept).
+/// Preference keys shared by the main app, Preferences and the monitor.
 enum KXPrefKey {
-    /// Bit mask of `KXStatusType` (main app domain). Port of kLemonShowMonitorCfg.
-    static let showMonitorCfg = "kLemonShowMonitorCfg"
+    /// Bit mask of `KXStatusType` (main app domain).
+    static let showMonitorCfg = "kKoiXCleanerShowMonitorCfg"
     /// Theme: 0 follow system, 1 light, 2 dark. Port of K_THEME_MODE_SETTED.
     static let themeMode = "theme_mode_setted"
     static let dockOnOffState = "dock_on_off_state"
@@ -39,7 +40,7 @@ enum KXPrefKey {
     static let enableTrashSizeWatch = "is_enable_trash_size_watch"
     static let isInitPreferenceConfiguration = "is_init_prefrence_configureration"
     static let isInitPreferenceTrashCheck = "is_init_prefrence_trash_check"
-    static let showFullVersionSplashGuide = "lemon_show_full_version_splash_guide_bool"
+    static let showFullVersionSplashGuide = "koix_cleaner_show_full_version_splash_guide_bool"
 }
 
 /// Port of the STATUS_TYPE_* bit flags.

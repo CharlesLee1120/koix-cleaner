@@ -3,7 +3,7 @@
 import AppKit
 import SQLite3
 
-/// Port of the CleanStatus enum of LMCleanerDataCenter.
+/// Port of the CleanStatus enum of KXCleanerDataCenter.
 enum SCCleanStatus {
     case first, mainPage, scanProgress, scanResult, scanNoResult, cleanProgress, cleanResult
 }
@@ -18,7 +18,7 @@ enum SCCleanResultType: Int {
     case scan = 1, remove
 }
 
-/// Port of libcleaner/data/LMCleanerDataCenter (+LMCleanPatch): the shared scan state and the
+/// Port of libcleaner/data/KXCleanerDataCenter (+KXCleanPatch): the shared scan state and the
 /// KoiXClean.db database that remembers the user's selections.
 final class SCCleanerDataCenter {
     static let shared = SCCleanerDataCenter()
@@ -46,7 +46,7 @@ final class SCCleanerDataCenter {
     var intSelectSize: UInt64 = 0
     var scanFileNumss = 0
     var scanTimess: Double = 0
-    var authStatus: QMFullDiskAuthorationStatus = .notDetermined
+    var authStatus: KXFullDiskAuthorationStatus = .notDetermined
     /// Pending selection changes (sub item / action id → status) until the user agrees to keep them.
     private(set) var subcateStatusArr: [(id: String, status: SCSubcateSelectStatus)] = []
     private(set) var m_subCategoryDict: [String: SCCategorySubItem] = [:]
@@ -55,8 +55,8 @@ final class SCCleanerDataCenter {
 
     private init() {
         copyDbToMonitorContainers()
-        createLemonCleanTable()
-        createLemonCleanerStatusTable()
+        createCleanTable()
+        createCleanerStatusTable()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             self.resetDownloadSelectStatus()
             self.resetSketchCacheSelectStatus()
@@ -128,12 +128,12 @@ final class SCCleanerDataCenter {
         if ok != true { NSLog("db statement failed: %@", sql) }
     }
 
-    private func createLemonCleanTable() {
+    private func createCleanTable() {
         transaction("create table if not exists clean_result ( result_id INTEGER primary key AUTOINCREMENT, total_size UNSIGNED BIG INT NOT NULL, sys_size UNSIGNED BIG INT NOT NULL,  app_size UNSIGNED BIG INT NOT NULL, int_size UNSIGNED BIG INT NOT NULL, clean_type TINYINT not null, file_num UNSIGNED BIG INT not null, oprate_time UNSIGNED BIG INT not null,  createTime UNSIGNED BIG INT not null)")
     }
 
     /// Table remembering the last selection of each sub item / action.
-    func createLemonCleanerStatusTable() {
+    func createCleanerStatusTable() {
         transaction("create table if not exists clean_status (status_id INTEGER primary key AUTOINCREMENT,  subcate_id varchar(20) not null,  status integer not null)")
     }
 
@@ -154,7 +154,7 @@ final class SCCleanerDataCenter {
 
     func addCleanRecord(totalSize: UInt64, sysSize: UInt64, appSize: UInt64, intSize: UInt64, cleanType: SCCleanResultType,
                         fileNum: Int, oprateTime: Int) {
-        createLemonCleanTable()
+        createCleanTable()
         let createTime = Int64(Date().timeIntervalSince1970)
         transaction("insert into clean_result (total_size, sys_size, app_size, int_size, clean_type, file_num, oprate_time, createTime) values (?, ?, ?, ?, ?, ?, ?, ?)",
                     [.int(Int64(clamping: totalSize)), .int(Int64(clamping: sysSize)), .int(Int64(clamping: appSize)),
@@ -230,13 +230,13 @@ final class SCCleanerDataCenter {
         copyDbToMonitorContainers()
     }
 
-    // MARK: LMCleanPatch
+    // MARK: KXCleanPatch
 
     private var bundleVersion: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "" }
 
     /// Builds ≥ 1015 reset the remembered "Downloads" selection once.
     private func resetDownloadSelectStatus() {
-        let key = "lmClean_resetDownloadSelectStatus_key"
+        let key = "kxClean_resetDownloadSelectStatus_key"
         guard (bundleVersion as NSString).compare("1015") != .orderedAscending, !UserDefaults.standard.bool(forKey: key) else { return }
         changeSubcate("1007", selectStatus: .noSet)
         UserDefaults.standard.set(true, forKey: key)
@@ -244,7 +244,7 @@ final class SCCleanerDataCenter {
 
     /// Builds ≥ 1023 reset the remembered Sketch cache selection once.
     private func resetSketchCacheSelectStatus() {
-        let key = "lmClean_resetSketchCacheSelectStatus_key"
+        let key = "kxClean_resetSketchCacheSelectStatus_key"
         guard (bundleVersion as NSString).compare("1023") != .orderedAscending, !UserDefaults.standard.bool(forKey: key) else { return }
         changeSubcate("21021", selectStatus: .noSet)
         changeSubcate("com.bohemiancoding.sketch3.appstore1", selectStatus: .noSet)

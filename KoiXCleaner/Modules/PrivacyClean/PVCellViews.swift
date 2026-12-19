@@ -55,7 +55,7 @@ class PVBaseHoverTableCellView: NSTableCellView {
     // 关于 full disk access 权限设置.
     func addFullDiskAccessSettingBtn() {
         guard noPrivacyBtn == nil else { return }
-        let button = LMViewHelper.createNormalTextButton(12, title: noFullDiskAccessAuthorityWording(), textColor: NSColor(hex: 0xFF9600))
+        let button = KXViewHelper.createNormalTextButton(12, title: noFullDiskAccessAuthorityWording(), textColor: NSColor(hex: 0xFF9600))
         button.alignment = .left
         button.target = self
         button.action = #selector(clickNoFullDiskPrivacyBtn)
@@ -78,7 +78,7 @@ class PVBaseHoverTableCellView: NSTableCellView {
 }
 
 private func PVMakeCheckbox(mixed: Bool) -> NSButton {
-    let checkButton = LMCheckboxButton()
+    let checkButton = KXCheckboxButton()
     checkButton.imageScaling = .scaleProportionallyDown
     checkButton.title = ""
     checkButton.setButtonType(.switch)
@@ -89,11 +89,11 @@ private func PVMakeCheckbox(mixed: Bool) -> NSButton {
 
 /// Port of PrivacyAppTableCellView.
 final class PVPrivacyAppTableCellView: PVBaseHoverTableCellView {
-    let appImageView = LMViewHelper.createNormalImageView()
+    let appImageView = KXViewHelper.createNormalImageView()
     let checkButton = PVMakeCheckbox(mixed: true)
-    let appNameLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
-    let accountLabel = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
-    let countLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+    let appNameLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
+    let accountLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
+    let countLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
     /// 是否有完全磁盘访问权限
     var hasFullDiskAccessAuthority = false
 
@@ -107,12 +107,12 @@ final class PVPrivacyAppTableCellView: PVBaseHoverTableCellView {
     private func setupSubViews() {
         pvAdd(appImageView)
         pvAdd(checkButton)
-        LMAppThemeHelper.setTitleColorForTextField(appNameLabel)
+        KXAppThemeHelper.setTitleColorForTextField(appNameLabel)
         pvAdd(appNameLabel)
-        LMAppThemeHelper.setTitleColorForTextField(accountLabel)
+        KXAppThemeHelper.setTitleColorForTextField(accountLabel)
         pvAdd(accountLabel)
         countLabel.font = NSFontHelper.getLightSystemFont(12)
-        LMAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: countLabel)
+        KXAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: countLabel)
         pvAdd(countLabel)
 
         PVActivate([
@@ -175,9 +175,9 @@ final class PVPrivacyAppTableCellView: PVBaseHoverTableCellView {
 final class PVPrivacyCategoryTableCellView: PVBaseHoverTableCellView {
     let checkButton = PVMakeCheckbox(mixed: true)
     let categoryImageView = NSImageView()
-    let categoryLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
-    let descLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
-    let selectedNumLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+    let categoryLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
+    let descLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+    let selectedNumLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
     /// 是否属于 safari 项, 用于权限判断.
     var belongSafari = false
     var hasFullDiskAccessAuthority = false
@@ -239,7 +239,7 @@ final class PVPrivacyCategoryTableCellView: PVBaseHoverTableCellView {
             text.addAttributes(colored, range: NSRange(location: (prefix as NSString).length, length: (number as NSString).length))
         }
         selectedNumLabel.attributedStringValue = text
-        LMAppThemeHelper.setTitleColorForTextField(selectedNumLabel)
+        KXAppThemeHelper.setTitleColorForTextField(selectedNumLabel)
         categoryImageView.image = categoryData.categoryType.image
 
         // safari cookie 不需要 fullDiskAccess 权限就可以获取
@@ -260,8 +260,8 @@ final class PVPrivacyCategoryTableCellView: PVBaseHoverTableCellView {
 /// Port of PrivacyItemTableCellView.
 final class PVPrivacyItemTableCellView: PVBaseHoverTableCellView {
     let checkButton = PVMakeCheckbox(mixed: false)
-    let itemLabel = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
-    let itemNumLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
+    let itemLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+    let itemNumLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B))
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -272,13 +272,13 @@ final class PVPrivacyItemTableCellView: PVBaseHoverTableCellView {
 
     private func setupSubViews() {
         pvAdd(checkButton)
-        LMAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: itemLabel)
+        KXAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: itemLabel)
         itemLabel.font = NSFontHelper.getLightSystemFont(12)
         itemLabel.lineBreakMode = .byTruncatingTail
         itemLabel.maximumNumberOfLines = 1
         pvAdd(itemLabel)
         itemNumLabel.font = NSFontHelper.getLightSystemFont(12)
-        LMAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: itemNumLabel)
+        KXAppThemeHelper.setTextColorName(PVSubitemColorName, defaultColor: NSColor(hex: 0x94979B), for: itemNumLabel)
         pvAdd(itemNumLabel)
 
         PVActivate([
@@ -306,7 +306,7 @@ final class PVPrivacyItemTableCellView: PVBaseHoverTableCellView {
 /// Port of BrowserAppTableCellView (rows of the "quit running browsers" sheet).
 final class PVBrowserAppTableCellView: PVBaseHoverTableCellView {
     let appImageView = NSImageView()
-    let appNameLabel = LMViewHelper.createNormalLabel(16, fontColor: NSColor(hex: 0x7E7E7E))
+    let appNameLabel = KXViewHelper.createNormalLabel(16, fontColor: NSColor(hex: 0x7E7E7E))
     weak var controller: PVRunningAppPopViewController?
     private var app: PVBrowserApp?
 
@@ -314,7 +314,7 @@ final class PVBrowserAppTableCellView: PVBaseHoverTableCellView {
         super.init(frame: frameRect)
         appImageView.imageScaling = .scaleProportionallyUpOrDown
         pvAdd(appImageView)
-        LMAppThemeHelper.setTextColorName("second_text_color", defaultColor: NSColor(hex: 0x7E7E7E), for: appNameLabel)
+        KXAppThemeHelper.setTextColorName("second_text_color", defaultColor: NSColor(hex: 0x7E7E7E), for: appNameLabel)
         pvAdd(appNameLabel)
         PVActivate([
             appImageView.widthAnchor.constraint(equalToConstant: 30),
@@ -338,7 +338,7 @@ final class PVBrowserAppTableCellView: PVBaseHoverTableCellView {
 /// Port of ResultTableRowView: custom background / selection and the triangle disclosure
 /// button pinned to the right edge.
 final class PVResultTableRowView: NSTableRowView {
-    private let selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
     override func addSubview(_ view: NSView) {
         super.addSubview(view)
@@ -360,7 +360,7 @@ final class PVResultTableRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().set()
+        KXAppThemeHelper.getMainBgColor().set()
         NSBezierPath(rect: bounds).fill()
     }
 

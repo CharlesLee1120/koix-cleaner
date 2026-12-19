@@ -4,9 +4,6 @@ import AppKit
 import ImageIO
 import SQLite3
 
-// Port of LemonPhotoClean models: DefineHeader.h, LMPhotoItem, LMSimilarPhotoGroup,
-// LMSimilarPhotoDataCenter, FileMangerHelper, LMPhotoFileScanManager.systemProtectPath.
-
 /// Strings table of the module.
 let PCTable = "PhotoClean"
 
@@ -32,9 +29,9 @@ func PCIsSystemPhotoPath(_ path: String) -> Bool {
     path.contains(PCPicturesPath) && path.contains("photoslibrary")
 }
 
-// MARK: - LMPhotoItem
+// MARK: - KXPhotoItem
 
-/// Port of LMPhotoItem.
+/// Port of KXPhotoItem.
 final class PCPhotoItem {
     var path = ""
     var isSelected = false {
@@ -101,9 +98,9 @@ final class PCPhotoItem {
     }
 }
 
-// MARK: - LMSimilarPhotoGroup
+// MARK: - KXSimilarPhotoGroup
 
-/// Port of LMSimilarPhotoGroup.
+/// Port of KXSimilarPhotoGroup.
 final class PCSimilarPhotoGroup {
     var groupName: String?
     var items: [PCPhotoItem] = []
@@ -160,7 +157,7 @@ enum PCTrash {
     }
 }
 
-// MARK: - FileMangerHelper / LMPhotoFileScanManager
+// MARK: - FileMangerHelper / KXPhotoFileScanManager
 
 enum PCFileManagerHelper {
     /// Port of +isContainPhotoLibraryWithPathArray:.
@@ -187,7 +184,7 @@ enum PCFileManagerHelper {
         return result
     }
 
-    /// Port of LMPhotoFileScanManager +systemProtectPath.
+    /// Port of KXPhotoFileScanManager +systemProtectPath.
     static var systemProtectPath: [String] {
         [("~/Library/" as NSString).expandingTildeInPath, "/Library", "/System", "/Applications", "/bin",
          "/cores", "/sbin", "/usr", "~/.Trash/", ("~/.Trash/" as NSString).expandingTildeInPath]
@@ -204,9 +201,9 @@ enum PCFileManagerHelper {
     }
 }
 
-// MARK: - LMSimilarPhotoDataCenter
+// MARK: - KXSimilarPhotoDataCenter
 
-/// Port of LMSimilarPhotoDataCenter (FMDB → SQLite3): caches comparison results per
+/// Port of KXSimilarPhotoDataCenter (FMDB → SQLite3): caches comparison results per
 /// minute group, keyed by the md5 of the group's paths.
 final class PCSimilarPhotoDataCenter {
     static let shared = PCSimilarPhotoDataCenter()
@@ -224,7 +221,7 @@ final class PCSimilarPhotoDataCenter {
         if !fm.fileExists(atPath: dir.path) {
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        return dir.appendingPathComponent("LMSimilarPhotos.db").path
+        return dir.appendingPathComponent("KXSimilarPhotos.db").path
     }
 
     private func withDB<T>(_ body: (OpaquePointer) -> T) -> T? {

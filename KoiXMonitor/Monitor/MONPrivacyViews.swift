@@ -48,7 +48,7 @@ enum MONOwlBridge {
     }
 }
 
-/// Port of LMPPSmallComponentView: one 150 x 62 privacy card (icon, title, state, switch).
+/// Port of KXPPSmallComponentView: one 150 x 62 privacy card (icon, title, state, switch).
 final class MONPPSmallComponentView: NSView {
     var onClickBackgroundHandler: (() -> Void)?
     var onClickSwitchHandler: ((Bool) -> Void)?
@@ -65,8 +65,8 @@ final class MONPPSmallComponentView: NSView {
         self.type = type
         self.enableImage = enableImage
         self.disableImage = disableImage
-        titleLabel = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
-        subtitleLabel = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
+        titleLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
+        subtitleLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
         super.init(frame: .zero)
 
         wantsLayer = true
@@ -80,7 +80,7 @@ final class MONPPSmallComponentView: NSView {
         titleLabel.maximumNumberOfLines = 1
         subtitleLabel.stringValue = title
         subtitleLabel.maximumNumberOfLines = 1
-        switchButton.offFillColor = LMAppThemeHelper.getFixedMainBgColor()
+        switchButton.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
         switchButton.onValueChanged = { [weak self] button in
             self?.onClickSwitchHandler?(button.on)
         }
@@ -129,18 +129,18 @@ final class MONPPSmallComponentView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        switchButton.offFillColor = LMAppThemeHelper.getFixedMainBgColor()
+        switchButton.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
         updateBackgroundBorderColor()
     }
 
     private func updateBackgroundBorderColor() {
-        layer?.borderColor = LMAppThemeHelper.isDarkMode()
+        layer?.borderColor = KXAppThemeHelper.isDarkMode()
             ? NSColor(hex: 0x9A9A9A, alpha: 0.2).cgColor
             : NSColor(hex: 0xF6F6F6).cgColor
     }
 }
 
-/// Port of LMPPOneClickGuideBgView: orange horizontal gradient.
+/// Port of KXPPOneClickGuideBgView: orange horizontal gradient.
 private final class MONPPOneClickGuideBgView: NSView {
     private lazy var gradientLayer: CAGradientLayer = {
         let layer = CAGradientLayer()
@@ -162,7 +162,7 @@ private final class MONPPOneClickGuideBgView: NSView {
     }
 }
 
-/// Port of LMPPOneClickGuideView: the "一键开启" banner above the privacy cards.
+/// Port of KXPPOneClickGuideView: the "一键开启" banner above the privacy cards.
 final class MONPPOneClickGuideView: NSView {
     var oneClickBlock: (() -> Void)?
 
@@ -178,14 +178,14 @@ final class MONPPOneClickGuideView: NSView {
         bgView.layer?.masksToBounds = true
 
         let tipImageView = NSImageView()
-        tipImageView.image = NSImage(named: "LM_warn_icon")
+        tipImageView.image = NSImage(named: "KX_warn_icon")
         tipImageView.imageScaling = .scaleProportionallyUpOrDown
 
-        let tipTF = LMViewHelper.createNormalLabel(12, fontColor: LMAppThemeHelper.getTitleColor())
+        let tipTF = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
         tipTF.stringValue = special ? MONL("新增自动操作提示，监控电脑不明使用") : MONL("升级守护，全场景保护设备隐私")
         tipTF.maximumNumberOfLines = english ? 2 : 1
 
-        let oneClickButton = LMTitleButton(frame: NSRect(x: 0, y: 0, width: 48, height: 16))
+        let oneClickButton = KXTitleButton(frame: NSRect(x: 0, y: 0, width: 48, height: 16))
         oneClickButton.bezelStyle = .push
         oneClickButton.isBordered = false
         let title = special ? MONL("开启") : MONL("一键开启")
@@ -196,10 +196,10 @@ final class MONPPOneClickGuideView: NSView {
         oneClickButton.target = self
         oneClickButton.action = #selector(oneClickButtonClicked(_:))
 
-        let closeButton = LMImageButton(frame: NSRect(x: 0, y: 0, width: 27, height: 16))
+        let closeButton = KXImageButton(frame: NSRect(x: 0, y: 0, width: 27, height: 16))
         closeButton.isBordered = false
         closeButton.bezelStyle = .push
-        closeButton.image = NSImage(named: "LM_close_icon")
+        closeButton.image = NSImage(named: "KX_close_icon")
         closeButton.imageScaling = .scaleNone
         closeButton.target = self
         closeButton.action = #selector(closeButtonClicked(_:))

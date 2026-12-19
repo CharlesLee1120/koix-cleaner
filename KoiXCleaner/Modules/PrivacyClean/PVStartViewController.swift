@@ -14,7 +14,7 @@ final class PVStartViewController: KXBaseViewController {
     }
 
     private func setupViews() {
-        let button = LMViewHelper.createNormalGreenButton(15, title: KXLocalized("开始扫描", "Start scan"))
+        let button = KXViewHelper.createNormalGreenButton(15, title: KXLocalized("开始扫描", "Start scan"))
         button.target = self
         button.action = #selector(scanButtonClicked)
         KXToolUI.launch(in: view, title: KXLocalized("隐私清理", "Privacy"),

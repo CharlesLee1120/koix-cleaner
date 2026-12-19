@@ -3,8 +3,8 @@
 import AppKit
 
 /// Smart Clean as driven by the KoiX dashboard: the dashboard path of
-/// LMCleanScanViewController (scan / clean state machine) merged with
-/// LMCleanBigViewController (the review outline the dashboard embeds).
+/// KXCleanScanViewController (scan / clean state machine) merged with
+/// KXCleanBigViewController (the review outline the dashboard embeds).
 final class SCSmartCleanController: NSObject {
     /// Called on the main queue whenever `SCCleanerDataCenter.shared.status` changes.
     var dashboardDidChange: (() -> Void)?
@@ -19,7 +19,7 @@ final class SCSmartCleanController: NSObject {
     /// The review outline (scanResultScrollView); the dashboard re-parents it.
     var reviewList: NSScrollView { scrollView }
 
-    // LMCleanScanViewController state
+    // KXCleanScanViewController state
     private var categoryArray: [SCCategoryItem] = []
     private var isParseEnd = false
     private var dashboardScanPending = false
@@ -43,11 +43,11 @@ final class SCSmartCleanController: NSObject {
     /// Presenter of the first-launch Full Disk Access alert (the original presented it from the scan view).
     private var alertPresenter: NSViewController?
 
-    // LMCleanBigViewController state
+    // KXCleanBigViewController state
     private var reviewCategories: [SCCategoryItem] = []
 
-    private static let fullAccessCountKey = "kLMFullAccessDisplayAfterInstallation_Count"
-    private static let fullAccessBootTimeKey = "kLMFullAccessDisplayAfterInstallation_LastBootTime"
+    private static let fullAccessCountKey = "kKXFullAccessDisplayAfterInstallation_Count"
+    private static let fullAccessBootTimeKey = "kKXFullAccessDisplayAfterInstallation_LastBootTime"
     private static let fullAccessMaxDisplay = 2
     private static let downloadSubItemID = "1007"
 
@@ -56,14 +56,14 @@ final class SCSmartCleanController: NSObject {
         outlineView = NSOutlineView(frame: NSRect(x: 0, y: 0, width: 1000, height: 417))
         super.init()
         let center = SCCleanerDataCenter.shared
-        center.authStatus = QMFullDiskAccessManager.getFullDiskAuthorationStatus()
+        center.authStatus = KXFullDiskAccessManager.getFullDiskAuthorationStatus()
         _ = SCAppSandboxHelper.shared
         buildReviewList()
         NotificationCenter.default.addObserver(self, selector: #selector(cleanItemParseEnd(_:)),
                                                name: .scCleanXMLItemParseEnd, object: nil)
         // Parse the rule file.
         DispatchQueue.global(qos: .userInitiated).async { _ = SCCleanManager.shared }
-        // LMCleanScanViewController -viewDidLoad: ask once for Full Disk Access (after hostWindow is set).
+        // KXCleanScanViewController -viewDidLoad: ask once for Full Disk Access (after hostWindow is set).
         DispatchQueue.main.async { [weak self] in self?.showFirstLaunchFullDiskAccessIfNeeded() }
     }
 
@@ -102,7 +102,7 @@ final class SCSmartCleanController: NSObject {
         let center = SCCleanerDataCenter.shared
         if center.isScanning { return }
         center.isScanning = true
-        center.authStatus = QMFullDiskAccessManager.getFullDiskAuthorationStatus()
+        center.authStatus = KXFullDiskAccessManager.getFullDiskAuthorationStatus()
         scanFileNums = 0
         startTimeInterval = Date().timeIntervalSince1970
         center.totalSelectSize = 0
@@ -266,7 +266,7 @@ final class SCSmartCleanController: NSObject {
     private func shouldShowFullDiskPrivacySettingPage() -> Bool {
         guard #available(macOS 14.0, *) else { return false }
         if isShowedFullAccessWhenFirstInstallation { return false }
-        if QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized { return false }
+        if KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized { return false }
         if UserDefaults.standard.integer(forKey: Self.fullAccessCountKey) >= Self.fullAccessMaxDisplay { return false }
         let lastBootTime = UserDefaults.standard.object(forKey: Self.fullAccessBootTimeKey) as? Date
         if lastBootTime == Self.bootTime() { return false }
@@ -293,7 +293,7 @@ final class SCSmartCleanController: NSObject {
         isShowedFullAccessWhenFirstInstallation = true
     }
 
-    /// "Grant access" in a sub category row (LMCleanBigViewController -showFullDiskPrivacySettingPage).
+    /// "Grant access" in a sub category row (KXCleanBigViewController -showFullDiskPrivacySettingPage).
     private func showReviewFullDiskPrivacySettingPage() {
         let controller = GetFullAccessWndController.shareInstance()
         if !reviewAccessShown {
@@ -431,14 +431,14 @@ extension SCSmartCleanController: SCCleanManagerDelegate {
                                   cleanType: .remove, fileNum: record.4, oprateTime: record.5)
         }
         cleanStatus = .cleanResult
-        center.authStatus = QMFullDiskAccessManager.getFullDiskAuthorationStatus()
+        center.authStatus = KXFullDiskAccessManager.getFullDiskAuthorationStatus()
         let cleaned = totalSize - min(totalSize, leftSize)
         KXSharedDefaults.post(KXConstants.Notification.cleanFinished, userInfo: ["size": NSNumber(value: cleaned)])
         reportNotCleaned(notCleaned)
     }
 }
 
-// MARK: - Review outline (LMCleanBigViewController)
+// MARK: - Review outline (KXCleanBigViewController)
 
 extension SCSmartCleanController: NSOutlineViewDataSource, NSOutlineViewDelegate {
     private func buildReviewList() {
@@ -450,7 +450,7 @@ extension SCSmartCleanController: NSOutlineViewDataSource, NSOutlineViewDelegate
         scrollView.usesPredominantAxisScrolling = false
         scrollView.autoresizingMask = [.maxXMargin, .minYMargin]
         scrollView.verticalScroller = SCCleanerScroller()
-        scrollView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        scrollView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         scrollView.contentView.drawsBackground = false
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("SCReviewColumn"))
@@ -615,7 +615,7 @@ extension SCSmartCleanController: NSOutlineViewDataSource, NSOutlineViewDelegate
         setRemoveButtonState()
     }
 
-    /// LMCleanBigViewController -refreshStateValue: records the pending selection of sub items and actions.
+    /// KXCleanBigViewController -refreshStateValue: records the pending selection of sub items and actions.
     private func recordSelection(_ item: SCBaseItem) {
         let center = SCCleanerDataCenter.shared
         var on = 0, mixed = 0, total = 0
@@ -649,7 +649,7 @@ extension SCSmartCleanController: NSOutlineViewDataSource, NSOutlineViewDelegate
     /// Downloads may hold important files: confirm before selecting them.
     private func showAlertIfNeededWhenSelectItem(_ item: SCBaseItem, control button: NSButton) {
         guard let sub = item as? SCCategorySubItem, sub.subCategoryID == Self.downloadSubItemID else { return }
-        UserDefaults.standard.set(true, forKey: "LMCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED")
+        UserDefaults.standard.set(true, forKey: "KXCLEAN_DOWNLOAD_SELECT_ALL_ALERT_SHOWED")
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = KXL("是否删除下载文件", "Cleaner")

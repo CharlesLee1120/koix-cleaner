@@ -2,28 +2,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of libcleaner/QMXMLItem (QMBaseItem, QMCategoryItem, QMCategorySubItem,
-// QMActionItem, QMResultItem, QMFilterItem, QMCautionItem) and QMXMLItemDefine.h.
+// Port of libcleaner/KXXMLItem (KXBaseItem, KXCategoryItem, KXCategorySubItem,
+// KXActionItem, KXResultItem, KXFilterItem, KXCautionItem) and KXXMLItemDefine.h.
 
-/// QMActionType: how an action collects its results.
+/// KXActionType: how an action collects its results.
 enum SCActionType: Int {
     case file = 0, leftCache, leftLog, dir, language, brokenRegister, brokenPlist, appLeft,
          binary, otherBinary, installPackage, developer, mail, soft, softAppCache, derivedApp,
          archives, wechatAvatar, wechatImage, wechatImage90, wechatFile, wechatVideo, wechatAudio
 }
 
-/// QMCleanType: how a result is removed.
+/// KXCleanType: how a result is removed.
 enum SCCleanType: Int {
     case none = 0, remove, moveTrash, cutBinary, deleteBinary, deletePackage, truncate,
          removeLogin, removeLanguage, safariCookies, dbRecord
 }
 
-/// SandboxType of QMActionItem.
+/// SandboxType of KXActionItem.
 enum SCSandboxType: Int {
     case yes = 0, not, multi, notDetermine
 }
 
-/// XML keys (QMXMLItemDefine.h).
+/// XML keys (KXXMLItemDefine.h).
 enum SCXMLKey {
     static let id = "id", column = "column", relation = "relation", value = "value", value1 = "value1"
     static let action = "action", sandbox = "sandbox", type = "type", file = "file"
@@ -49,7 +49,7 @@ enum SCXMLKey {
 
 let SCIconImageSize: CGFloat = 16
 
-/// Port of the QMScanDelegate protocol (implemented by SCScanCategory).
+/// Port of the KXScanDelegate protocol (implemented by SCScanCategory).
 protocol SCScanDelegate: AnyObject {
     func xmlFilterDict() -> [String: SCFilterItem]
     func needStopScan() -> Bool
@@ -59,7 +59,7 @@ protocol SCScanDelegate: AnyObject {
     func currentScanCategoryKey() -> String?
 }
 
-// MARK: - QMBaseItem
+// MARK: - KXBaseItem
 
 class SCBaseItem: NSObject {
     /// Guards the mutable collections of the item (scan threads append, main thread reads).
@@ -76,7 +76,7 @@ class SCBaseItem: NSObject {
         return body()
     }
 
-    /// Port of -copyWithZone: of QMBaseItem (subclasses copy their own fields).
+    /// Port of -copyWithZone: of KXBaseItem (subclasses copy their own fields).
     func copyBase(into copy: SCBaseItem) {
         copy.progressValue = progressValue
         copy.state = state
@@ -91,7 +91,7 @@ class SCBaseItem: NSObject {
         return true
     }
 
-    /// Results (QMResultItem) below this item.
+    /// Results (KXResultItem) below this item.
     func resultItemArray() -> [SCResultItem] {
         subItemArray().compactMap { $0 as? SCResultItem }
     }
@@ -155,7 +155,7 @@ class SCBaseItem: NSObject {
     }
 
     /// Children whose states decide this item's state in -refreshStateValue; nil keeps the
-    /// current value (QMResultItem / QMActionItem without children).
+    /// current value (KXResultItem / KXActionItem without children).
     func stateChildren() -> [SCBaseItem]? {
         let array = subItemArray()
         return array.isEmpty ? nil : array
@@ -185,7 +185,7 @@ private func SCSortBySizeDescending(_ items: inout [SCResultItem]) {
     items.sort { $0.resultFileSize() > $1.resultFileSize() }
 }
 
-// MARK: - QMCategorySubItem
+// MARK: - KXCategorySubItem
 
 final class SCCategorySubItem: SCBaseItem {
     private var actionItems: [SCActionItem] = []
@@ -341,7 +341,7 @@ final class SCCategorySubItem: SCBaseItem {
     override func itemID() -> String? { subCategoryID }
 }
 
-// MARK: - QMCategoryItem
+// MARK: - KXCategoryItem
 
 final class SCCategoryItem: SCBaseItem {
     private var subItems: [SCCategorySubItem] = []
@@ -483,7 +483,7 @@ final class SCCategoryItem: SCBaseItem {
     override func itemID() -> String? { categoryID }
 }
 
-// MARK: - QMActionAtomItem / QMActionPathItem
+// MARK: - KXActionAtomItem / KXActionPathItem
 
 final class SCActionAtomItem {
     var resultFilters: String?
@@ -499,7 +499,7 @@ final class SCActionPathItem {
     var scanFilters: String?
 }
 
-// MARK: - QMActionItem
+// MARK: - KXActionItem
 
 final class SCActionItem: SCBaseItem {
     private var resultSet: Set<SCResultItem> = []
@@ -627,7 +627,7 @@ final class SCActionItem: SCBaseItem {
     }
 }
 
-// MARK: - QMResultItem
+// MARK: - KXResultItem
 
 final class SCResultItem: SCBaseItem {
     private var pathSet: Set<String> = []
@@ -771,7 +771,7 @@ final class SCResultItem: SCBaseItem {
     }
 }
 
-// MARK: - QMFilterItem
+// MARK: - KXFilterItem
 
 final class SCFilterItem {
     var filterID: String?
@@ -874,7 +874,7 @@ final class SCFilterItem {
     }
 }
 
-// MARK: - QMCautionItem
+// MARK: - KXCautionItem
 
 final class SCCautionItem {
     var cautionID: String?

@@ -1,11 +1,10 @@
 /* 
   Localizable.strings
-  LemonHardware
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"LemonHardwareViewController_initView_1558009402_1" = "Hardware information";
+"hardwareWindowTitle" = "Hardware information";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_1" = "Disk ";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_2" = "Available";
 "HardwareDataCenter_getAllHardwareInfoWithBlock_1558009402_3" = "Total";

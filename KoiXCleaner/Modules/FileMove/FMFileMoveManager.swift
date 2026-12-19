@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMFileMoveMangerDelegate (all methods optional). Called on the manager's queue.
+/// Port of KXFileMoveMangerDelegate (all methods optional). Called on the manager's queue.
 protocol FMFileMoveManagerDelegate: AnyObject {
     // scanning
     func fileMoveManagerScan(_ path: String?, size: Int64)
@@ -29,7 +29,7 @@ extension FMFileMoveManagerDelegate {
     func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingSuccessfully isSucceed: Bool) {}
 }
 
-/// Port of LMFileMoveManger: scans the chat apps' media folders and moves the selected ones.
+/// Port of KXFileMoveManger: scans the chat apps' media folders and moves the selected ones.
 final class FMFileMoveManager: FMWeChatScanDelegate, FMWorkWeChatScanDelegate, FMQQScanDelegate {
     static let shareInstance = FMFileMoveManager()
 

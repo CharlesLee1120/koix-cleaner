@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMPhotoCleanerWndController: the Similar Photos tool window. Every page is a
+/// Port of KXPhotoCleanerWndController: the Similar Photos tool window. Every page is a
 /// content view controller of the 780×482 window.
 final class PCWindowController: KXBaseWindowController {
     private var addViewController: PCFolderAddViewController?
@@ -103,7 +103,7 @@ final class PCWindowController: KXBaseWindowController {
     }
 }
 
-/// Base of the module's pages: QMBaseViewController background, 780×482 root view.
+/// Base of the module's pages: KXBaseViewController background, 780×482 root view.
 class PCBaseViewController: KXBaseViewController {
     static let pageSize = NSSize(width: 780, height: 482)
 
@@ -115,9 +115,9 @@ class PCBaseViewController: KXBaseViewController {
         view.window?.windowController as? PCWindowController
     }
 
-    /// Port of QMBaseViewController -setTitleColorForTextField:.
+    /// Port of KXBaseViewController -setTitleColorForTextField:.
     func setTitleColorForTextField(_ textField: NSTextField) {
-        LMAppThemeHelper.setTitleColorForTextField(textField)
+        KXAppThemeHelper.setTitleColorForTextField(textField)
     }
 }
 

@@ -6,7 +6,7 @@ private let SATable = "SpaceAnalyse"
 /// Scan root (kSpaceStartPath).
 let SASpaceStartPath = "/"
 
-/// Port of LMSpaceBaseViewController.
+/// Port of KXSpaceBaseViewController.
 class SASpaceBaseViewController: NSViewController {
     func windowWillClose() {}
 
@@ -25,7 +25,7 @@ protocol SASpaceMainViewControllerDelegate: AnyObject {
     func spaceMainViewControllerEnd(_ topItem: SAItem?)
 }
 
-/// Port of LMSpaceMainViewController (+ LMSpaceMainViewController.xib): start page and scanning page.
+/// Port of KXSpaceMainViewController (+ KXSpaceMainViewController.xib): start page and scanning page.
 final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanManagerDelegate, NSOpenSavePanelDelegate {
     weak var delegete: SASpaceMainViewControllerDelegate?
     /// Called to switch the window to the result page (port of `[windowController showResultView]`).
@@ -36,12 +36,12 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
 
     private var mainViewTitle: NSTextField!
     private var mainViewDesc: NSTextField!
-    private var mainViewStartButton: LMRectangleButton!
+    private var mainViewStartButton: KXRectangleButton!
     private var scanViewTitle: NSTextField!
     private var scanViewDesc: NSTextField!
     private var scanViewImageView: NSImageView!
-    private var scanViewProgressView: QMProgressView!
-    private var scanViewCancelButton: LMBorderButton!
+    private var scanViewProgressView: KXProgressView!
+    private var scanViewCancelButton: KXBorderButton!
 
     private let scanManager = SAFileScanManager()
     private var timer: Timer?
@@ -77,7 +77,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         mainViewDesc.lineBreakMode = .byClipping
         startView.addSubview(mainViewDesc)
 
-        mainViewStartButton = LMRectangleButton(frame: NSRect(x: 70, y: 374, width: 144, height: 48))
+        mainViewStartButton = KXRectangleButton(frame: NSRect(x: 70, y: 374, width: 144, height: 48))
         mainViewStartButton.title = "开始扫描"
         mainViewStartButton.font = .systemFont(ofSize: 20)
         mainViewStartButton.focusRingType = .none
@@ -101,7 +101,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         scanViewTitle.lineBreakMode = .byClipping
         scanView.addSubview(scanViewTitle)
 
-        scanViewCancelButton = LMBorderButton(frame: NSRect(x: 744, y: 175, width: 60, height: 24))
+        scanViewCancelButton = KXBorderButton(frame: NSRect(x: 744, y: 175, width: 60, height: 24))
         scanViewCancelButton.title = "取消"
         scanViewCancelButton.target = self
         scanViewCancelButton.action = #selector(cancelScanBtn(_:))
@@ -116,7 +116,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         scanViewDesc.cell?.truncatesLastVisibleLine = true
         scanView.addSubview(scanViewDesc)
 
-        scanViewProgressView = QMProgressView(frame: NSRect(x: 378, y: 120, width: 300, height: 5))
+        scanViewProgressView = KXProgressView(frame: NSRect(x: 378, y: 120, width: 300, height: 5))
         scanView.addSubview(scanViewProgressView)
     }
 
@@ -273,7 +273,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         openDlg.beginSheetModal(for: window) { result in
             guard result == .OK, let path = openDlg.urls.first?.path else { return }
             if path == userPath || path.hasSuffix(userPath) {
-                _ = LMBookMark.defaultShareBookmark().saveBookmarkWithFilePath(userPath)
+                _ = KXBookMark.defaultShareBookmark().saveBookmarkWithFilePath(userPath)
             }
         }
     }
@@ -292,8 +292,8 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
 
     @objc private func startScanBtn(_ sender: Any?) {
         let userPath = "/"
-        let isUserGiveFullPathPermission = LMBookMark.defaultShareBookmark().accessingSecurityScopedResourceWithFilePath(userPath)
-        let fullDiskAccess = QMFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+        let isUserGiveFullPathPermission = KXBookMark.defaultShareBookmark().accessingSecurityScopedResourceWithFilePath(userPath)
+        let fullDiskAccess = KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
         if !isUserGiveFullPathPermission && !fullDiskAccess {
             showOpenPanelGetPermission()
             return

@@ -214,7 +214,7 @@ final class OWLViewController: KXBaseViewController, OWLDeviceProtectionSwitchDe
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setLayerBackgroundWithMainBgColorFor(ccView)
+        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(ccView)
     }
 
     func closeChildWindows() {
@@ -301,7 +301,7 @@ final class OWLViewController: KXBaseViewController, OWLDeviceProtectionSwitchDe
         view.addSubview(ccView)
 
         let labelTitle = OWLUI.label(OWLL("设备隐私保护"), font: .systemFont(ofSize: 32, weight: .regular),
-                                     color: LMAppThemeHelper.getTitleColor(), alignment: .center)
+                                     color: KXAppThemeHelper.getTitleColor(), alignment: .center)
         ccView.addSubview(labelTitle)
 
         for switchView in [videoSwitchView, audioSwitchView, screenSwitchView, automaticSwitchView] {
@@ -396,13 +396,13 @@ final class OWLViewController: KXBaseViewController, OWLDeviceProtectionSwitchDe
             }
             guard self.notificationTipView == nil, let bottom = self.bottomBgView else { return }
             let tip = OWLUI.label(OWLL("请开启通知权限以接收隐私保护提示"), font: NSFontHelper.getLightSystemFont(12),
-                                  color: LMAppThemeHelper.getTitleColor(), alignment: .center)
-            let detail = LMTitleButton(frame: NSRect(x: 0, y: 0, width: 58, height: 20))
+                                  color: KXAppThemeHelper.getTitleColor(), alignment: .center)
+            let detail = KXTitleButton(frame: NSRect(x: 0, y: 0, width: 58, height: 20))
             detail.bezelStyle = .push
             detail.isBordered = false
             detail.attributedTitle = NSAttributedString(string: OWLL("查看详情"), attributes: [
                 .font: NSFont.systemFont(ofSize: 12, weight: .regular),
-                .foregroundColor: LMAppThemeHelper.getColor(.blueNormal),
+                .foregroundColor: KXAppThemeHelper.getColor(.blueNormal),
             ])
             detail.target = self
             detail.action = #selector(self.detailBtnClicked(_:))
@@ -573,7 +573,7 @@ final class OWLDeviceProtectionSwitchView: NSView {
 
     init(frame: NSRect, config: OWLDeviceProtectionSwitchConfig) {
         self.config = config
-        titleLabel = OWLUI.label(config.title, font: .systemFont(ofSize: 20), color: LMAppThemeHelper.getTitleColor())
+        titleLabel = OWLUI.label(config.title, font: .systemFont(ofSize: 20), color: KXAppThemeHelper.getTitleColor())
         descLabel = OWLUI.label(config.desc, font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x94979B))
         super.init(frame: frame)
         setupSubviews()
@@ -603,7 +603,7 @@ final class OWLDeviceProtectionSwitchView: NSView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
-        switchBtn.offFillColor = LMAppThemeHelper.getFixedMainBgColor()
+        switchBtn.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
         switchBtn.translatesAutoresizingMaskIntoConstraints = false
         switchBtn.onValueChanged = { [weak self] button in
             guard let self, self.config.on != button.on else { return }
@@ -640,11 +640,11 @@ final class OWLDeviceProtectionSwitchView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        switchBtn.offFillColor = LMAppThemeHelper.getFixedMainBgColor()
+        switchBtn.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
         updateBorderColor()
     }
 
     private func updateBorderColor() {
-        layer?.borderColor = (LMAppThemeHelper.isDarkMode() ? NSColor(hex: 0x9A9A9A, alpha: 0.2) : NSColor(hex: 0xE6E6E6)).cgColor
+        layer?.borderColor = (KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x9A9A9A, alpha: 0.2) : NSColor(hex: 0xE6E6E6)).cgColor
     }
 }

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of LMFileMoveResultViewController, LMFileMoveResultSuccessView, LMFileMoveResultFailure*Cell
-// and LMFileMoveResultFailureRowView.
+// Ports of KXFileMoveResultViewController, KXFileMoveResultSuccessView, KXFileMoveResultFailure*Cell
+// and KXFileMoveResultFailureRowView.
 
-/// Port of LMFileMoveResultSuccessView.
+/// Port of KXFileMoveResultSuccessView.
 final class FMResultSuccessView: NSView {
     private let circleView = NSImageView()
     private let spaceLabel = NSTextField(labelWithString: "1GB")
@@ -14,7 +14,7 @@ final class FMResultSuccessView: NSView {
     private let stackView = NSStackView()
     private let targetPathLabel = NSTextField(labelWithString: "")
     private let showInFinderLabel = NSTextField(labelWithString: FML("Show in Finder"))
-    private let returnButton = LMBorderButton()
+    private let returnButton = KXBorderButton()
 
     var showInFinderLabelOnClickHandler: (() -> Void)?
     var returnButtonClickHandler: (() -> Void)?
@@ -27,7 +27,7 @@ final class FMResultSuccessView: NSView {
     }
 
     private func setupViews() {
-        LMAppThemeHelper.setTitleColorForTextField(spaceLabel)
+        KXAppThemeHelper.setTitleColorForTextField(spaceLabel)
         spaceLabel.font = .systemFont(ofSize: 24)
         spaceLabel.alignment = .center
 
@@ -38,7 +38,7 @@ final class FMResultSuccessView: NSView {
                           .systemFont(ofSize: 16), FMColorGray)
         spaceDescLabel.attributedStringValue = text
 
-        LMAppThemeHelper.setTitleColorForTextField(moveDoneLabel)
+        KXAppThemeHelper.setTitleColorForTextField(moveDoneLabel)
         moveDoneLabel.font = .systemFont(ofSize: 24)
         moveDoneLabel.alignment = .center
 
@@ -115,9 +115,9 @@ final class FMResultSuccessView: NSView {
     @objc private func showInFinderLabelOnClick(_ sender: Any?) { showInFinderLabelOnClickHandler?() }
 }
 
-/// Port of LMFileMoveResultFailureBaseCell.
+/// Port of KXFileMoveResultFailureBaseCell.
 class FMResultFailureBaseCell: NSTableCellView {
-    class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("LMFileMoveResultFailureBaseCell") }
+    class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureBaseCell") }
     class var cellHeight: CGFloat { 32 }
 
     let iconView = NSImageView()
@@ -140,7 +140,7 @@ class FMResultFailureBaseCell: NSTableCellView {
         titleLabel.maximumNumberOfLines = 1
         titleLabel.lineBreakMode = .byTruncatingMiddle
         titleLabel.font = .systemFont(ofSize: 12)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(titleLabel)
         titleWidth = titleLabel.widthAnchor.constraint(equalToConstant: 124)
@@ -155,7 +155,7 @@ class FMResultFailureBaseCell: NSTableCellView {
         ])
         sizeLabel.font = .systemFont(ofSize: 12)
         sizeLabel.alignment = .right
-        LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+        KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
         addSubview(sizeLabel)
     }
 
@@ -198,9 +198,9 @@ class FMResultFailureBaseCell: NSTableCellView {
     func refreshDisplayState(_ hight: Bool) {}
 }
 
-/// Port of LMFileMoveResultFailureCategoryCell (app row).
+/// Port of KXFileMoveResultFailureCategoryCell (app row).
 final class FMResultFailureCategoryCell: FMResultFailureBaseCell {
-    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("LMFileMoveResultFailureCategoryCell") }
+    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureCategoryCell") }
     override class var cellHeight: CGFloat { 42 }
 
     override init(frame frameRect: NSRect) {
@@ -219,9 +219,9 @@ final class FMResultFailureCategoryCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of LMFileMoveResultFailureSubCategoryCell.
+/// Port of KXFileMoveResultFailureSubCategoryCell.
 final class FMResultFailureSubCategoryCell: FMResultFailureBaseCell {
-    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("LMFileMoveResultFailureSubCategoryCell") }
+    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureSubCategoryCell") }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -239,12 +239,12 @@ final class FMResultFailureSubCategoryCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of LMFileMoveResultFailureFileCell.
+/// Port of KXFileMoveResultFailureFileCell.
 final class FMResultFailureFileCell: FMResultFailureBaseCell {
-    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("LMFileMoveResultFailureFileCell") }
+    override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureFileCell") }
 
     let showInFinderButton = NSButton()
-    let pathBarView = LMPathBarView(frame: NSRect(x: 0, y: 0, width: 299, height: 20))
+    let pathBarView = KXPathBarView(frame: NSRect(x: 0, y: 0, width: 299, height: 20))
     var resultItem: FMResultItem?
 
     override init(frame frameRect: NSRect) {
@@ -292,8 +292,8 @@ final class FMResultFailureFileCell: FMResultFailureBaseCell {
         let path = item.originPath ?? item.path ?? ""
         pathBarView.path = path
         iconView.image = NSWorkspace.shared.icon(forFile: path)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
-        LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
     }
 
     override func refreshDisplayState(_ hight: Bool) {
@@ -312,7 +312,7 @@ final class FMResultFailureFileCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of LMFileMoveResultFailureRowView (disclosure triangle at x = 932).
+/// Port of KXFileMoveResultFailureRowView (disclosure triangle at x = 932).
 final class FMResultFailureRowView: FMOutlineRowView {
     override func layoutDisclosureButton(_ button: NSButton) {
         guard button.constraints.first(where: { $0.identifier == "fmDisclosure" }) == nil else { return }
@@ -336,7 +336,7 @@ final class FMResultFailureRowView: FMOutlineRowView {
     }
 }
 
-/// Port of LMFileMoveResultViewController.
+/// Port of KXFileMoveResultViewController.
 final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate, NSOutlineViewDataSource {
     private var successView: FMResultSuccessView?
     private var outlineView: NSOutlineView?
@@ -366,7 +366,7 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
             successView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         successView.showInFinderLabelOnClickHandler = { [weak self] in self?.showTargetFileInFinder() }
-        successView.returnButtonClickHandler = { [weak self] in self?.launchLemonApp() }
+        successView.returnButtonClickHandler = { [weak self] in self?.launchKoiXCleanerApp() }
     }
 
     func showFailureView() {
@@ -398,7 +398,7 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         let manager = FMFileMoveManager.shareInstance
         let titleLabel = NSTextField(labelWithString: FML("Done"))
         titleLabel.font = .systemFont(ofSize: 32)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
 
         let detailLabel = NSTextField(labelWithString: "")
         detailLabel.font = .systemFont(ofSize: 14)
@@ -412,10 +412,10 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         showInFinderLabel.textColor = FMColorBlue
         showInFinderLabel.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(showTargetFileInFinder)))
 
-        let returnButton = LMBorderButton()
+        let returnButton = KXBorderButton()
         returnButton.title = FML("Back to Menu")
         returnButton.target = self
-        returnButton.action = #selector(launchLemonApp)
+        returnButton.action = #selector(launchKoiXCleanerApp)
         returnButton.fontSize = 20
         returnButton.font = .systemFont(ofSize: 20)
 
@@ -563,7 +563,7 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
 
     /// "Back to Menu": the original relaunched /Applications/KoiX Cleaner.app; we are that app,
     /// so bring its main window forward, then close this window.
-    @objc private func launchLemonApp() {
+    @objc private func launchKoiXCleanerApp() {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.sendAction(Selector(("showMainWindow")), to: NSApp.delegate, from: self)
         view.window?.windowController?.close()

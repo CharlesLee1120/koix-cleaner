@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of LMLocalApp / LMFileGroup / LMFileItem (LemonUninstaller). Used by the Uninstaller
+// Port of KXLocalApp / KXFileGroup / KXFileItem. Used by the Uninstaller
 // module (full app list) and by the trash watcher (leftovers of an app dropped in the Trash).
 
 /// Notification names and userInfo keys (original string values kept).
@@ -43,7 +43,7 @@ enum UNFileType: Int {
     case other
 }
 
-// MARK: - LMFileItem
+// MARK: - KXFileItem
 
 final class UNFileItem: CustomStringConvertible {
     var path: String
@@ -105,11 +105,11 @@ final class UNFileItem: CustomStringConvertible {
         case .preferencePane: suffix = "15"
         case .other: suffix = "99"
         }
-        return KXL("LMFileItem_getLMFileTypeName_1553153166_" + suffix, "TrashWatch")
+        return KXL("KXFileItem_getKXFileTypeName_1553153166_" + suffix, "TrashWatch")
     }
 }
 
-// MARK: - LMFileGroup
+// MARK: - KXFileGroup
 
 final class UNFileGroup: CustomStringConvertible {
     var fileType: UNFileType
@@ -194,7 +194,7 @@ final class UNFileGroup: CustomStringConvertible {
     }
 }
 
-// MARK: - LMLocalApp
+// MARK: - KXLocalApp
 
 final class UNLocalApp: CustomStringConvertible {
     private(set) var bundlePath: String
@@ -984,6 +984,6 @@ final class UNLocalApp: CustomStringConvertible {
         let kept = apps.enumerated().filter { !remove.contains($0.offset) }.map(\.element)
         CFPreferencesSetAppValue("persistent-apps" as CFString, kept as CFArray, dock)
         CFPreferencesAppSynchronize(dock)
-        _ = QMShellExcuteHelper.executeLaunchPath("/usr/bin/killall", arguments: ["Dock"])
+        _ = KXShellExcuteHelper.executeLaunchPath("/usr/bin/killall", arguments: ["Dock"])
     }
 }

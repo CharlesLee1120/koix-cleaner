@@ -7,11 +7,11 @@ protocol BFRowViewDelegate: AnyObject {
     var isPreviewing: Bool { get }
 }
 
-/// Port of LMBigResultTableRowView: plain background, flat selection colour and the
+/// Port of KXBigResultTableRowView: plain background, flat selection colour and the
 /// disclosure triangle moved to the right edge.
 final class BFResultTableRowView: NSTableRowView {
     weak var rowViewDelegate: BFRowViewDelegate?
-    private let selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
     private weak var disclosureButton: NSButton?
 
     override func didAddSubview(_ subview: NSView) {
@@ -32,7 +32,7 @@ final class BFResultTableRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().setFill()
+        KXAppThemeHelper.getMainBgColor().setFill()
         bounds.fill()
     }
 
@@ -42,9 +42,9 @@ final class BFResultTableRowView: NSTableRowView {
     }
 }
 
-/// Port of LMRootCellView (size range header row, 60 pt).
+/// Port of KXRootCellView (size range header row, 60 pt).
 final class BFRootCellView: NSTableCellView {
-    static let identifier = NSUserInterfaceItemIdentifier("LMRootCellView")
+    static let identifier = NSUserInterfaceItemIdentifier("KXRootCellView")
 
     let titleLabel: NSTextField
     let descLabel: NSTextField
@@ -66,7 +66,7 @@ final class BFRootCellView: NSTableCellView {
     func setCellData(_ rootItem: BFLargeOldResultRoot) {
         let table = "BigFile"
         let totalFileSizeStr = String.stringFromDiskSize(rootItem.totalSize)
-        let detail = KXLF("LMRootCellView_setCellData_NSString_1", table, rootItem.subItemArray.count, totalFileSizeStr)
+        let detail = KXLF("KXRootCellView_setCellData_NSString_1", table, rootItem.subItemArray.count, totalFileSizeStr)
         var selectedSize: UInt64 = 0
         var selectedCount = 0
         for item in rootItem.subItemArray where item.isSelected {
@@ -75,9 +75,9 @@ final class BFRootCellView: NSTableCellView {
         }
         descLabel.font = NSFontHelper.getLightSystemFont(12)
         titleLabel.stringValue = rootItem.typeName
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
         if selectedCount > 0 {
-            let preStr = KXLF("LMRootCellView_setCellData_NSString_2", table, totalFileSizeStr)
+            let preStr = KXLF("KXRootCellView_setCellData_NSString_2", table, totalFileSizeStr)
             let font = NSFontHelper.getLightSystemFont(12)
             let attributed = NSMutableAttributedString(string: preStr, attributes: [.font: font, .foregroundColor: NSColor(hex: 0x94979B)])
             attributed.append(NSAttributedString(string: String.stringFromDiskSize(selectedSize),
@@ -89,14 +89,14 @@ final class BFRootCellView: NSTableCellView {
     }
 }
 
-/// Port of LMSubItemCellView (one file row, 40 pt). Path bar and Finder button appear on hover.
+/// Port of KXSubItemCellView (one file row, 40 pt). Path bar and Finder button appear on hover.
 final class BFSubItemCellView: NSTableCellView {
-    static let identifier = NSUserInterfaceItemIdentifier("LMSubItemCellView")
+    static let identifier = NSUserInterfaceItemIdentifier("KXSubItemCellView")
 
-    let checkButton = LMCheckboxButton(frame: NSRect(x: 6, y: 13, width: 14, height: 14))
+    let checkButton = KXCheckboxButton(frame: NSRect(x: 6, y: 13, width: 14, height: 14))
     let iconView = NSImageView(frame: NSRect(x: 30, y: 9, width: 24, height: 24))
     let titleLabel: NSTextField
-    let pathBarView = LMPathBarView(frame: NSRect(x: 360, y: 10, width: 248, height: 20))
+    let pathBarView = KXPathBarView(frame: NSRect(x: 360, y: 10, width: 248, height: 20))
     let finderButton = NSButton(frame: NSRect(x: 620, y: 11, width: 18, height: 18))
     let sizeLabel: NSTextField
     private var trackingArea: NSTrackingArea?
@@ -141,13 +141,13 @@ final class BFSubItemCellView: NSTableCellView {
         finderButton.isHidden = true
         titleLabel.stringValue = FileManager.default.displayName(atPath: item.filePath)
         sizeLabel.font = NSFontHelper.getLightSystemFont(12)
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
         pathBarView.path = item.filePath
         iconView.image = item.iconImage
         checkButton.state = item.isSelected ? .on : .off
         checkButton.imageScaling = .scaleProportionallyUpOrDown
         sizeLabel.stringValue = String.stringFromDiskSize(item.fileSize)
-        LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+        KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
         finderButton.target = self
         finderButton.action = #selector(finderAction(_:))
     }

@@ -3,10 +3,6 @@
 import AppKit
 import Security
 
-// Ports of libcleaner/QMCleanUtils, LemonFileManager/LMFileAttributesTool,
-// libcleaner/QMScanFileSizeCacheManager, libcleaner/LMCleanPathAllowlist and the
-// parts of QMCoreFunction/QMDataCenter the cleaner writes.
-
 private func SCStat(_ path: String) -> stat? {
     var st = stat()
     return stat(path, &st) == 0 ? st : nil
@@ -17,7 +13,7 @@ private func SCLStat(_ path: String) -> stat? {
     return lstat(path, &st) == 0 ? st : nil
 }
 
-// MARK: - LMFileAttributesTool
+// MARK: - KXFileAttributesTool
 
 enum SCFileAttributesTool {
     private static let physicalBlock: UInt64 = 512
@@ -128,7 +124,7 @@ enum SCFileAttributesTool {
     }
 }
 
-// MARK: - QMScanFileSizeCacheManager
+// MARK: - KXScanFileSizeCacheManager
 
 final class SCScanFileSizeCacheManager {
     static let manager = SCScanFileSizeCacheManager()
@@ -162,7 +158,7 @@ final class SCScanFileSizeCacheManager {
     }
 }
 
-// MARK: - QMCleanUtils
+// MARK: - KXCleanUtils
 
 enum SCWeChatLocalCacheType {
     case none, old, v4, both
@@ -298,7 +294,7 @@ enum SCCleanUtils {
     }
 
     /// Skip KoiX Cleaner's own logs and caches.
-    static func checkQQMacMgrFile(_ path: String) -> Bool {
+    static func isKoiXCleanerFile(_ path: String) -> Bool {
         let fileName = (path as NSString).lastPathComponent
         if path.contains("/.Trash") { return false }
         if fileName == "org.koix.cleaner" || fileName == "org.koix.cleaner.monitor" || fileName == "org.koix.cleaner.lite" {
@@ -395,7 +391,7 @@ enum SCCleanUtils {
     }
 }
 
-// MARK: - LMCleanPathAllowlist
+// MARK: - KXCleanPathAllowlist
 
 /// Scan/clean path allowlist: prefixes exported from the built-in rules plus the user's
 /// home and the user's SystemTempDir root.
@@ -485,9 +481,9 @@ enum SCCleanPathAllowlist {
         droppedParents = []
         loggedEmptyAllowlist = false
         lock.unlock()
-        NSLog("lm cleaner path allowlist prefixes = %lu home = %@ temp = %@", list.count, home ?? "", tempRoot ?? "")
-        if categoryDict.isEmpty { NSLog("ERROR lm cleaner path allowlist rebuilt from empty category dict") }
-        if list.isEmpty { NSLog("ERROR lm cleaner path allowlist EMPTY after rebuild, all abs paths will be rejected") }
+        NSLog("KoiX Cleaner path allowlist prefixes = %lu home = %@ temp = %@", list.count, home ?? "", tempRoot ?? "")
+        if categoryDict.isEmpty { NSLog("ERROR KoiX Cleaner path allowlist rebuilt from empty category dict") }
+        if list.isEmpty { NSLog("ERROR KoiX Cleaner path allowlist EMPTY after rebuild, all abs paths will be rejected") }
     }
 
     static var homePrefix: String? {
@@ -523,7 +519,7 @@ enum SCCleanPathAllowlist {
         loggedEmptyAllowlist = true
         lock.unlock()
         if !logged {
-            NSLog("ERROR lm cleaner path allowlist empty, reject all abs paths (rebuildFromCategoryDict not called or failed)")
+            NSLog("ERROR KoiX Cleaner path allowlist empty, reject all abs paths (rebuildFromCategoryDict not called or failed)")
         }
     }
 
@@ -547,8 +543,8 @@ enum SCCleanPathAllowlist {
         let count = droppedParents.count
         lock.unlock()
         if shouldLog {
-            NSLog("lm cleaner drop abs path not in allowlist parent = %@ sample = %@", parent, path)
-            if count == maxDroppedParentLogs { NSLog("lm cleaner drop abs path log capped at %lu parents", maxDroppedParentLogs) }
+            NSLog("KoiX Cleaner drop abs path not in allowlist parent = %@ sample = %@", parent, path)
+            if count == maxDroppedParentLogs { NSLog("KoiX Cleaner drop abs path log capped at %lu parents", maxDroppedParentLogs) }
         }
     }
 
@@ -585,11 +581,11 @@ enum SCCleanPathAllowlist {
     }
 }
 
-// MARK: - QMDataCenter (cleaner keys only)
+// MARK: - KXDataCenter (cleaner keys only)
 
-/// The original QMDataCenter keeps its values in the "LemonConfiguration" user default.
+/// Stores smart cleaning preferences.
 enum SCDataCenter {
-    private static let saveKey = "LemonConfiguration"
+    private static let saveKey = "KoiXCleanerConfiguration"
     private static let lock = NSLock()
 
     static func object(forKey key: String) -> Any? {

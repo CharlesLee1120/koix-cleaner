@@ -1,19 +1,18 @@
 /*
  Localizable.strings
- LemonUninstaller
+ KoiX Cleaner
  
  
- Copyright © 2019 Tencent. All rights reserved.
  */
-"QMSoftwareHelp_dateDistance_showString _1" = "You've used it in 7 days";
-"QMSoftwareHelp_dateDistance_1553153166_2" = "Seldom used";
-"QMSoftwareHelp_dateDistance_1553153166_3" = "Seldom used";
-"QMSoftwareHelp_dateDistance_1553153166_4" = "You've used it in 3 months";
-"QMSoftwareHelp_dateDistance_1553153166_5" = "You've used it in 1 month";
-"QMSoftwareHelp_downloadTime_NSString_1" = "%.0f seconds left";
-"QMSoftwareHelp_downloadTime_NSString_2" = "%.0f minutes left";
-"QMSoftwareHelp_downloadTime_NSString_3" = "%.0f hours left";
-"QMSoftwareHelp_downloadTime_1553153166_4" = "More than 24 hours";
+"KXSoftwareHelp_dateDistance_showString _1" = "You've used it in 7 days";
+"KXSoftwareHelp_dateDistance_1553153166_2" = "Seldom used";
+"KXSoftwareHelp_dateDistance_1553153166_3" = "Seldom used";
+"KXSoftwareHelp_dateDistance_1553153166_4" = "You've used it in 3 months";
+"KXSoftwareHelp_dateDistance_1553153166_5" = "You've used it in 1 month";
+"KXSoftwareHelp_downloadTime_NSString_1" = "%.0f seconds left";
+"KXSoftwareHelp_downloadTime_NSString_2" = "%.0f minutes left";
+"KXSoftwareHelp_downloadTime_NSString_3" = "%.0f hours left";
+"KXSoftwareHelp_downloadTime_1553153166_4" = "More than 24 hours";
 "McUninstallViewController_initViewText_windowTitle_1" = "App uninstall";
 "McUninstallViewController_initViewText_headerButtonName_2" = "Name";
 "McUninstallViewController_initViewText_headerButtonSize_3" = "Size";
@@ -31,23 +30,23 @@
 "McUninstallDetailViewController_initViewText_selectAll_2" = "Select all";
 "McUninstallDetailViewController_initViewText_cancelBtn_3" = "Back";
 "McUninstallDetailViewController_initViewText_okBtn_4" = "Delete";
-"LMFileItem_getLMFileTypeName_1553153166_1" = "Application files";
-"LMFileItem_getLMFileTypeName_1553153166_2" = "Supporting files";
-"LMFileItem_getLMFileTypeName_1553153166_3" = "Cache files";
-"LMFileItem_getLMFileTypeName_1553153166_4" = "Preferences";
-"LMFileItem_getLMFileTypeName_1553153166_5" = "System setting files";
-"LMFileItem_getLMFileTypeName_1553153166_6" = "Crash logs";
-"LMFileItem_getLMFileTypeName_1553153166_7" = "Application logs";
-"LMFileItem_getLMFileTypeName_1553153166_8" = "Sandbox files";
-"LMFileItem_getLMFileTypeName_1553153166_9" = "Daemon items";
-"LMFileItem_getLMFileTypeName_1553153166_10" = "Login items";
-"LMFileItem_getLMFileTypeName_1553153166_11" = "Kernel extensions";
-"LMFileItem_getLMFileTypeName_1553153166_12" = "Kernel extensions";
-"LMFileItem_getLMFileTypeName_1553153166_13" = "Installers";
-"LMFileItem_getLMFileTypeName_1553153166_14" = "File System";
-"LMFileItem_getLMFileTypeName_1553153166_15" = "Preference Pane";
+"KXFileItem_getKXFileTypeName_1553153166_1" = "Application files";
+"KXFileItem_getKXFileTypeName_1553153166_2" = "Supporting files";
+"KXFileItem_getKXFileTypeName_1553153166_3" = "Cache files";
+"KXFileItem_getKXFileTypeName_1553153166_4" = "Preferences";
+"KXFileItem_getKXFileTypeName_1553153166_5" = "System setting files";
+"KXFileItem_getKXFileTypeName_1553153166_6" = "Crash logs";
+"KXFileItem_getKXFileTypeName_1553153166_7" = "Application logs";
+"KXFileItem_getKXFileTypeName_1553153166_8" = "Sandbox files";
+"KXFileItem_getKXFileTypeName_1553153166_9" = "Daemon items";
+"KXFileItem_getKXFileTypeName_1553153166_10" = "Login items";
+"KXFileItem_getKXFileTypeName_1553153166_11" = "Kernel extensions";
+"KXFileItem_getKXFileTypeName_1553153166_12" = "Kernel extensions";
+"KXFileItem_getKXFileTypeName_1553153166_13" = "Installers";
+"KXFileItem_getKXFileTypeName_1553153166_14" = "File System";
+"KXFileItem_getKXFileTypeName_1553153166_15" = "Preference Pane";
 
-"LMFileItem_getLMFileTypeName_1553153166_99" = "Other files(files in this directory will be moved to your trash)";
+"KXFileItem_getKXFileTypeName_1553153166_99" = "Other files(files in this directory will be moved to your trash)";
 
 "McTableCellView_awakeFromNib_btnRemove_1" = "Details";
 

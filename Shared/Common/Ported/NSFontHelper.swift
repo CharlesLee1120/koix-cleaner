@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMUICommon `NSFontHelper`.
+/// Port of KXUICommon `NSFontHelper`.
 final class NSFontHelper {
     static func getLightPingFangFont(_ fontsize: CGFloat) -> NSFont {
         NSFont(name: "PingFangSC-Light", size: fontsize) ?? getLightSystemFont(fontsize)

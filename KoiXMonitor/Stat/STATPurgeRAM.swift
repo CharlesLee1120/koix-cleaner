@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of QMPurgeRAM ("释放内存"). Tries the user-space methods of the original first
+/// Port of KXPurgeRAM ("释放内存"). Tries the user-space methods of the original first
 /// (touch then release a huge anonymous mapping / malloc block / zone so the kernel reclaims
 /// inactive and purgeable pages); only if all of them fail, falls back to `/usr/sbin/purge`
 /// through the administrator prompt (the original went through the root daemon).

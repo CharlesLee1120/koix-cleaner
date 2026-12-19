@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of LMBaseScan.
+/// Port of KXBaseScan.
 class FMBaseScan {
     private let cancelLock = NSLock()
     private var _cancel = false
@@ -71,7 +71,7 @@ class FMBaseScan {
               let end = shellString.range(of: "'", options: .backwards),
               end.lowerBound > start.lowerBound else { return nil }
         let query = String(shellString[start.upperBound..<end.lowerBound])
-        guard let retPath = QMShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind", arguments: ["-onlyin", path, query]),
+        guard let retPath = KXShellExcuteHelper.executeLaunchPath("/usr/bin/mdfind", arguments: ["-onlyin", path, query]),
               !retPath.isEmpty else { return nil }
         var result: [String] = []
         for resultPath in retPath.components(separatedBy: "\n") {
@@ -155,7 +155,7 @@ protocol FMWeChatScanDelegate: AnyObject {
     func weChatScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of LMWeChatScan.
+/// Port of KXWeChatScan.
 final class FMWeChatScan: FMBaseScan {
     static let weChatScanPath = "~/Library/Containers/com.tencent.xinWeChat/Data/Library/Application Support/com.tencent.xinWeChat/"
     static let weChat4ScanPath = "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files"
@@ -242,7 +242,7 @@ protocol FMWorkWeChatScanDelegate: AnyObject {
     func workWeChatScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of LMWorkWeChatScan.
+/// Port of KXWorkWeChatScan.
 final class FMWorkWeChatScan: FMBaseScan {
     static let workWeChatScanPath = "~/Library/Containers/com.tencent.WeWorkMac/Data/Documents/Profiles"
 
@@ -295,7 +295,7 @@ protocol FMQQScanDelegate: AnyObject {
     func qqScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of LMQQScan.
+/// Port of KXQQScan.
 final class FMQQScan: FMBaseScan {
     static let qqScanPath = "~/Library/Containers/com.tencent.qq/Data/Library/Caches"
     static let qqScanNewPath = "~/Library/Containers/com.tencent.qq/Data/Library/Application Support/QQ"

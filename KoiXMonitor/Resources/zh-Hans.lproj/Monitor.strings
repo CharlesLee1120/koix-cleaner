@@ -1,8 +1,7 @@
 /* 
   Localizable.strings
-  LemonMonitor
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"LEMON_LANGUAGE" = "中文";
+"KOIX_CLEANER_LANGUAGE" = "中文";

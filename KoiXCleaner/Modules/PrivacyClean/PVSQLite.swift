@@ -3,7 +3,7 @@
 import Foundation
 import SQLite3
 
-// Minimal SQLite3 wrapper replacing the FMDB calls of LemonPrivacyClean.
+// Minimal SQLite3 wrapper.
 
 private let PVSQLiteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 

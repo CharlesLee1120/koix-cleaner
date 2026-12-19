@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LemonMainWndController: the 1000×618 KoiX dashboard window.
 final class KXMainWindowController: NSWindowController, NSWindowDelegate {
     static let shared = KXMainWindowController()
     static let dockOnOffStateKey = "dock_on_off_state"

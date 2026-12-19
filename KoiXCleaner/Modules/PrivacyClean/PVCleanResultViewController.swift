@@ -7,8 +7,8 @@ final class PVCleanResultViewController: KXBaseViewController {
     var cleanNum = 0
 
     private let scanProgressCircleView = NSImageView()
-    private let cleanTitleLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
-    private let cleanSubTitleLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x515151))
+    private let cleanTitleLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
+    private let cleanSubTitleLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x515151))
 
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
@@ -36,7 +36,7 @@ final class PVCleanResultViewController: KXBaseViewController {
         cleanSubTitleLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(cleanSubTitleLabel)
 
-        let cleanButton = LMViewHelper.createNormalGreenButton(20, title: KXL("PrivacyCleanResultViewController_setupViews_cleanButton _3", "Privacy"))
+        let cleanButton = KXViewHelper.createNormalGreenButton(20, title: KXL("PrivacyCleanResultViewController_setupViews_cleanButton _3", "Privacy"))
         cleanButton.target = self
         cleanButton.action = #selector(cleanButtonClicked)
         // 148×48, centered, bottom 58

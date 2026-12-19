@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of LMFileMoveBaseCell, LMFileMoveCategoryCell, LMFileMoveSubCategoryCell, LMFileMoveResultCell
-// (the prototype cells of LMFileMoveMainVC.xib) and LMFileMoveRowView.
+// Ports of KXFileMoveBaseCell, KXFileMoveCategoryCell, KXFileMoveSubCategoryCell, KXFileMoveResultCell
+// (the prototype cells of KXFileMoveMainVC.xib) and KXFileMoveRowView.
 
 /// Non-editable label like the xib text fields.
 func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAlignment = .left,
@@ -21,17 +21,17 @@ func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAli
 func FMTitleLabel(_ text: String, size: CGFloat, alignment: NSTextAlignment = .left,
                   lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let label = FMLabel(text, font: .systemFont(ofSize: size), color: nil, alignment: alignment, lineBreak: lineBreak)
-    LMAppThemeHelper.setTitleColorForTextField(label)
+    KXAppThemeHelper.setTitleColorForTextField(label)
     return label
 }
 
-/// Port of LMFileMoveBaseCell. Cells are built at the xib prototype size (977×84) and resized by
+/// Port of KXFileMoveBaseCell. Cells are built at the xib prototype size (977×84) and resized by
 /// the outline view with the xib autoresizing masks, so the content stays pinned to the top.
 class FMFileMoveBaseCell: NSTableCellView {
     static let prototypeSize = NSSize(width: 977, height: 84)
 
     let container = NSView()
-    let checkButton = LMCheckboxButton(frame: .zero)
+    let checkButton = KXCheckboxButton(frame: .zero)
     let iconView = NSImageView()
     let titleLabel = FMTitleLabel("", size: 12, lineBreak: .byTruncatingTail)
     let sizeLabel = FMTitleLabel("", size: 12, alignment: .right)
@@ -68,7 +68,7 @@ class FMFileMoveBaseCell: NSTableCellView {
             if !(item is FMResultItem) {
                 sizeStr = String(format: FML("Total %@"), sizeStr)
             }
-            sizeLabel.textColor = LMAppThemeHelper.getTitleColor()
+            sizeLabel.textColor = KXAppThemeHelper.getTitleColor()
         }
         sizeLabel.stringValue = sizeStr
     }
@@ -102,7 +102,7 @@ class FMFileMoveBaseCell: NSTableCellView {
     func refreshDisplayState(_ hight: Bool) {}
 }
 
-/// Port of LMFileMoveCategoryCell (app row: WeChat / WeCom / QQ).
+/// Port of KXFileMoveCategoryCell (app row: WeChat / WeCom / QQ).
 final class FMFileMoveCategoryCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveCategoryCellView")
     let descLabel = FMLabel("", font: .systemFont(ofSize: 12), color: NSColor(srgbRed: 0.596, green: 0.604, blue: 0.620, alpha: 1))
@@ -136,7 +136,7 @@ final class FMFileMoveCategoryCell: FMFileMoveBaseCell {
     }
 }
 
-/// Port of LMFileMoveSubCategoryCell (documents / images / videos, before or within 90 days).
+/// Port of KXFileMoveSubCategoryCell (documents / images / videos, before or within 90 days).
 final class FMFileMoveSubCategoryCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveSubCategoryCellView")
 
@@ -159,10 +159,10 @@ final class FMFileMoveSubCategoryCell: FMFileMoveBaseCell {
     }
 }
 
-/// Port of LMFileMoveResultCell (one folder; path bar and Finder button on hover).
+/// Port of KXFileMoveResultCell (one folder; path bar and Finder button on hover).
 final class FMFileMoveResultCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveResultCellView")
-    let pathBarView = LMPathBarView(frame: NSRect(x: 210, y: 8, width: 299, height: 20))
+    let pathBarView = KXPathBarView(frame: NSRect(x: 210, y: 8, width: 299, height: 20))
     let showInFinderButton = NSButton(frame: NSRect(x: 190, y: 10, width: 16, height: 16))
     var resultItem: FMResultItem?
 
@@ -201,8 +201,8 @@ final class FMFileMoveResultCell: FMFileMoveBaseCell {
         pathBarView.path = path
         checkButton.state = item.selecteState == .on ? .on : .off
         iconView.image = image
-        LMAppThemeHelper.setTitleColorForTextField(titleLabel)
-        LMAppThemeHelper.setTitleColorForTextField(sizeLabel)
+        KXAppThemeHelper.setTitleColorForTextField(titleLabel)
+        KXAppThemeHelper.setTitleColorForTextField(sizeLabel)
     }
 
     override func refreshDisplayState(_ hight: Bool) {
@@ -221,10 +221,10 @@ final class FMFileMoveResultCell: FMFileMoveBaseCell {
     }
 }
 
-/// Shared behaviour of LMFileMoveRowView / LMFileMoveResultFailureRowView: theme background and
+/// Shared behaviour of KXFileMoveRowView / KXFileMoveResultFailureRowView: theme background and
 /// selection, the disclosure triangle restyled and kept above the cell.
 class FMOutlineRowView: NSTableRowView {
-    private let selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
     /// Positions the disclosure button; override per table.
     func layoutDisclosureButton(_ button: NSButton) {}
@@ -250,7 +250,7 @@ class FMOutlineRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().set()
+        KXAppThemeHelper.getMainBgColor().set()
         NSBezierPath(rect: bounds).fill()
     }
 
@@ -260,7 +260,7 @@ class FMOutlineRowView: NSTableRowView {
     }
 }
 
-/// Port of LMFileMoveRowView.
+/// Port of KXFileMoveRowView.
 final class FMFileMoveRowView: FMOutlineRowView {
     override func layoutDisclosureButton(_ button: NSButton) {
         guard button.constraints.first(where: { $0.identifier == "fmDisclosure" }) == nil else { return }

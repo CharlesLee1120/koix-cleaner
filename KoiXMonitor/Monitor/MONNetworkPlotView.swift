@@ -3,7 +3,7 @@
 import AppKit
 import QuartzCore
 
-/// Port of QMValueHistory: a bounded list of (value, date) samples. Observers are told about
+/// Port of KXValueHistory: a bounded list of (value, date) samples. Observers are told about
 /// each insertion (the original used KVO on "items").
 final class MONValueHistory {
     struct Item {
@@ -44,7 +44,7 @@ final class MONValueHistory {
 
 typealias MONPointType = UInt64
 
-/// Port of QMNetworkPlotView: an area chart of the last 32 network speed samples. The inner
+/// Port of KXNetworkPlotView: an area chart of the last 32 network speed samples. The inner
 /// content view is 31/30 wide and offset left so each new point slides in.
 final class MONNetworkPlotView: NSView {
     private let contentView: MONNetworkPlotContentView

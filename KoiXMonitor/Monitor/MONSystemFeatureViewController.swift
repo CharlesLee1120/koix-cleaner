@@ -7,7 +7,7 @@ protocol MONToolConfigureDelegate: AnyObject {
     func showHardwareWindow()
 }
 
-/// Port of LMSystemFeatureViewController: the "系统功能" tab (CPU temperature, fan, disk usage,
+/// Port of KXSystemFeatureViewController: the "系统功能" tab (CPU temperature, fan, disk usage,
 /// network speed chart and the privacy protection cards). 340 x 330, non-flipped.
 final class MONSystemFeatureViewController: NSViewController {
     weak var delegate: MONToolConfigureDelegate?
@@ -92,7 +92,7 @@ final class MONSystemFeatureViewController: NSViewController {
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(divideView)
+        KXAppThemeHelper.setDivideLineColorFor(divideView)
     }
 
     deinit {
@@ -229,7 +229,7 @@ final class MONSystemFeatureViewController: NSViewController {
     private func receivedTempCpuInfoChanged(_ note: Notification) {
         let temp = ((note.object as? [String: Any])?["CpuTemp"] as? NSNumber)?.doubleValue ?? 0
         DispatchQueue.main.async {
-            self.cpuTemperatureText.textColor = temp < 70 ? LMAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
+            self.cpuTemperatureText.textColor = temp < 70 ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
             // Some chips return bogus values: show "--".
             self.cpuTemperatureText.stringValue = temp < 10 ? "--°C" : "\(Int(temp))°C"
         }
@@ -244,7 +244,7 @@ final class MONSystemFeatureViewController: NSViewController {
             }
         }
         DispatchQueue.main.async {
-            self.fanSpeedText.textColor = fanSpeed < 3000 ? LMAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
+            self.fanSpeedText.textColor = fanSpeed < 3000 ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
             self.fanSpeedText.stringValue = "\(Int(fanSpeed)) R"
         }
     }
@@ -254,36 +254,36 @@ final class MONSystemFeatureViewController: NSViewController {
     private func setupNetworkInfoView() {
         let diskContainerView = NSView()
         view.monAdd(diskContainerView)
-        let diskImageView = LMViewHelper.createNormalImageView()
+        let diskImageView = KXViewHelper.createNormalImageView()
         diskImageView.image = NSImage(named: "maindisk")
         diskContainerView.monAdd(diskImageView)
-        diskSizeLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        diskSizeLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         diskContainerView.monAdd(diskSizeLabel)
-        let diskButton = LMViewHelper.createNormalTextButton(12, title: MONL("硬件详情"), textColor: NSColor(hex: 0x1A83F7))
+        let diskButton = KXViewHelper.createNormalTextButton(12, title: MONL("硬件详情"), textColor: NSColor(hex: 0x1A83F7))
         diskButton.target = self
         diskButton.action = #selector(clickDiskCheckButton)
         diskContainerView.monAdd(diskButton)
 
         let infoContainerView = NSView()
         view.monAdd(infoContainerView)
-        let iconImageView = LMViewHelper.createNormalImageView()
-        iconImageView.image = NSImage(named: "lemon_network_info")
+        let iconImageView = KXViewHelper.createNormalImageView()
+        iconImageView.image = NSImage(named: "koix_cleaner_network_info")
         infoContainerView.monAdd(iconImageView)
-        let upSpeedImageView = LMViewHelper.createNormalImageView()
+        let upSpeedImageView = KXViewHelper.createNormalImageView()
         upSpeedImageView.image = NSImage(named: "float_arrow_up")
         infoContainerView.monAdd(upSpeedImageView)
-        let downSpeedImageView = LMViewHelper.createNormalImageView()
+        let downSpeedImageView = KXViewHelper.createNormalImageView()
         downSpeedImageView.image = NSImage(named: "float_arrow_down")
         infoContainerView.monAdd(downSpeedImageView)
 
-        upSpeedLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        upSpeedLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         infoContainerView.monAdd(upSpeedLabel)
-        upSpeedKbLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
+        upSpeedKbLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
         upSpeedKbLabel.stringValue = "KB/s"
         infoContainerView.monAdd(upSpeedKbLabel)
-        downSpeedLabel = LMViewHelper.createNormalLabel(14, fontColor: LMAppThemeHelper.getTitleColor())
+        downSpeedLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
         infoContainerView.monAdd(downSpeedLabel)
-        downSpeedKbLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
+        downSpeedKbLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
         downSpeedKbLabel.stringValue = "KB/s"
         infoContainerView.monAdd(downSpeedKbLabel)
 
@@ -377,26 +377,26 @@ final class MONSystemFeatureViewController: NSViewController {
         let cpuColumn = NSView()
         cpuColumn.wantsLayer = true
         containerView.monAdd(cpuColumn)
-        cpuTemperatureText = LMViewHelper.createNormalLabel(20, fontColor: LMAppThemeHelper.getTitleColor(), fonttype: .regular)
+        cpuTemperatureText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor(), fonttype: .regular)
         cpuTemperatureText.stringValue = "30°C"
-        let cpuText = LMViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
+        let cpuText = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
         cpuText.stringValue = MONL("CPU温度")
         column(value: cpuTemperatureText, caption: cpuText, in: cpuColumn)
 
         let fanColumn = NSView()
         fanColumn.wantsLayer = true
         containerView.monAdd(fanColumn)
-        fanSpeedText = LMViewHelper.createNormalLabel(20, fontColor: LMAppThemeHelper.getTitleColor(), fonttype: .regular)
+        fanSpeedText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor(), fonttype: .regular)
         fanSpeedText.stringValue = "30 R"
-        let fanText = LMViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
+        let fanText = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
         fanText.stringValue = MONL("风扇转速")
         column(value: fanSpeedText, caption: fanText, in: fanColumn)
 
         let diskColumn = NSView()
         containerView.monAdd(diskColumn)
-        diskUsageText = LMViewHelper.createNormalLabel(20, fontColor: LMAppThemeHelper.getTitleColor())
+        diskUsageText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
         diskUsageText.font = NSFontHelper.getRegularSystemFont(20)
-        let diskInfoLabel = LMViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B))
+        let diskInfoLabel = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B))
         diskInfoLabel.font = NSFontHelper.getLightSystemFont(12)
         diskInfoLabel.stringValue = MONL("磁盘占用")
         column(value: diskUsageText, caption: diskInfoLabel, in: diskColumn)
@@ -442,10 +442,10 @@ final class MONSystemFeatureViewController: NSViewController {
             owlContainerView.monAdd(card)
             return card
         }
-        cameraComponentView = make(.video, "摄像头隐私保护", "lemon_camera_down", "lemon_camera_normal")
-        audioComponentView = make(.audio, "系统音频隐私保护", "lemon_microphone", "lemon_microphone_gray")
-        screenComponentView = make(.screen, "屏幕信息保护", "lemon_screen", "lemon_screen_gray")
-        automaticComponentView = make(.automatic, "自动操作提示", "lemon_automatic", "lemon_automatic_gray")
+        cameraComponentView = make(.video, "摄像头隐私保护", "koix_cleaner_camera_down", "koix_cleaner_camera_normal")
+        audioComponentView = make(.audio, "系统音频隐私保护", "koix_cleaner_microphone", "koix_cleaner_microphone_gray")
+        screenComponentView = make(.screen, "屏幕信息保护", "koix_cleaner_screen", "koix_cleaner_screen_gray")
+        automaticComponentView = make(.automatic, "自动操作提示", "koix_cleaner_automatic", "koix_cleaner_automatic_gray")
 
         // "一键开启" banner.
         let guideType = MONOwlBridge.guideViewShowType

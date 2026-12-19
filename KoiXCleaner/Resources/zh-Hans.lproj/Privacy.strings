@@ -1,9 +1,8 @@
 /* 
   Localizable.strings
-  LemonPrivacyClean
+  KoiX Cleaner
 
   
-  Copyright © 2019 tencent. All rights reserved.
 */
 "RunningAppPopViewController_setupViews_killAllButton _1" = "全部退出";
 "RunningAppPopViewController_setupViews_cancelButton_2" = "取消";

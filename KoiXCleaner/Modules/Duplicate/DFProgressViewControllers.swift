@@ -9,7 +9,7 @@ private func DFPin(_ view: NSView, in host: NSView, _ constraints: [NSLayoutCons
     NSLayoutConstraint.activate(constraints)
 }
 
-/// Port of LMDuplicateScanViewController: runs the scan and shows its progress.
+/// Port of KXDuplicateScanViewController: runs the scan and shows its progress.
 final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate {
     private let table = "Duplicate"
     var pathArray: [String] = []
@@ -22,7 +22,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     private var lastUpdateTime: CFAbsoluteTime = 0
     private var scanStartTime: CFAbsoluteTime = 0
 
-    private let scanProgressView = QMProgressView(frame: NSRect(x: 61, y: 192, width: 300, height: 5))
+    private let scanProgressView = KXProgressView(frame: NSRect(x: 61, y: 192, width: 300, height: 5))
     private let scanProgressCircleView = NSImageView()
     private var scanProgressTextField: NSTextField!
     private var scanProgressDotTextField: NSTextField!
@@ -41,15 +41,15 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     }
 
     private func setupTextViews() {
-        let titleLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
-        titleLabel.stringValue = KXL("LMDuplicateScanViewController_setupTextViews_titleLabel_1", table)
-        scanProgressTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        let titleLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
+        titleLabel.stringValue = KXL("KXDuplicateScanViewController_setupTextViews_titleLabel_1", table)
+        scanProgressTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
         scanProgressTextField.font = NSFontHelper.getLightSystemFont(12)
         scanProgressTextField.lineBreakMode = .byTruncatingMiddle
-        scanProgressDotTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        scanProgressDotTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
         scanProgressDotTextField.font = NSFontHelper.getLightSystemFont(12)
-        let cancelButton = LMBorderButton()
-        cancelButton.title = KXL("LMDuplicateScanViewController_setupTextViews_cancelButton_2", table)
+        let cancelButton = KXBorderButton()
+        cancelButton.title = KXL("KXDuplicateScanViewController_setupTextViews_cancelButton_2", table)
         cancelButton.target = self
         cancelButton.action = #selector(cancelButtonClick)
         cancelButton.font = .systemFont(ofSize: 12)
@@ -115,7 +115,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
 
     @discardableResult
     func progressRate(_ value: Float, progressStr path: String?) -> Bool {
-        let comparing = KXL("LMDuplicateScanViewController_progressRate_1553072147_1", table)
+        let comparing = KXL("KXDuplicateScanViewController_progressRate_1553072147_1", table)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             if let path {
@@ -181,10 +181,10 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     func cancelScan() -> Bool { interrupt }
 }
 
-/// Port of LMDuplicateFileNotFoundViewController.
+/// Port of KXDuplicateFileNotFoundViewController.
 final class DFNotFoundViewController: DFBaseViewController {
     var isScanCancel = false
-    private let descLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
+    private let descLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
 
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
@@ -195,7 +195,7 @@ final class DFNotFoundViewController: DFBaseViewController {
         super.viewDidLoad()
         let imageView = NSImageView()
         imageView.image = NSImage(named: "duplicate_main")
-        let button = LMViewHelper.createNormalGreenButton(20, title: KXL("LMDuplicateFileNotFoundViewController_initView_button _1", "Duplicate"))
+        let button = KXViewHelper.createNormalGreenButton(20, title: KXL("KXDuplicateFileNotFoundViewController_initView_button _1", "Duplicate"))
         button.target = self
         button.action = #selector(turnToSelectFileController)
         DFPin(imageView, in: view, [
@@ -224,8 +224,8 @@ final class DFNotFoundViewController: DFBaseViewController {
 
     private func updateText() {
         descLabel.stringValue = isScanCancel
-            ? KXL("LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1", "Duplicate")
-            : KXL("LMDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2", "Duplicate")
+            ? KXL("KXDuplicateFileNotFoundViewController_viewWillAppear_descLabel_1", "Duplicate")
+            : KXL("KXDuplicateFileNotFoundViewController_viewWillAppear_descLabel_2", "Duplicate")
     }
 
     @objc private func turnToSelectFileController() {
@@ -233,10 +233,10 @@ final class DFNotFoundViewController: DFBaseViewController {
     }
 }
 
-/// Port of LMDuplicateCleanViewController: Trash progress.
+/// Port of KXDuplicateCleanViewController: Trash progress.
 final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     private let table = "Duplicate"
-    private let cleanProgressView = QMProgressView(frame: NSRect(x: 61, y: 192, width: 300, height: 5))
+    private let cleanProgressView = KXProgressView(frame: NSRect(x: 61, y: 192, width: 300, height: 5))
     private let cleanProgressCircleView = NSImageView()
     private var cleanProgressTextField: NSTextField!
 
@@ -252,13 +252,13 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     }
 
     private func setupTextViews() {
-        let titleLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
-        titleLabel.stringValue = KXL("LMDuplicateCleanViewController_setupTextViews_titleLabel_1", table)
-        cleanProgressTextField = LMViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
+        let titleLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
+        titleLabel.stringValue = KXL("KXDuplicateCleanViewController_setupTextViews_titleLabel_1", table)
+        cleanProgressTextField = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
         cleanProgressTextField.font = NSFontHelper.getLightSystemFont(12)
         cleanProgressTextField.lineBreakMode = .byTruncatingMiddle
-        let cancelButton = LMBorderButton()
-        cancelButton.title = KXL("LMDuplicateScanViewController_setupTextViews_cancelButton_2", table)
+        let cancelButton = KXBorderButton()
+        cancelButton.title = KXL("KXDuplicateScanViewController_setupTextViews_cancelButton_2", table)
         cancelButton.target = self
         cancelButton.action = #selector(cancelButtonClick)
         cancelButton.font = .systemFont(ofSize: 12)
@@ -326,7 +326,7 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     }
 }
 
-/// Port of LMDuplicateCleanResultViewController.
+/// Port of KXDuplicateCleanResultViewController.
 final class DFCleanResultViewController: DFBaseViewController {
     private let table = "Duplicate"
     var cleanSize: Double = 0
@@ -343,11 +343,11 @@ final class DFCleanResultViewController: DFBaseViewController {
         super.viewDidLoad()
         imageView.image = NSImage(named: "icon_duplicate_clean_complete")
         imageView.imageScaling = .scaleProportionallyUpOrDown
-        cleanTitleLabel = LMViewHelper.createNormalLabel(32, fontColor: LMAppThemeHelper.getTitleColor())
-        cleanTitleLabel.stringValue = KXL("LMDuplicateCleanResultViewController_initView_cleanTitleLabel_1", table)
-        cleanSubTitleLabel = LMViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979b), fonttype: .light)
-        cleanSubTitleLabel.stringValue = KXL("LMDuplicateCleanResultViewController_initView_cleanSubTitleLabel_2", table)
-        let cleanButton = LMViewHelper.createNormalGreenButton(20, title: KXL("LMDuplicateCleanResultViewController_initView_cleanButton _3", table))
+        cleanTitleLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
+        cleanTitleLabel.stringValue = KXL("KXDuplicateCleanResultViewController_initView_cleanTitleLabel_1", table)
+        cleanSubTitleLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979b), fonttype: .light)
+        cleanSubTitleLabel.stringValue = KXL("KXDuplicateCleanResultViewController_initView_cleanSubTitleLabel_2", table)
+        let cleanButton = KXViewHelper.createNormalGreenButton(20, title: KXL("KXDuplicateCleanResultViewController_initView_cleanButton _3", table))
         cleanButton.target = self
         cleanButton.action = #selector(turnToSelectFileController)
         DFPin(imageView, in: view, [
@@ -381,7 +381,7 @@ final class DFCleanResultViewController: DFBaseViewController {
     private func updateText() {
         if cleanSize > 0 {
             let numberString = DFSizeHelper.getFileSizeStringBySize(cleanSize)
-            let totalString = KXLF("LMDuplicateCleanResultViewController_viewWillAppear_NSString_1", table, numberString)
+            let totalString = KXLF("KXDuplicateCleanResultViewController_viewWillAppear_NSString_1", table, numberString)
             let attributed = NSMutableAttributedString(string: totalString, attributes: [
                 .foregroundColor: NSColor(hex: 0x94979B), .font: NSFontHelper.getLightSystemFont(14),
             ])
@@ -389,7 +389,7 @@ final class DFCleanResultViewController: DFBaseViewController {
                                      range: NSRange(location: 0, length: (numberString as NSString).length))
             cleanSubTitleLabel.attributedStringValue = attributed
         } else {
-            cleanSubTitleLabel.stringValue = KXL("LMDuplicateCleanResultViewController_viewWillAppear_cleanSubTitleLabel_2", table)
+            cleanSubTitleLabel.stringValue = KXL("KXDuplicateCleanResultViewController_viewWillAppear_cleanSubTitleLabel_2", table)
         }
     }
 

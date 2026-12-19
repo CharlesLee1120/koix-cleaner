@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of LMPreferenceMaskView: covers the options while the status bar is disabled.
+/// Port of KXPreferenceMaskView: covers the options while the status bar is disabled.
 final class PREFMaskView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -18,7 +18,7 @@ final class PREFMaskView: NSView {
     }
 
     private func updateBackgroundColor() {
-        layer?.backgroundColor = (LMAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : NSColor.white).cgColor
+        layer?.backgroundColor = (KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : NSColor.white).cgColor
     }
 
     override func mouseDown(with event: NSEvent) {}
@@ -27,7 +27,7 @@ final class PREFMaskView: NSView {
     override func rightMouseUp(with event: NSEvent) {}
 }
 
-/// Port of LMPreferenceStatusBarViewController ("状态栏" tab).
+/// Port of KXPreferenceStatusBarViewController ("状态栏" tab).
 final class PREFStatusBarViewController: KXBaseViewController {
     /// Original distributed notification the monitor listened to.
     static let statusChangedNotification = "StatusChangedNotification"
@@ -65,7 +65,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         let cView: NSView = view
 
         // 打开主界面时显示状态栏
-        let showText = PREFLabel(KXL("打开主界面时显示状态栏", "Main"), .systemFont(ofSize: 14), LMAppThemeHelper.getTitleColor())
+        let showText = PREFLabel(KXL("打开主界面时显示状态栏", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
         let visibilitySwitch = COSwitch()
         statusBarVisibilitySwitch = visibilitySwitch
         visibilitySwitch.updateSwitchState(myStatusType & KXStatusType.global != 0)
@@ -96,7 +96,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         }
 
         // 开机时显示状态栏
-        let bootText = PREFLabel(KXL("开机时显示状态栏", "Main"), .systemFont(ofSize: 14), LMAppThemeHelper.getTitleColor())
+        let bootText = PREFLabel(KXL("开机时显示状态栏", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
         let bootSwitch = COSwitch()
         bootMonitorSwitch = bootSwitch
         bootSwitch.updateSwitchState(myStatusType & KXStatusType.bootShow != 0)
@@ -127,7 +127,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         }
 
         // 启用状态栏 总开关
-        let useText = PREFLabel(KXL("启用状态栏", "Main"), .boldSystemFont(ofSize: 14), LMAppThemeHelper.getTitleColor())
+        let useText = PREFLabel(KXL("启用状态栏", "Main"), .boldSystemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
         let useSwitch = COSwitch()
         useStatusBarSwitch = useSwitch
         useSwitch.updateSwitchState(myStatusType & KXStatusType.use != 0)
@@ -154,7 +154,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         }
 
         // 状态栏图标显示
-        let monitorTitle = PREFLabel(KXL("状态栏展示信息设置", "Main"), .systemFont(ofSize: 14), LMAppThemeHelper.getTitleColor())
+        let monitorTitle = PREFLabel(KXL("状态栏展示信息设置", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
         let monitorImageView = NSImageView()
         monitorImageView.image = NSImage(named: KXLanguage.isChinese ? "navigation_bar_pattern_ch" : "navigation_bar_pattern_en")
         let warning = PREFLabel(KXL("请至少选择一项", "Main"), .systemFont(ofSize: 12), NSColor(hex: 0x94979B))
@@ -255,11 +255,11 @@ final class PREFStatusBarViewController: KXBaseViewController {
         logo.image = NSImage(named: imageName)
 
         let tips = NSTextField.labelWithStringCompat(title)
-        tips.textColor = LMAppThemeHelper.getTitleColor()
+        tips.textColor = KXAppThemeHelper.getTitleColor()
         tips.alignment = .center
         tips.maximumNumberOfLines = 2
 
-        let checked = LMCheckboxButton()
+        let checked = KXCheckboxButton()
         checked.setButtonType(.switch)
         checked.allowsMixedState = false
         checked.isBordered = false

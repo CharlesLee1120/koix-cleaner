@@ -3,10 +3,10 @@
 import AppKit
 import Security
 
-// Helpers used by the leftover scanner (UNLocalApp). Ports of LMSearchPath,
-// LMPredefinedScaned, PkgUninstallManager/Provider/FileNode, LMUninstallXMLParseManager,
-// LMASRecentProjectsXMLParse, LMTrashCodeSign, LMTrashAppIdentity, LMUninstallTrustLevel and
-// QMCoreFunction's LoginItemManager. Shared by the Uninstaller module and the trash watcher.
+// Helpers used by the leftover scanner (UNLocalApp). Ports of KXSearchPath,
+// KXPredefinedScaned, PkgUninstallManager/Provider/FileNode, KXUninstallXMLParseManager,
+// KXASRecentProjectsXMLParse, KXTrashCodeSign, KXTrashAppIdentity, KXUninstallTrustLevel and
+// KXCoreFunction's LoginItemManager. Shared by the Uninstaller module and the trash watcher.
 
 // MARK: - Small path / string helpers
 
@@ -47,7 +47,7 @@ enum UNPath {
     }
 }
 
-/// Port of LMUninstallTrustLevel.h: only /Applications is a trusted location.
+/// Port of KXUninstallTrustLevel.h: only /Applications is a trusted location.
 func UNUninstallPathIsTrusted(_ path: String?) -> Bool {
     guard let path, !path.isEmpty else { return false }
     return path.hasPrefix("/Applications/")
@@ -59,7 +59,7 @@ func UNUninstallMergeKey(_ bundleID: String, _ bundlePath: String?) -> String {
     "\(UNUninstallPathIsTrusted(bundlePath) ? "T" : "U"):\(bundleID)"
 }
 
-// MARK: - LMSearchPath
+// MARK: - KXSearchPath
 
 enum UNSearchPath {
     static var supportPaths: [String] { ["/Library/Application Support", UNPath.expand("~/Library/Application Support")] }
@@ -82,9 +82,9 @@ enum UNSearchPath {
     }
 }
 
-// MARK: - LMPredefinedScaned
+// MARK: - KXPredefinedScaned
 
-/// Port of LMPredefinedScaned (brew "zap"/"uninstall" style rules). As in the original, no rule
+/// Port of KXPredefinedScaned (brew "zap"/"uninstall" style rules). As in the original, no rule
 /// file is ever loaded (`_curAppSettings` stays nil), so every scan returns an empty list; the
 /// matching algorithm is kept for completeness.
 final class UNPredefinedScanner {
@@ -245,7 +245,7 @@ final class UNPkgUninstallManager {
 
     /// `pkgutil --pkgs`, once per full scan.
     static func searchAllPkgList() {
-        guard let result = QMShellExcuteHelper.excuteCmd("pkgutil --pkgs") else { return }
+        guard let result = KXShellExcuteHelper.excuteCmd("pkgutil --pkgs") else { return }
         var notSystem: [String] = []
         var success = false
         for item in result.components(separatedBy: "\n") {
@@ -296,7 +296,7 @@ final class UNPkgUninstallProvider {
     /// Port of get_pkg_path.sh: "<volume><location>/" with duplicate slashes collapsed.
     private func pkgPrefix() -> String? {
         if let prefixPath { return prefixPath }
-        guard let info = QMShellExcuteHelper.executeLaunchPath("/usr/sbin/pkgutil", arguments: ["--pkg-info", pkgBundleId]) else { return nil }
+        guard let info = KXShellExcuteHelper.executeLaunchPath("/usr/sbin/pkgutil", arguments: ["--pkg-info", pkgBundleId]) else { return nil }
         func field(_ key: String) -> String {
             for line in info.components(separatedBy: "\n") where line.contains(key) {
                 let parts = line.components(separatedBy: " ")
@@ -313,7 +313,7 @@ final class UNPkgUninstallProvider {
 
     private func pkgListing(_ arguments: [String]) -> [String]? {
         guard let prefix = pkgPrefix() else { return nil }
-        let out = QMShellExcuteHelper.executeLaunchPath("/usr/sbin/pkgutil", arguments: arguments + [pkgBundleId]) ?? ""
+        let out = KXShellExcuteHelper.executeLaunchPath("/usr/sbin/pkgutil", arguments: arguments + [pkgBundleId]) ?? ""
         return out.components(separatedBy: "\n").filter { !$0.isEmpty }.map { UNPath.join(prefix, $0) }
     }
 
@@ -433,7 +433,7 @@ final class UNPkgUninstallProvider {
     func scanOthers() -> [String] { categories[.other] ?? [] }
 }
 
-// MARK: - uninstall.xml rules (LMUninstallXMLParseManager / LMUninstallItem)
+// MARK: - uninstall.xml rules (KXUninstallXMLParseManager / KXUninstallItem)
 
 final class UNUninstallRule {
     var bundleId: String?
@@ -491,7 +491,7 @@ final class UNUninstallXMLParseManager: NSObject, XMLParserDelegate {
     }
 }
 
-// MARK: - Android Studio recentProjects.xml (LMASRecentProjectsXMLParse)
+// MARK: - Android Studio recentProjects.xml (KXASRecentProjectsXMLParse)
 
 final class UNASRecentProjectsXMLParser: NSObject, XMLParserDelegate {
     private var paths: [String] = []
@@ -546,7 +546,7 @@ final class UNASRecentProjectsXMLParser: NSObject, XMLParserDelegate {
     }
 }
 
-// MARK: - LMTrashCodeSign
+// MARK: - KXTrashCodeSign
 
 enum UNTrashCodeSign {
     /// Team ID only, no validity check (DEBUG is not exempt either).
@@ -563,7 +563,7 @@ enum UNTrashCodeSign {
     }
 }
 
-// MARK: - LMTrashAppIdentity / LMTrashInstalledMatch
+// MARK: - KXTrashAppIdentity / KXTrashInstalledMatch
 
 final class UNTrashAppIdentity {
     var bundleID: String?
@@ -631,7 +631,7 @@ enum UNTrashInstalledMatch {
     }
 }
 
-// MARK: - QMCoreFunction LoginItemManager (LSSharedFileList session login items)
+// MARK: - KXCoreFunction LoginItemManager (LSSharedFileList session login items)
 
 final class UNLoginItem {
     var displayName = ""

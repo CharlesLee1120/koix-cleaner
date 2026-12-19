@@ -80,7 +80,7 @@ final class OWLManager: NSObject {
         !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty
     }
 
-    var isLemonRunning: Bool {
+    var isKoiXCleanerRunning: Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.mainBundleID).isEmpty
     }
 

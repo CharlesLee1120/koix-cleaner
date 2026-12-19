@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of QMSoftwareHelp (dateDistance / getVersionOfBundlePath).
+/// Port of KXSoftwareHelp (dateDistance / getVersionOfBundlePath).
 enum UNSoftwareHelp {
     static func dateDistance(_ date: Date?) -> String {
-        guard let date else { return UNString("QMSoftwareHelp_dateDistance_1553153166_2") }
+        guard let date else { return UNString("KXSoftwareHelp_dateDistance_1553153166_2") }
         let interval = date.timeIntervalSinceNow
-        if interval < -90 * 24 * 60 * 60 { return UNString("QMSoftwareHelp_dateDistance_1553153166_3") }
-        if interval < -30 * 24 * 60 * 60 { return UNString("QMSoftwareHelp_dateDistance_1553153166_4") }
-        if interval < -7 * 24 * 60 * 60 { return UNString("QMSoftwareHelp_dateDistance_1553153166_5") }
-        return UNString("QMSoftwareHelp_dateDistance_showString _1")
+        if interval < -90 * 24 * 60 * 60 { return UNString("KXSoftwareHelp_dateDistance_1553153166_3") }
+        if interval < -30 * 24 * 60 * 60 { return UNString("KXSoftwareHelp_dateDistance_1553153166_4") }
+        if interval < -7 * 24 * 60 * 60 { return UNString("KXSoftwareHelp_dateDistance_1553153166_5") }
+        return UNString("KXSoftwareHelp_dateDistance_showString _1")
     }
 
     static func versionOfBundle(atPath path: String) -> String? {
@@ -21,7 +21,7 @@ enum UNSoftwareHelp {
     }
 }
 
-/// Port of LMVerticalTextFieldCell: vertically centered title.
+/// Port of KXVerticalTextFieldCell: vertically centered title.
 final class UNVerticalTextFieldCell: NSTextFieldCell {
     override func titleRect(forBounds rect: NSRect) -> NSRect {
         let height = attributedStringValue.size().height
@@ -36,9 +36,9 @@ final class UNVerticalTextFieldCell: NSTextFieldCell {
     }
 }
 
-/// Port of LMOutlineRowView: full-width cells, disclosure triangle on the right, hover highlight.
+/// Port of KXOutlineRowView: full-width cells, disclosure triangle on the right, hover highlight.
 final class UNOutlineRowView: NSTableRowView {
-    private let selectedColor = LMAppThemeHelper.getTableViewRowSelectedColor()
+    private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
     override func didAddSubview(_ subview: NSView) {
         super.didAddSubview(subview)
@@ -62,7 +62,7 @@ final class UNOutlineRowView: NSTableRowView {
     }
 
     override func drawBackground(in dirtyRect: NSRect) {
-        LMAppThemeHelper.getMainBgColor().set()
+        KXAppThemeHelper.getMainBgColor().set()
         bounds.fill()
     }
 
@@ -75,7 +75,7 @@ final class UNOutlineRowView: NSTableRowView {
 /// Port of McDetailOutlineGroupCellView (700×46).
 final class UNDetailGroupCellView: NSTableCellView {
     let groupName = NSTextField(labelWithString: "")
-    let checkButton = LMCheckboxButton(frame: NSRect(x: 0, y: 16, width: 14, height: 14))
+    let checkButton = KXCheckboxButton(frame: NSRect(x: 0, y: 16, width: 14, height: 14))
 
     override init(frame frameRect: NSRect) {
         super.init(frame: NSRect(x: 0, y: 0, width: 700, height: 46))
@@ -99,12 +99,12 @@ final class UNDetailGroupCellView: NSTableCellView {
 
 /// Port of McDetailOutlineItemCellView (700×36): path bar and Finder button appear on hover.
 final class UNDetailItemCellView: NSTableCellView {
-    let checkButton = LMCheckboxButton(frame: NSRect(x: 30, y: 11, width: 14, height: 14))
+    let checkButton = KXCheckboxButton(frame: NSRect(x: 30, y: 11, width: 14, height: 14))
     let icon = NSImageView(frame: NSRect(x: 60, y: 5, width: 20, height: 24))
     let textFileName = NSTextField(labelWithString: "")
     let textVersion = NSTextField(frame: NSRect(x: 254, y: 11, width: 58, height: 18))
     let textSize = NSTextField(labelWithString: "")
-    let pathBarView = LMPathBarView(frame: NSRect(x: 320, y: 8, width: 250, height: 20))
+    let pathBarView = KXPathBarView(frame: NSRect(x: 320, y: 8, width: 250, height: 20))
     let btnShowFinder = NSButton(frame: NSRect(x: 590, y: 9, width: 18, height: 18))
     var path = ""
     var needShowPath = false
@@ -203,12 +203,12 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
     private let totalSize = NSTextField(labelWithString: "")
     private let topLine = NSView(frame: NSRect(x: 41, y: 342, width: 710, height: 1))
     private let bottomLine = NSView(frame: NSRect(x: 40, y: 58, width: 710, height: 1))
-    private let checkAll = LMCheckboxButton(frame: NSRect(x: 40, y: 20, width: 14, height: 14))
+    private let checkAll = KXCheckboxButton(frame: NSRect(x: 40, y: 20, width: 14, height: 14))
     private let selectAll = NSTextField(labelWithString: "")
-    private let cancelBtn = LMBorderButton(frame: NSRect(x: 589, y: 16, width: 60, height: 24))
-    private let okBtn = LMRectangleButton(frame: NSRect(x: 669, y: 16, width: 80, height: 24))
+    private let cancelBtn = KXBorderButton(frame: NSRect(x: 589, y: 16, width: 60, height: 24))
+    private let okBtn = KXRectangleButton(frame: NSRect(x: 669, y: 16, width: 80, height: 24))
     private let scrollView = MMScrollView(frame: NSRect(x: 39, y: 59, width: 725, height: 283))
-    private let outlineView = QMMoveOutlineView(frame: NSRect(x: 0, y: 0, width: 725, height: 283))
+    private let outlineView = KXMoveOutlineView(frame: NSRect(x: 0, y: 0, width: 725, height: 283))
     private var _soft: UNLocalApp?
 
     var soft: UNLocalApp? {
@@ -288,14 +288,14 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
         KXToolUI.panel(scrollView)
         KXToolUI.style(okBtn)
 
-        appName.textColor = LMAppThemeHelper.getTitleColor()
+        appName.textColor = KXAppThemeHelper.getTitleColor()
         lastUsed.textColor = NSColor(hex: 0x94979B)
-        totalSize.textColor = LMAppThemeHelper.getTitleColor()
+        totalSize.textColor = KXAppThemeHelper.getTitleColor()
         selectAll.textColor = NSColor(hex: 0x7e7e7e)
         outlineView.target = self
         outlineView.action = #selector(clickOutlineView(_:))
         outlineView.hiddenMoveButton()
-        outlineView.backgroundColor = LMAppThemeHelper.getMainBgColor()
+        outlineView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         outlineView.style = .fullWidth
         scrollView.verticalScroller = MMScroller()
         scrollView.hasVerticalScroller = true
@@ -304,8 +304,8 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
 
     override func viewWillLayout() {
         super.viewWillLayout()
-        LMAppThemeHelper.setDivideLineColorFor(topLine)
-        LMAppThemeHelper.setDivideLineColorFor(bottomLine)
+        KXAppThemeHelper.setDivideLineColorFor(topLine)
+        KXAppThemeHelper.setDivideLineColorFor(bottomLine)
     }
 
     @objc private func cancelClicked(_ sender: Any?) {
@@ -363,8 +363,8 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
             created.identifier = id
             return created
         }()
-        cell.textFileName.textColor = LMAppThemeHelper.getTitleColor()
-        cell.textSize.textColor = LMAppThemeHelper.getTitleColor()
+        cell.textFileName.textColor = KXAppThemeHelper.getTitleColor()
+        cell.textSize.textColor = KXAppThemeHelper.getTitleColor()
         cell.textVersion.textColor = NSColor(hex: 0x94979B)
         cell.textFileName.stringValue = fileItem.name
         cell.textSize.stringValue = String.stringFromDiskSize(UInt64(max(fileItem.size, 0)))

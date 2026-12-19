@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// App language handling (port of QMCoreFunction LanguageHelper).
+/// App language handling (port of KXCoreFunction LanguageHelper).
 ///
 /// The user may pick a language in Preferences ("zh-Hans" or "en"); otherwise
 /// the system language decides. Strings live in per-module tables:

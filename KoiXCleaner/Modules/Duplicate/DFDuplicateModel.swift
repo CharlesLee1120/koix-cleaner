@@ -14,7 +14,7 @@ enum DFSizeHelper {
     }
 }
 
-/// Port of QMDuplicateFile (one copy).
+/// Port of KXDuplicateFile (one copy).
 final class DFDuplicateFile: NSObject {
     var filePath = ""
     var modifyTime: TimeInterval = 0
@@ -26,13 +26,13 @@ final class DFDuplicateFile: NSObject {
     var externalStorage = false
 }
 
-/// Port of QMDuplicateBatch (a group of identical copies).
+/// Port of KXDuplicateBatch (a group of identical copies).
 final class DFDuplicateBatch: NSObject {
     var fileName = ""
     var iconImage: NSImage?
     /// Size of one copy.
     var fileSize: UInt64 = 0
-    var fileType: QMFileTypeEnum = .other
+    var fileType: KXFileTypeEnum = .other
     /// Used for select all / none; set by clicks, not computed.
     var selectState: NSControl.StateValue = .off
     var canRemove = false
@@ -45,14 +45,14 @@ final class DFDuplicateBatch: NSObject {
     }
 }
 
-/// Port of QMDuplicateItemManagerDelegate.
+/// Port of KXDuplicateItemManagerDelegate.
 protocol DFItemManagerDelegate: AnyObject {
     func cleanDuplicateItemBegin()
     func cleanDuplicateItem(_ path: String, currentIndex index: Int, totalItemCounts total: Int)
     func cleanDuplicateItemEnd(_ cleanSize: UInt64)
 }
 
-/// Port of QMDuplicateItemManager: scan results, smart selection and removal to the Trash.
+/// Port of KXDuplicateItemManager: scan results, smart selection and removal to the Trash.
 final class DFItemManager {
     weak var delegate: DFItemManagerDelegate?
     private(set) var isCleaning = false
@@ -76,7 +76,7 @@ final class DFItemManager {
         let item = DFDuplicateBatch()
         item.fileName = FileManager.default.displayName(atPath: filePath)
         item.fileSize = size
-        item.fileType = QMFileClassification.fileExtensionType(filePath)
+        item.fileType = KXFileClassification.fileExtensionType(filePath)
         let icon = NSWorkspace.shared.icon(forFile: filePath)
         icon.size = NSSize(width: 32, height: 32)
         item.iconImage = icon
@@ -97,7 +97,7 @@ final class DFItemManager {
     }
 
     /// Groups whose type is inside `type`, biggest total first.
-    func duplicateArrayWithType(_ type: QMFileTypeEnum) -> [DFDuplicateBatch] {
+    func duplicateArrayWithType(_ type: KXFileTypeEnum) -> [DFDuplicateBatch] {
         lock.lock()
         let items = resultItemArray
         lock.unlock()

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PreferenceWindowController (non-App-Store branch: LMPreferenceTabViewController).
+/// Port of PreferenceWindowController (non-App-Store branch: KXPreferenceTabViewController).
 final class PREFWindowController: NSWindowController, NSWindowDelegate {
     static let shared = PREFWindowController()
 

@@ -1,11 +1,10 @@
 /* 
   Localizable.strings
-  Lemon
+  KoiX Cleaner
 
   
-  Copyright © 2019 Tencent. All rights reserved.
 */
-"LEMON_LANGUAGE" = "EN";
+"KOIX_CLEANER_LANGUAGE" = "EN";
 "确定" = "Yes";
 "取消" = "Cancel";
 "相似照片清理" = "Similar photos";
