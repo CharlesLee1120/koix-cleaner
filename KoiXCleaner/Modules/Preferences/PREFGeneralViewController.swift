@@ -4,7 +4,7 @@ import AppKit
 
 /// Language, theme, leftovers watch,
 /// trash size reminder and the close-main-panel (dock) behaviour.
-final class PREFGeneralViewController: KXBaseViewController {
+final class PREFGeneralViewController: PREFPageViewController {
     /// Monitor preference keys and values.
     static let trashSizeWatchStatusKey = "trash_size_watch_status"
     static let trashSizeWatchThresholdKey = "trash_size_watch_threshold"
@@ -16,32 +16,24 @@ final class PREFGeneralViewController: KXBaseViewController {
     static let darkMode = 2
     static let followSystem = 0
 
-    private weak var languageLineView: NSView?
-    private weak var themeLineView: NSView?
-    private weak var uninstallLineView: NSView?
-    private weak var trashSizeCheckLineView: NSView?
-    private weak var lightThemeRadioBtn: NSButton?
-    private weak var darkThemeRadioBtn: NSButton?
-    private weak var followSystemThemeRadioBtn: NSButton?
-    private weak var autoUninstallSwitch: COSwitch?
+    /// Segment order of the theme control.
+    private static let themeSegments = [lightMode, darkMode, followSystem]
+
+    private weak var languagePopUp: NSPopUpButton?
+    private weak var themeControl: NSSegmentedControl?
+    private weak var autoUninstallSwitch: PREFSwitch?
     private weak var overSizeRadioBtn: NSButton?
     private weak var deleteFileRadioBtn: NSButton?
     private weak var popUpButton: NSPopUpButton?
-    private weak var trashSizeCheckSwitch: COSwitch?
-    private var radioControls: [Int: NSButton] = [:]
-
-    private static var radioDown: NSImage? { NSImage(named: "radio_down") }
-    private static var radioNormal: NSImage? { NSImage(named: "radio_normal") }
-
-    override func loadView() {
-        let rect = KXLanguage.isChinese ? NSRect(x: 0, y: 0, width: 530, height: 100)
-                                        : NSRect(x: 0, y: 0, width: 530, height: 556)
-        view = NSView(frame: rect)
-    }
+    private weak var overSizeSuffix: NSTextField?
+    private weak var trashSizeCheckSwitch: PREFSwitch?
+    private weak var dockMinRadio: NSButton?
+    private weak var dockExitRadio: NSButton?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         setupViews()
+        finishPage()
         NotificationCenter.default.addObserver(self, selector: #selector(updateUninstallSwitchState),
                                                name: NSWindow.didBecomeMainNotification, object: nil)
     }
@@ -50,312 +42,127 @@ final class PREFGeneralViewController: KXBaseViewController {
         NotificationCenter.default.removeObserver(self)
     }
 
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        for line in [languageLineView, themeLineView, uninstallLineView, trashSizeCheckLineView] {
-            if let line { KXAppThemeHelper.setDivideLineColorFor(line) }
-        }
-    }
-
-    // MARK: - Factories
-
-    private func titleLabel(_ key: String) -> NSTextField {
-        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
-    }
-
-    private func itemLabel(_ key: String) -> NSTextField {
-        PREFLabel(KXL(key, "Main"), .systemFont(ofSize: 12), KXAppThemeHelper.getTitleColor())
-    }
-
-    private func lightLabel(_ key: String, _ color: NSColor = KXAppThemeHelper.getTitleColor()) -> NSTextField {
-        PREFLabel(KXL(key, "Main"), NSFontHelper.getLightSystemFont(12), color)
-    }
-
-    private func radioButton(_ action: Selector) -> NSButton {
-        let radio = NSButton(frame: NSRect(x: 0, y: 0, width: 14, height: 14))
-        radio.wantsLayer = true
-        radio.isBordered = false
-        radio.layer?.backgroundColor = NSColor.clear.cgColor
-        radio.setButtonType(.radio)
-        radio.allowsMixedState = false
-        radio.title = ""
-        radio.target = self
-        radio.action = action
-        radio.translatesAutoresizingMaskIntoConstraints = false
-        return radio
-    }
-
     private func setRadio(_ button: NSButton?, on: Bool) {
         button?.state = on ? .on : .off
-        button?.image = on ? Self.radioDown : Self.radioNormal
     }
 
     // MARK: - Layout
 
     private func setupViews() {
-        let cView: NSView = view
+        page.addSection(KXText("语言与外观", "Language & Appearance"), card: PREFCard(rows: [languageRow(), themeRow()]))
+        page.addSection(KXText("废纸篓", "Trash"), card: PREFCard(rows: [uninstallRow(), trashReminderRow()]))
+        page.addSection(KXText("主窗口", "Main Window"), card: PREFCard(rows: [dockRow()]), footer: dockFooter())
+        updateUninstallSwitchState()
+        initPopUpButton()
+        updateTrashSizeCheckRadioBtn()
+    }
 
-        // 自动卸载残留
-        let autoTitle = titleLabel("自动检测卸载残留")
-        let autoDesc = lightLabel("需要保持状态栏开启才能正常使用。开启后，当拖动应用到废纸篓卸载时，将提示强力\n清理残留文件。",
-                                  NSColor(hex: 0x94979B))
-        autoDesc.maximumNumberOfLines = 2
+    private func languageRow() -> NSView {
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        popUp.controlSize = .small
+        popUp.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        popUp.addItems(withTitles: [KXL("简体中文", "Main"), "English"])
+        popUp.selectItem(at: KXLanguage.isChinese ? 0 : 1)
+        popUp.target = self
+        popUp.action = #selector(languagePopUpChanged(_:))
+        languagePopUp = popUp
+        return PREFRow(title: KXText("语言", "Language"),
+                       detail: KXText("切换后将重新启动 KoiX Cleaner。", "KoiX Cleaner restarts to apply the change."),
+                       accessory: popUp)
+    }
 
-        let autoSwitch = COSwitch()
+    private func themeRow() -> NSView {
+        let control = NSSegmentedControl(labels: [KXText("浅色", "Light"), KXText("深色", "Dark"), KXText("跟随系统", "Auto")],
+                                         trackingMode: .selectOne, target: self, action: #selector(themeChanged(_:)))
+        control.controlSize = .small
+        control.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        themeControl = control
+        updateThemeRadioBtn()
+        return PREFRow(title: KXText("主题", "Theme"), accessory: control)
+    }
+
+    private func uninstallRow() -> NSView {
+        let autoSwitch = PREFSwitch()
         autoUninstallSwitch = autoSwitch
-        autoSwitch.isOn = KXSharedDefaults.bool(KXPrefKey.enableTrashWatch) && checkFullDiskAuthorizationStatus()
+        autoSwitch.updateSwitchState(KXSharedDefaults.bool(KXPrefKey.enableTrashWatch) && checkFullDiskAuthorizationStatus())
         autoSwitch.onValueChanged = { [weak self] button in
             guard let self else { return }
             self.checkPermissionAndOpenWindow(with: button)
             self.saveTrashCheckStatus(button.isOn)
         }
+        return PREFRow(title: KXL("自动检测卸载残留", "Main"),
+                       detail: KXText("把应用拖到废纸篓卸载时，提示清理它留下的残留文件。需要开启状态栏。",
+                                      "When you drag an app to the Trash, offer to remove its leftover files. Requires the menu bar icon."),
+                       accessory: autoSwitch)
+    }
 
-        let uninstallLine = NSView()
-        uninstallLineView = uninstallLine
-        cView.addSubview(uninstallLine)
-
-        // 废纸篓清理提醒
-        let trashTitle = titleLabel("废纸篓清理提醒")
-        cView.addSubview(trashTitle)
-        let trashSwitch = COSwitch()
+    private func trashReminderRow() -> NSView {
+        let trashSwitch = PREFSwitch()
         trashSizeCheckSwitch = trashSwitch
-        cView.addSubview(trashSwitch)
-        updateUninstallSwitchState()
         trashSwitch.onValueChanged = { [weak self] button in
             guard let self else { return }
             self.checkPermissionAndOpenWindow(with: button)
             self.saveTrashSizeCheckStatus(button.isOn)
         }
 
-        let deleteFileRadio = radioButton(#selector(trashSizeCheckWhenDeleteFile))
+        let deleteFileRadio = PREFRadio(KXText("删除文件到废纸篓时提醒", "When files are moved to the Trash"),
+                                        target: self, action: #selector(trashSizeCheckWhenDeleteFile))
         deleteFileRadioBtn = deleteFileRadio
-        let deleteFileDesc = itemLabel("删除文件到废纸篓时提醒")
-        let overSizeRadio = radioButton(#selector(trashSizeCheckWhenOverSize))
+        let overSizeRadio = PREFRadio(KXText("废纸篓超过", "When the Trash exceeds"),
+                                      target: self, action: #selector(trashSizeCheckWhenOverSize))
         overSizeRadioBtn = overSizeRadio
-        let overSizeDesc = itemLabel("垃圾大小超过")
 
-        let popUp = NSPopUpButton()
-        popUpButton = popUp
-        popUp.alignment = .center
+        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        popUp.controlSize = .small
+        popUp.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         popUp.addItems(withTitles: ["500 MB", "1 GB", "2 GB"])
         popUp.selectItem(at: 1)
         popUp.target = self
         popUp.action = #selector(popUpBtnAction(_:))
+        popUpButton = popUp
 
-        let overSizeDescEnd = itemLabel("时提醒")
-        if KXLanguage.isChinese { cView.addSubview(overSizeDescEnd) }
-        cView.addSubview(popUp)
-        cView.addSubview(deleteFileRadio)
-        cView.addSubview(deleteFileDesc)
-        cView.addSubview(overSizeRadio)
-        cView.addSubview(overSizeDesc)
+        let overSizeLine = NSStackView(views: [overSizeRadio, popUp])
+        overSizeLine.spacing = 6
+        overSizeLine.alignment = .centerY
+        if KXLanguage.isChinese {
+            let suffix = PREFTextLabel("时提醒")
+            overSizeSuffix = suffix
+            overSizeLine.addArrangedSubview(suffix)
+        }
 
-        initPopUpButton()
-        updateTrashSizeCheckRadioBtn()
+        let options = NSStackView(views: [deleteFileRadio, overSizeLine])
+        options.orientation = .vertical
+        options.alignment = .leading
+        options.spacing = 8
+        return PREFRow(title: KXL("废纸篓清理提醒", "Main"), accessory: trashSwitch, body: options)
+    }
 
-        let trashLine = NSView()
-        trashSizeCheckLineView = trashLine
-        cView.addSubview(trashLine)
-
-        // 关闭主面板
-        let dockTitle = titleLabel("关闭主面板")
-        let dockMin = radioButton(#selector(dockMinValueChange(_:)))
-        let dockMinDesc = lightLabel("最小化到程序坞（Dock栏），不退出程序")
-        let dockExit = radioButton(#selector(dockExitValueChange(_:)))
-        let dockExitDesc = lightLabel("直接退出程序")
-        let tipLabel = lightLabel("10.14系统后dock栏会默认保留近期使用的3款应用程序，", NSColor(hex: 0x999999))
-        tipLabel.maximumNumberOfLines = 2
-        let systemSettingBtn = lightLabel("更改设置", NSColor(hex: 0x057CFF))
-        systemSettingBtn.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(gotoSystemSettingPage)))
-
-        radioControls[1] = dockMin
-        radioControls[0] = dockExit
+    private func dockRow() -> NSView {
+        let dockMin = PREFRadio(KXText("最小化到程序坞，不退出程序", "Keep KoiX Cleaner running in the Dock"),
+                                target: self, action: #selector(dockMinValueChange(_:)))
+        let dockExit = PREFRadio(KXText("直接退出程序", "Quit KoiX Cleaner"),
+                                 target: self, action: #selector(dockExitValueChange(_:)))
+        dockMinRadio = dockMin
+        dockExitRadio = dockExit
         let dockOn = KXSharedDefaults.bool(KXPrefKey.dockOnOffState)
         setRadio(dockMin, on: dockOn)
         setRadio(dockExit, on: !dockOn)
 
-        // 语言设置
-        let languageLine = NSView()
-        languageLineView = languageLine
-        let languageCh = radioButton(#selector(languageChangeToCh(_:)))
-        let languageChDesc = lightLabel("简体中文")
-        let languageEn = radioButton(#selector(languageChangeToEn(_:)))
-        let languageEnDesc = lightLabel("English")
-        radioControls[3] = languageCh
-        radioControls[2] = languageEn
-        setRadio(languageCh, on: KXLanguage.isChinese)
-        setRadio(languageEn, on: !KXLanguage.isChinese)
-        let languageTitle = titleLabel("语言设置")
-
-        // 主题设置
-        let themeTitle = titleLabel("主题设置")
-        let themeDesc = lightLabel("仅支持macOS 10.14系统及以上", NSColor(hex: 0x94979B))
-        let lightRadio = radioButton(#selector(changeThemeToLight(_:)))
-        lightThemeRadioBtn = lightRadio
-        let darkRadio = radioButton(#selector(changeThemeToDark(_:)))
-        darkThemeRadioBtn = darkRadio
-        let followRadio = radioButton(#selector(changeThemeToFollowSystem(_:)))
-        followSystemThemeRadioBtn = followRadio
-        updateThemeRadioBtn()
-        let lightDesc = lightLabel("浅色主题")
-        let darkDesc = lightLabel("深色主题")
-        let followDesc = lightLabel("跟随系统")
-        let themeLine = NSView()
-        themeLineView = themeLine
-
-        for sub in [autoTitle, autoDesc, autoSwitch, dockTitle, dockMin, dockExit, dockMinDesc, dockExitDesc, tipLabel,
-                    systemSettingBtn, languageLine, languageTitle, languageCh, languageChDesc, languageEn, languageEnDesc,
-                    themeTitle, themeDesc, lightRadio, darkRadio, followRadio, darkDesc, lightDesc, followDesc, themeLine] {
-            cView.addSubview(sub)
-        }
-
-        // 语言设置
-        languageTitle.prefPin { [
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor, constant: 28),
-            $0.topAnchor.constraint(equalTo: cView.topAnchor, constant: 20),
-        ] }
-        pinRadio(languageCh, left: languageTitle.rightAnchor, offset: 34, centerY: languageTitle.centerYAnchor)
-        pinDesc(languageChDesc, after: languageCh, offset: 8)
-        pinRadio(languageEn, left: languageChDesc.rightAnchor, offset: 28, centerY: languageCh.centerYAnchor)
-        pinDesc(languageEnDesc, after: languageEn, offset: 8)
-        languageLine.prefPin { [
-            $0.topAnchor.constraint(equalTo: languageTitle.bottomAnchor, constant: 20),
-            $0.centerXAnchor.constraint(equalTo: cView.centerXAnchor),
-            $0.widthAnchor.constraint(equalTo: cView.widthAnchor),
-            $0.heightAnchor.constraint(equalToConstant: 1),
-        ] }
-
-        // 主题设置 (macOS 13+: description hidden, radios enabled)
-        themeTitle.prefPin { [
-            $0.topAnchor.constraint(equalTo: languageLine.bottomAnchor, constant: 20),
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor, constant: 28),
-        ] }
-        themeDesc.isHidden = true
-        lightRadio.prefPin { [
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-            $0.topAnchor.constraint(equalTo: themeTitle.bottomAnchor, constant: 11),
-            $0.widthAnchor.constraint(equalToConstant: 14),
-            $0.heightAnchor.constraint(equalToConstant: 14),
-        ] }
-        pinDesc(lightDesc, after: lightRadio, offset: 8)
-        pinRadio(darkRadio, left: lightDesc.rightAnchor, offset: 28, centerY: lightDesc.centerYAnchor)
-        pinDesc(darkDesc, after: darkRadio, offset: 8)
-        pinRadio(followRadio, left: darkDesc.rightAnchor, offset: 28, centerY: darkDesc.centerYAnchor)
-        pinDesc(followDesc, after: followRadio, offset: 8)
-        themeLine.prefPin { [
-            $0.topAnchor.constraint(equalTo: lightDesc.bottomAnchor, constant: 20),
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor),
-            $0.widthAnchor.constraint(equalTo: cView.widthAnchor),
-            $0.heightAnchor.constraint(equalToConstant: 1),
-        ] }
-
-        // 自动检测卸载残留
-        autoTitle.prefPin { [
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor, constant: 28),
-            $0.topAnchor.constraint(equalTo: themeLine.bottomAnchor, constant: 20),
-        ] }
-        pinSwitch(autoSwitch, centerY: autoTitle.centerYAnchor)
-        autoDesc.prefPin { [
-            $0.topAnchor.constraint(equalTo: autoTitle.bottomAnchor, constant: 9),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-            $0.rightAnchor.constraint(equalTo: cView.rightAnchor, constant: -20),
-        ] }
-        uninstallLine.prefPin { [
-            $0.topAnchor.constraint(equalTo: autoDesc.bottomAnchor, constant: 20),
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor),
-            $0.rightAnchor.constraint(equalTo: cView.rightAnchor),
-            $0.heightAnchor.constraint(equalToConstant: 1),
-        ] }
-
-        // 废纸篓检测
-        trashTitle.prefPin { [
-            $0.topAnchor.constraint(equalTo: uninstallLine.bottomAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-        ] }
-        pinSwitch(trashSwitch, centerY: trashTitle.centerYAnchor)
-        deleteFileRadio.prefPin { [
-            $0.leftAnchor.constraint(equalTo: trashTitle.leftAnchor),
-            $0.topAnchor.constraint(equalTo: trashTitle.bottomAnchor, constant: 11),
-        ] }
-        pinDesc(deleteFileDesc, after: deleteFileRadio, offset: 5)
-        overSizeRadio.prefPin { [
-            $0.topAnchor.constraint(equalTo: deleteFileRadio.bottomAnchor, constant: 11),
-            $0.leftAnchor.constraint(equalTo: deleteFileRadio.leftAnchor),
-        ] }
-        pinDesc(overSizeDesc, after: overSizeRadio, offset: 5)
-        popUp.prefPin { [
-            $0.leftAnchor.constraint(equalTo: overSizeDesc.rightAnchor, constant: 5),
-            $0.centerYAnchor.constraint(equalTo: overSizeDesc.centerYAnchor),
-            $0.heightAnchor.constraint(equalToConstant: 19),
-            $0.widthAnchor.constraint(equalToConstant: 75),
-        ] }
-        if KXLanguage.isChinese {
-            overSizeDescEnd.prefPin { [
-                $0.leftAnchor.constraint(equalTo: popUp.rightAnchor, constant: 5),
-                $0.centerYAnchor.constraint(equalTo: popUp.centerYAnchor),
-            ] }
-        }
-        trashLine.prefPin { [
-            $0.topAnchor.constraint(equalTo: overSizeRadio.bottomAnchor, constant: 20),
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor),
-            $0.rightAnchor.constraint(equalTo: cView.rightAnchor),
-            $0.heightAnchor.constraint(equalToConstant: 1),
-        ] }
-
-        // 关闭主面板
-        dockTitle.prefPin { [
-            $0.topAnchor.constraint(equalTo: trashLine.bottomAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-        ] }
-        dockMin.prefPin { [
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-            $0.topAnchor.constraint(equalTo: dockTitle.bottomAnchor, constant: 11),
-            $0.widthAnchor.constraint(equalToConstant: 14),
-            $0.heightAnchor.constraint(equalToConstant: 14),
-        ] }
-        pinDesc(dockMinDesc, after: dockMin, offset: 8)
-        pinRadio(dockExit, left: dockMinDesc.rightAnchor, offset: 28, centerY: dockMin.centerYAnchor)
-        pinDesc(dockExitDesc, after: dockExit, offset: 8)
-        tipLabel.prefPin { [
-            $0.topAnchor.constraint(equalTo: dockMin.bottomAnchor, constant: 10),
-            $0.leftAnchor.constraint(equalTo: dockMin.leftAnchor),
-        ] }
-        if KXLanguage.isChinese {
-            systemSettingBtn.prefPin { [
-                $0.bottomAnchor.constraint(equalTo: tipLabel.bottomAnchor),
-                $0.leftAnchor.constraint(equalTo: tipLabel.rightAnchor, constant: -5),
-            ] }
-        } else {
-            systemSettingBtn.prefPin { [
-                $0.bottomAnchor.constraint(equalTo: tipLabel.bottomAnchor),
-                $0.rightAnchor.constraint(equalTo: cView.rightAnchor, constant: -340),
-            ] }
-        }
+        let options = NSStackView(views: [dockMin, dockExit])
+        options.orientation = .vertical
+        options.alignment = .leading
+        options.spacing = 8
+        return PREFRow(title: KXText("关闭主窗口时", "When closing the main window"), body: options)
     }
 
-    private func pinRadio(_ radio: NSView, left: NSLayoutXAxisAnchor, offset: CGFloat, centerY: NSLayoutYAxisAnchor) {
-        radio.prefPin { [
-            $0.leftAnchor.constraint(equalTo: left, constant: offset),
-            $0.centerYAnchor.constraint(equalTo: centerY),
-            $0.widthAnchor.constraint(equalToConstant: 14),
-            $0.heightAnchor.constraint(equalToConstant: 14),
-        ] }
-    }
-
-    private func pinDesc(_ label: NSView, after anchorView: NSView, offset: CGFloat) {
-        label.prefPin { [
-            $0.leftAnchor.constraint(equalTo: anchorView.rightAnchor, constant: offset),
-            $0.centerYAnchor.constraint(equalTo: anchorView.centerYAnchor),
-        ] }
-    }
-
-    private func pinSwitch(_ control: NSView, centerY: NSLayoutYAxisAnchor) {
-        control.prefPin { [
-            $0.centerYAnchor.constraint(equalTo: centerY),
-            $0.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -30),
-            $0.widthAnchor.constraint(equalToConstant: 40),
-            $0.heightAnchor.constraint(equalToConstant: 19),
-        ] }
+    private func dockFooter() -> NSView {
+        let tip = PREFTextLabel(KXText("程序坞默认会显示最近使用的应用。", "The Dock shows recently used apps by default."),
+                                size: 11, color: .secondaryLabelColor)
+        let link = PREFLinkButton(KXText("程序坞设置…", "Dock Settings…"), target: self, action: #selector(gotoSystemSettingPage))
+        let line = NSStackView(views: [tip, link])
+        line.spacing = 4
+        line.alignment = .firstBaseline
+        return line
     }
 
     // MARK: - Trash watch
@@ -372,7 +179,7 @@ final class PREFGeneralViewController: KXBaseViewController {
 
     private var isMonitorRunning: Bool { KXMonitorLauncher.isRunning }
 
-    private func saveStatus(for button: COSwitch) {
+    private func saveStatus(for button: PREFSwitch) {
         if button === autoUninstallSwitch {
             saveTrashCheckStatus(true)
         } else if button === trashSizeCheckSwitch {
@@ -380,7 +187,7 @@ final class PREFGeneralViewController: KXBaseViewController {
         }
     }
 
-    private func checkPermissionAndOpenWindow(with button: COSwitch) {
+    private func checkPermissionAndOpenWindow(with button: PREFSwitch) {
         let authorized = checkFullDiskAuthorizationStatus()
         guard button.isOn else { return }
         // 如果没有授权，状态栏在，“前往授权”
@@ -479,12 +286,12 @@ final class PREFGeneralViewController: KXBaseViewController {
         case Self.trashSizeWatchWhenDeleteFile:
             deleteFileRadioBtn?.isEnabled = true
             overSizeRadioBtn?.isEnabled = true
-            popUpButton?.isEnabled = false
+            setPopUpEnabled(false)
             setRadio(deleteFileRadioBtn, on: true)
         case 0, Self.trashSizeWatchWhenOverSize:
             deleteFileRadioBtn?.isEnabled = true
             overSizeRadioBtn?.isEnabled = true
-            popUpButton?.isEnabled = true
+            setPopUpEnabled(true)
             setRadio(overSizeRadioBtn, on: true)
         default:
             break
@@ -496,7 +303,12 @@ final class PREFGeneralViewController: KXBaseViewController {
         setRadio(overSizeRadioBtn, on: false)
         deleteFileRadioBtn?.isEnabled = false
         overSizeRadioBtn?.isEnabled = false
-        popUpButton?.isEnabled = false
+        setPopUpEnabled(false)
+    }
+
+    private func setPopUpEnabled(_ enabled: Bool) {
+        popUpButton?.isEnabled = enabled
+        overSizeSuffix?.textColor = enabled ? .labelColor : .disabledControlTextColor
     }
 
     private func initPopUpButton() {
@@ -521,30 +333,22 @@ final class PREFGeneralViewController: KXBaseViewController {
     // MARK: - Theme
 
     private func updateThemeRadioBtn() {
-        setRadio(darkThemeRadioBtn, on: false)
-        setRadio(lightThemeRadioBtn, on: false)
-        setRadio(followSystemThemeRadioBtn, on: false)
-        switch KXSharedDefaults.integer(KXPrefKey.themeMode) {
-        case Self.lightMode: setRadio(lightThemeRadioBtn, on: true)
-        case Self.darkMode: setRadio(darkThemeRadioBtn, on: true)
-        case Self.followSystem: setRadio(followSystemThemeRadioBtn, on: true)
-        default: break
+        let mode = KXSharedDefaults.integer(KXPrefKey.themeMode)
+        themeControl?.selectedSegment = Self.themeSegments.firstIndex(of: mode) ?? -1
+    }
+
+    @objc private func themeChanged(_ sender: NSSegmentedControl) {
+        switch Self.themeSegments[sender.selectedSegment] {
+        case Self.lightMode:
+            NSApp.appearance = NSAppearance(named: .aqua)
+            saveTheme(Self.lightMode)
+        case Self.darkMode:
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+            saveTheme(Self.darkMode)
+        default:
+            NSApp.appearance = nil
+            saveTheme(Self.followSystem)
         }
-    }
-
-    @objc private func changeThemeToLight(_ sender: Any?) {
-        NSApp.appearance = NSAppearance(named: .aqua)
-        saveTheme(Self.lightMode)
-    }
-
-    @objc private func changeThemeToDark(_ sender: Any?) {
-        NSApp.appearance = NSAppearance(named: .darkAqua)
-        saveTheme(Self.darkMode)
-    }
-
-    @objc private func changeThemeToFollowSystem(_ sender: Any?) {
-        NSApp.appearance = nil
-        saveTheme(Self.followSystem)
     }
 
     private func saveTheme(_ mode: Int) {
@@ -563,35 +367,29 @@ final class PREFGeneralViewController: KXBaseViewController {
     @objc private func dockMinValueChange(_ sender: NSButton) {
         guard sender.state == .on else { return }
         KXSharedDefaults.set(true, KXPrefKey.dockOnOffState)
-        setRadio(radioControls[0], on: false)
-        setRadio(radioControls[1], on: true)
+        setRadio(dockExitRadio, on: false)
+        setRadio(dockMinRadio, on: true)
     }
 
     @objc private func dockExitValueChange(_ sender: NSButton) {
         guard sender.state == .on else { return }
         KXSharedDefaults.set(false, KXPrefKey.dockOnOffState)
-        setRadio(radioControls[0], on: true)
-        setRadio(radioControls[1], on: false)
+        setRadio(dockExitRadio, on: true)
+        setRadio(dockMinRadio, on: false)
     }
 
     // MARK: - Language
 
-    @objc private func languageChangeToCh(_ sender: NSButton) {
-        restoreLanguageRadios()
-        if KXLanguage.isChinese { return }
-        changeAppLanguage("zh-Hans")
+    @objc private func languagePopUpChanged(_ sender: NSPopUpButton) {
+        let wantsChinese = sender.indexOfSelectedItem == 0
+        // The selection only changes after the relaunch.
+        restoreLanguageSelection()
+        guard wantsChinese != KXLanguage.isChinese else { return }
+        changeAppLanguage(wantsChinese ? "zh-Hans" : "en")
     }
 
-    @objc private func languageChangeToEn(_ sender: NSButton) {
-        restoreLanguageRadios()
-        if !KXLanguage.isChinese { return }
-        changeAppLanguage("en")
-    }
-
-    /// The radio images only change after the relaunch.
-    private func restoreLanguageRadios() {
-        setRadio(radioControls[3], on: KXLanguage.isChinese)
-        setRadio(radioControls[2], on: !KXLanguage.isChinese)
+    private func restoreLanguageSelection() {
+        languagePopUp?.selectItem(at: KXLanguage.isChinese ? 0 : 1)
     }
 
     private func changeAppLanguage(_ language: String) {

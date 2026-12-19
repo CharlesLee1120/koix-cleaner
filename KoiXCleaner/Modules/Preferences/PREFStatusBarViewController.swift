@@ -2,70 +2,93 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Covers the options while the status bar is disabled.
-final class PREFMaskView: NSView {
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        wantsLayer = true
-        updateBackgroundColor()
+/// One selectable menu bar item: icon, name and a checkbox; clicking anywhere toggles it.
+final class PREFStatTile: NSView {
+    let checkbox: NSButton
+    var isAvailable = true {
+        didSet { checkbox.isEnabled = isAvailable }
+    }
+
+    init(image: NSImage?, title: String, tag: Int, target: AnyObject, action: Selector) {
+        checkbox = NSButton(checkboxWithTitle: "", target: target, action: action)
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        checkbox.tag = tag
+        checkbox.controlSize = .small
+        checkbox.translatesAutoresizingMaskIntoConstraints = false
+
+        let icon = NSImageView()
+        icon.image = image
+        icon.imageScaling = .scaleProportionallyDown
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        let label = PREFTextLabel(title, size: 12, color: .secondaryLabelColor)
+        label.alignment = .center
+        label.lineBreakMode = .byTruncatingTail
+
+        for sub in [icon, label, checkbox] { addSubview(sub) }
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 76),
+            icon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: topAnchor, constant: 31),
+            icon.heightAnchor.constraint(lessThanOrEqualToConstant: 22),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: 50),
+            label.centerXAnchor.constraint(equalTo: centerXAnchor),
+            label.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 4),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -4),
+            checkbox.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+            checkbox.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+        ])
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    override func mouseDown(with event: NSEvent) {
+        guard isAvailable else { return }
+        checkbox.performClick(nil)
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        updateBackgroundColor()
+        needsDisplay = true
     }
 
-    private func updateBackgroundColor() {
-        layer?.backgroundColor = (KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : NSColor.white).cgColor
+    override func draw(_ dirtyRect: NSRect) {
+        let selected = checkbox.state == .on
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.75, dy: 0.75), xRadius: 8, yRadius: 8)
+        (selected ? NSColor.controlAccentColor.withAlphaComponent(0.1) : NSColor.labelColor.withAlphaComponent(0.04)).setFill()
+        path.fill()
+        (selected ? NSColor.controlAccentColor.withAlphaComponent(0.7) : NSColor.separatorColor).setStroke()
+        path.lineWidth = selected ? 1.5 : 1
+        path.stroke()
     }
-
-    override func mouseDown(with event: NSEvent) {}
-    override func mouseUp(with event: NSEvent) {}
-    override func rightMouseDown(with event: NSEvent) {}
-    override func rightMouseUp(with event: NSEvent) {}
 }
 
-final class PREFStatusBarViewController: KXBaseViewController {
+final class PREFStatusBarViewController: PREFPageViewController {
     /// Distributed notification the monitor listens to.
     static let statusChangedNotification = "StatusChangedNotification"
 
     private var myStatusType = 0
     private weak var tfMonitorWarningTips: NSTextField?
     private var statusControls: [Int: NSButton] = [:]
-    private var iconContainerViews: [NSView] = []
-    private var useStatusBarSwitch: COSwitch!
-    private var statusBarVisibilitySwitch: COSwitch!
-    private var bootMonitorSwitch: COSwitch!
-    private var maskView: PREFMaskView!
-
-    override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 530, height: 325))
-    }
+    private var tiles: [PREFStatTile] = []
+    private var useStatusBarSwitch: PREFSwitch!
+    private var statusBarVisibilitySwitch: PREFSwitch!
+    private var bootMonitorSwitch: PREFSwitch!
+    /// Dimmed while the status bar is disabled.
+    private var dependentViews: [NSView] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
         initView()
-    }
-
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        let color = (isDarkMode ? NSColor(hex: 0x353743) : NSColor(hex: 0xF2F4F8)).cgColor
-        for container in iconContainerViews {
-            container.wantsLayer = true
-            container.layer?.backgroundColor = color
-        }
+        finishPage()
     }
 
     // swiftlint:disable:next function_body_length
     private func initView() {
         myStatusType = KXSharedDefaults.integer(KXPrefKey.showMonitorCfg)
-        let cView: NSView = view
 
         // 打开主界面时显示状态栏
-        let showText = PREFLabel(KXL("打开主界面时显示状态栏", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
-        let visibilitySwitch = COSwitch()
+        let visibilitySwitch = PREFSwitch()
         statusBarVisibilitySwitch = visibilitySwitch
         visibilitySwitch.updateSwitchState(myStatusType & KXStatusType.global != 0)
         visibilitySwitch.onValueChanged = { [weak self] button in
@@ -95,8 +118,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         }
 
         // 开机时显示状态栏
-        let bootText = PREFLabel(KXL("开机时显示状态栏", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
-        let bootSwitch = COSwitch()
+        let bootSwitch = PREFSwitch()
         bootMonitorSwitch = bootSwitch
         bootSwitch.updateSwitchState(myStatusType & KXStatusType.bootShow != 0)
         bootSwitch.onValueChanged = { [weak self] button in
@@ -126,8 +148,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         }
 
         // 启用状态栏 总开关
-        let useText = PREFLabel(KXL("启用状态栏", "Main"), .boldSystemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
-        let useSwitch = COSwitch()
+        let useSwitch = PREFSwitch()
         useStatusBarSwitch = useSwitch
         useSwitch.updateSwitchState(myStatusType & KXStatusType.use != 0)
         useSwitch.onValueChanged = { [weak self] button in
@@ -152,138 +173,73 @@ final class PREFStatusBarViewController: KXBaseViewController {
             }
         }
 
-        // 状态栏图标显示
-        let monitorTitle = PREFLabel(KXL("状态栏展示信息设置", "Main"), .systemFont(ofSize: 14), KXAppThemeHelper.getTitleColor())
-        let monitorImageView = NSImageView()
-        monitorImageView.image = NSImage(named: KXLanguage.isChinese ? "navigation_bar_pattern_ch" : "navigation_bar_pattern_en")
-        let warning = PREFLabel(KXL("请至少选择一项", "Main"), .systemFont(ofSize: 12), NSColor(hex: 0x94979B))
+        let useRow = PREFRow(title: KXL("启用状态栏", "Main"),
+                             detail: KXText("在菜单栏实时显示系统状态，并提供快捷清理入口。",
+                                            "Show live system stats in the menu bar, with quick access to cleanup."),
+                             accessory: useSwitch)
+        let visibilityRow = PREFRow(title: KXL("打开主界面时显示状态栏", "Main"), accessory: visibilitySwitch)
+        let bootRow = PREFRow(title: KXL("开机时显示状态栏", "Main"), accessory: bootSwitch)
+        page.addSection(nil, card: PREFCard(rows: [useRow, visibilityRow, bootRow]))
+
+        // 状态栏展示信息设置
+        let warning = PREFTextLabel(KXText("请至少选择一项", "Select at least one item"), size: 11, color: .systemOrange)
         tfMonitorWarningTips = warning
         warning.isHidden = true
 
-        let logoTitle = KXLanguage.isChinese ? "Logo" : "App\n logo"
-        let optLogo = optionView("logo", logoTitle, KXStatusType.logo)
-        let optMem = optionView("stat_mem", KXL("内存占用", "Main"), KXStatusType.mem)
-        let optDisk = optionView("stat_disk", KXL("磁盘占用", "Main"), KXStatusType.disk)
-        let optCpuTem = optionView("stat_cpu_temperature", KXL("CPU温度", "Main"), KXStatusType.temperature)
-        let optCpuFan = optionView("stat_cpu_fan", KXL("风扇转速", "Main"), KXStatusType.fan)
-        let optNet = optionView("stat_net", KXL("网速", "Main"), KXStatusType.net)
-        let optCpuUsed = optionView("stat_cpu_usage", KXL("CPU占用", "Main"), KXStatusType.cpu)
-        let optGpuUsed = optionView("stat_gpu_usage", KXL("GPU占用", "Main"), KXStatusType.gpu)
+        let preview = NSImageView()
+        preview.image = NSImage(named: KXLanguage.isChinese ? "navigation_bar_pattern_ch" : "navigation_bar_pattern_en")
+        preview.imageScaling = .scaleProportionallyDown
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        let previewRow = NSView()
+        previewRow.translatesAutoresizingMaskIntoConstraints = false
+        previewRow.addSubview(preview)
+        NSLayoutConstraint.activate([
+            preview.topAnchor.constraint(equalTo: previewRow.topAnchor),
+            preview.bottomAnchor.constraint(equalTo: previewRow.bottomAnchor),
+            preview.centerXAnchor.constraint(equalTo: previewRow.centerXAnchor),
+            preview.widthAnchor.constraint(lessThanOrEqualTo: previewRow.widthAnchor),
+        ])
 
-        let mask = PREFMaskView(frame: .zero)
-        maskView = mask
-
-        for sub in [showText, visibilitySwitch, bootText, bootSwitch, useText, useSwitch, monitorTitle, monitorImageView,
-                    warning, optLogo, optMem, optDisk, optCpuTem, optCpuFan, optNet, optCpuUsed, optGpuUsed, mask] {
-            cView.addSubview(sub)
+        let items: [(String, String, Int)] = [
+            ("logo", KXText("Logo", "App Logo"), KXStatusType.logo),
+            ("stat_mem", KXText("内存占用", "Memory"), KXStatusType.mem),
+            ("stat_disk", KXText("磁盘占用", "Disk"), KXStatusType.disk),
+            ("stat_net", KXText("网速", "Network"), KXStatusType.net),
+            ("stat_cpu_usage", KXText("CPU 占用", "CPU"), KXStatusType.cpu),
+            ("stat_gpu_usage", KXText("GPU 占用", "GPU"), KXStatusType.gpu),
+            ("stat_cpu_temperature", KXText("CPU 温度", "CPU Temp"), KXStatusType.temperature),
+            ("stat_cpu_fan", KXText("风扇转速", "Fan Speed"), KXStatusType.fan),
+        ]
+        tiles = items.map { image, title, type in
+            let tile = PREFStatTile(image: NSImage(named: image), title: title, tag: type,
+                                    target: self, action: #selector(doCheckChanged(_:)))
+            statusControls[type] = tile.checkbox
+            return tile
         }
-
-        func pinSwitch(_ control: NSView, _ label: NSView) {
-            control.prefPin { [
-                $0.centerYAnchor.constraint(equalTo: label.centerYAnchor),
-                $0.rightAnchor.constraint(equalTo: cView.rightAnchor, constant: -30),
-                $0.widthAnchor.constraint(equalToConstant: 40),
-                $0.heightAnchor.constraint(equalToConstant: 19),
-            ] }
+        let columns = 4
+        let gridRows: [NSView] = stride(from: 0, to: tiles.count, by: columns).map { start in
+            let line = NSStackView(views: Array(tiles[start..<min(start + columns, tiles.count)]))
+            line.distribution = .fillEqually
+            line.spacing = 10
+            line.translatesAutoresizingMaskIntoConstraints = false
+            return line
         }
+        let grid = NSStackView(views: gridRows)
+        grid.orientation = .vertical
+        grid.spacing = 10
+        for line in gridRows { line.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true }
 
-        useText.prefPin { [
-            $0.topAnchor.constraint(equalTo: cView.topAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 29),
-        ] }
-        pinSwitch(useSwitch, useText)
-        showText.prefPin { [
-            $0.topAnchor.constraint(equalTo: useText.bottomAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 40),
-        ] }
-        pinSwitch(visibilitySwitch, showText)
-        bootText.prefPin { [
-            $0.topAnchor.constraint(equalTo: showText.bottomAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 40),
-        ] }
-        pinSwitch(bootSwitch, bootText)
-        monitorTitle.prefPin { [
-            $0.topAnchor.constraint(equalTo: bootText.bottomAnchor, constant: 20),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 40),
-        ] }
-        warning.prefPin { [
-            $0.leftAnchor.constraint(equalTo: monitorTitle.rightAnchor),
-            $0.centerYAnchor.constraint(equalTo: monitorTitle.centerYAnchor),
-        ] }
-        monitorImageView.prefPin { [
-            $0.topAnchor.constraint(equalTo: monitorTitle.bottomAnchor, constant: 14),
-            $0.leadingAnchor.constraint(equalTo: cView.leadingAnchor, constant: 30),
-        ] }
-
-        let itemHeight: CGFloat = KXLanguage.isChinese ? 70 : 90
-        func pinOption(_ option: NSView, left: NSLayoutXAxisAnchor, offset: CGFloat, top: NSLayoutYAxisAnchor, topOffset: CGFloat) {
-            option.prefPin { [
-                $0.leftAnchor.constraint(equalTo: left, constant: offset),
-                $0.topAnchor.constraint(equalTo: top, constant: topOffset),
-                $0.widthAnchor.constraint(equalToConstant: 70),
-                $0.heightAnchor.constraint(equalToConstant: itemHeight),
-            ] }
+        let itemsCard = PREFCard(rows: [], contentInset: NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14))
+        itemsCard.stack.spacing = 14
+        for view in [previewRow, grid] {
+            itemsCard.stack.addArrangedSubview(view)
+            view.widthAnchor.constraint(equalTo: itemsCard.stack.widthAnchor).isActive = true
         }
-        pinOption(optLogo, left: cView.leftAnchor, offset: 30, top: monitorImageView.bottomAnchor, topOffset: 10)
-        pinOption(optMem, left: optLogo.rightAnchor, offset: 10, top: optLogo.topAnchor, topOffset: 0)
-        pinOption(optDisk, left: optMem.rightAnchor, offset: 10, top: optLogo.topAnchor, topOffset: 0)
-        pinOption(optCpuTem, left: optDisk.rightAnchor, offset: 10, top: optLogo.topAnchor, topOffset: 0)
-        pinOption(optCpuFan, left: optCpuTem.rightAnchor, offset: 10, top: optLogo.topAnchor, topOffset: 0)
-        pinOption(optNet, left: optCpuFan.rightAnchor, offset: 10, top: optLogo.topAnchor, topOffset: 0)
-        pinOption(optCpuUsed, left: optLogo.leftAnchor, offset: 0, top: optLogo.bottomAnchor, topOffset: 10)
-        pinOption(optGpuUsed, left: optMem.leftAnchor, offset: 0, top: optLogo.bottomAnchor, topOffset: 10)
+        page.addSection(KXText("状态栏显示内容", "Show in Menu Bar"), card: itemsCard, headerAccessory: warning)
 
-        mask.prefPin { [
-            $0.topAnchor.constraint(equalTo: useText.bottomAnchor, constant: 10),
-            $0.leftAnchor.constraint(equalTo: cView.leftAnchor),
-            $0.rightAnchor.constraint(equalTo: cView.rightAnchor),
-            $0.bottomAnchor.constraint(equalTo: cView.bottomAnchor),
-        ] }
-
+        dependentViews = [visibilityRow, bootRow, itemsCard]
         updateCheckboxStatus(sendNotification: false)
         updateMaskViewVisibility()
-    }
-
-    private func optionView(_ imageName: String, _ title: String, _ type: Int) -> NSView {
-        let container = NSView()
-        container.wantsLayer = true
-        container.layer?.backgroundColor = NSColor(hex: 0xF2F4F8).cgColor
-        iconContainerViews.append(container)
-
-        let logo = NSImageView()
-        logo.image = NSImage(named: imageName)
-
-        let tips = NSTextField.labelWithStringCompat(title)
-        tips.textColor = KXAppThemeHelper.getTitleColor()
-        tips.alignment = .center
-        tips.maximumNumberOfLines = 2
-
-        let checked = KXCheckboxButton()
-        checked.setButtonType(.switch)
-        checked.allowsMixedState = false
-        checked.isBordered = false
-        checked.tag = type
-        checked.title = ""
-        checked.target = self
-        checked.action = #selector(doCheckChanged(_:))
-
-        container.addSubview(logo)
-        container.addSubview(tips)
-        container.addSubview(checked)
-        logo.prefPin { [
-            $0.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            $0.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-        ] }
-        tips.prefPin { [
-            $0.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            $0.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
-        ] }
-        checked.prefPin { [
-            $0.topAnchor.constraint(equalTo: container.topAnchor),
-            $0.rightAnchor.constraint(equalTo: container.rightAnchor),
-        ] }
-        statusControls[type] = checked
-        return container
     }
 
     // MARK: - State
@@ -304,8 +260,13 @@ final class PREFStatusBarViewController: KXBaseViewController {
         KXSharedDefaults.post(Self.statusChangedNotification, userInfo: info)
     }
 
+    /// The options below the main switch only apply while the status bar is enabled.
     private func updateMaskViewVisibility() {
-        maskView.isHidden = myStatusType & KXStatusType.use != 0
+        let enabled = myStatusType & KXStatusType.use != 0
+        statusBarVisibilitySwitch.isAvailable = enabled
+        bootMonitorSwitch.isAvailable = enabled
+        for tile in tiles { tile.isAvailable = enabled }
+        for view in dependentViews { view.alphaValue = enabled ? 1 : 0.45 }
     }
 
     @objc private func doCheckChanged(_ sender: NSButton) {
@@ -331,6 +292,7 @@ final class PREFStatusBarViewController: KXBaseViewController {
         for (type, button) in statusControls {
             button.state = myStatusType & type != 0 ? .on : .off
         }
+        for tile in tiles { tile.needsDisplay = true }
         if sendNotification { sendCurrentStatusTypeToMonitor() }
     }
 }
