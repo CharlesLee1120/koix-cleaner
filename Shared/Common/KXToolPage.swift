@@ -40,7 +40,13 @@ import AppKit
 
     /// Fits a status page built for a 780 × 482 window: content centred below the header and a
     /// banner, if any, filling the page as `KXToolUI.status` lays it out.
+    /// Subviews placed with constraints to the page's bottom move up the same way.
     static func fitCentered(_ page: NSView, to size: NSSize = size) {
+        let shift = (size.height - page.frame.height + windowTop - top) / 2
+        for constraint in page.constraints {
+            if constraint.secondItem === page && constraint.secondAttribute == .bottom { constraint.constant -= shift }
+            if constraint.firstItem === page && constraint.firstAttribute == .bottom { constraint.constant += shift }
+        }
         page.subviews.forEach { $0.autoresizingMask = [.minXMargin, .maxXMargin, .minYMargin, .maxYMargin] }
         fit(page, to: size, raise: windowTop - top)
         for case let banner as KXBanner in page.subviews {

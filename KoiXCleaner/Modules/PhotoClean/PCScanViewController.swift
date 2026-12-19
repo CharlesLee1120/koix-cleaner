@@ -57,7 +57,7 @@ final class PCScanViewController: PCBaseViewController {
 
         initViewText()
         setupViews()
-        KXToolUI.status(in: view, title: KXLocalized("相似照片", "Similar Photos"))
+        KXToolUI.status(in: view, title: nil)
         timerCount = 0
         let timer = Timer(timeInterval: Self.collectionPathsProgressTimeInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.timerAction() }
@@ -103,14 +103,6 @@ final class PCScanViewController: PCBaseViewController {
         currentPath.stringValue = description
     }
 
-    /// Port of -cancelAction (SimilatorImageScanCancel, sent when the window closes).
-    func cancelAction() {
-        finished = true
-        collectionPathsProgressTimer?.invalidate()
-        collectionPathsProgressTimer = nil
-        imageGroupCompare?.cancelScan()
-    }
-
     private func updateProgress(_ value: Float) {
         KXMain { [weak self] in
             guard let self, !self.finished else { return }
@@ -126,7 +118,8 @@ final class PCScanViewController: PCBaseViewController {
             if let timer = self.collectionPathsProgressTimer {
                 timer.invalidate()
                 self.collectionPathsProgressTimer = nil
-                self.currentPath.frame = NSRect(x: 228, y: 99, width: 324, height: 17)
+                self.currentPath.frame = NSRect(x: (self.view.bounds.width - 324) / 2, y: self.currentPath.frame.minY + 1,
+                                                width: 324, height: 17)
                 self.currentPath.alignment = .center
             }
             self.currentPath.stringValue = path
@@ -190,7 +183,7 @@ final class PCScanViewController: PCBaseViewController {
 
         if groupResult.isEmpty {
             let key = isClickCancelAction ? "KXScanViewController_showResultView_1553065843_1" : "KXScanViewController_showResultView_1553065843_2"
-            photoWindowController?.showNoSimilarPhotoViewController(PCL(key))
+            photoTool?.showNoSimilarPhotoViewController(PCL(key))
             return
         }
         // Newest day first (the header is "yyyy年MM月dd日" or "yyyy-MM-dd").
@@ -209,7 +202,7 @@ final class PCScanViewController: PCBaseViewController {
         }.map { $0.element }
         imageGroupCompare?.cancelScan()
         imageGroupCompare = nil
-        photoWindowController?.showResultView(sorted)
+        photoTool?.showResultView(sorted)
     }
 
     private func fileSize(atPath path: String) -> Int64 {

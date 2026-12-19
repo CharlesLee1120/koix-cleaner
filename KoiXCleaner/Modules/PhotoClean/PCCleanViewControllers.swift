@@ -21,7 +21,6 @@ final class PCPhotoCleanViewController: PCBaseViewController {
     /// Album result received while the progress bar was still running.
     private var albumCreateHasFinished = false
     private var progressFinished = false
-    private var stopped = false
     /// File names of the selected photos inside the Photos library.
     private var photoArray: [String] = []
     private var resultArray: [PCSimilarPhotoGroup] = []
@@ -48,11 +47,6 @@ final class PCPhotoCleanViewController: PCBaseViewController {
         setTitleColorForTextField(cleanningTitleTextFileld)
         currentPath.lineBreakMode = .byTruncatingMiddle
         progressView.value = 0
-    }
-
-    func stop() {
-        stopped = true
-        stopProgressTimer()
     }
 
     private func startProgressTimer(_ interval: TimeInterval) {
@@ -85,10 +79,10 @@ final class PCPhotoCleanViewController: PCBaseViewController {
         stopProgressTimer()
         progressFinished = true
         if photoArray.isEmpty {
-            photoWindowController?.showCleanFinishView(totalCountToDel)
+            photoTool?.showCleanFinishView(totalCountToDel)
         } else if albumCreateHasFinished {
             // The album was ready before the bar finished.
-            photoWindowController?.showCheckDeleteSystemPhotoViewController(resultArray, authorizedForCreateAlbum: authorizedForCreateAlbum,
+            photoTool?.showCheckDeleteSystemPhotoViewController(resultArray, authorizedForCreateAlbum: authorizedForCreateAlbum,
                                                                             systemPhotoArray: photoArray)
         }
         // Otherwise wait for onCreateAlbumFinished.
@@ -96,7 +90,6 @@ final class PCPhotoCleanViewController: PCBaseViewController {
 
     /// Called when the album was created (or failed for lack of permission).
     private func onCreateAlbumFinished(_ authorized: Bool) {
-        guard !stopped else { return }
         authorizedForCreateAlbum = authorized
         if !progressFinished && authorized {
             // Finish the progress bar quickly, then show the result page.
@@ -105,7 +98,7 @@ final class PCPhotoCleanViewController: PCBaseViewController {
             return
         }
         stopProgressTimer()
-        photoWindowController?.showCheckDeleteSystemPhotoViewController(resultArray, authorizedForCreateAlbum: authorizedForCreateAlbum,
+        photoTool?.showCheckDeleteSystemPhotoViewController(resultArray, authorizedForCreateAlbum: authorizedForCreateAlbum,
                                                                         systemPhotoArray: photoArray)
     }
 
@@ -167,7 +160,7 @@ final class PCPhotoCleanFinishedViewController: PCBaseViewController {
     }
 
     @objc private func actionFinish() {
-        photoWindowController?.showAddView()
+        photoTool?.showAddView()
     }
 }
 
@@ -204,7 +197,7 @@ final class PCNoSimilarPhotoResultViewController: PCBaseViewController {
     }
 
     @objc private func actionFinish() {
-        photoWindowController?.showAddView()
+        photoTool?.showAddView()
     }
 }
 
@@ -368,7 +361,8 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
 
     private func initLoadingView() {
         if loadingView == nil {
-            let loading = KXBigLoadingView(frame: NSRect(x: (view.bounds.width - Self.loadingViewSize) / 2, y: 184,
+            // 184 in the tool window; the page content was moved up by KXToolPage.lift.
+            let loading = KXBigLoadingView(frame: NSRect(x: (view.bounds.width - Self.loadingViewSize) / 2, y: 184 + KXToolPage.lift,
                                                          width: Self.loadingViewSize, height: Self.loadingViewSize))
             view.addSubview(loading)
             loadingView = loading
@@ -489,12 +483,12 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
     }
 
     @objc private func giveUpClean(_ sender: Any?) {
-        photoWindowController?.showAddView()
+        photoTool?.showAddView()
     }
 
     @objc private func openPhotoAppAction() {
         PCPhotoLibrary.openPhotosApp()
-        photoWindowController?.showAddView()
+        photoTool?.showAddView()
     }
 
     @objc private func openPermissionGuideWindow(_ sender: NSButton) {

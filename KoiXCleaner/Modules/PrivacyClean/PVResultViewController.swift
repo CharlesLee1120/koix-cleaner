@@ -14,7 +14,7 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
     private var getFullAccessWndController: GetFullAccessWndController?
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
     }
 
     override func viewDidLoad() {
@@ -60,8 +60,17 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         host.addSubview(button)
         cleanButton = button
 
-        KXToolUI.title(KXLocalized("隐私清理", "Privacy"), in: host)
-        KXToolUI.banner(in: host, top: 40, height: 89, starX: 58)
+        // Back to the start page to scan again (the tool stays open in the main window).
+        let backButton = KXBorderButton()
+        backButton.title = KXLocalized("返回", "Back")
+        backButton.font = .systemFont(ofSize: 12)
+        backButton.focusRingType = .none
+        backButton.target = self
+        backButton.action = #selector(clickBackButton)
+        backButton.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(backButton)
+
+        KXToolUI.banner(in: host, top: KXToolPage.top, height: 89, starX: 58)
         KXToolUI.style(button)
         imageView.isHidden = true
         button.isEnabled = false
@@ -71,11 +80,16 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         NSLayoutConstraint.activate([
             imageView.widthAnchor.constraint(equalToConstant: 72),
             imageView.heightAnchor.constraint(equalToConstant: 72),
-            imageView.topAnchor.constraint(equalTo: host.topAnchor, constant: 48),
+            imageView.topAnchor.constraint(equalTo: host.topAnchor, constant: KXToolPage.top + 8),
             imageView.leftAnchor.constraint(equalTo: host.leftAnchor, constant: 40),
 
             titleLabel.leftAnchor.constraint(equalTo: imageView.rightAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: imageView.centerYAnchor),
+
+            backButton.leftAnchor.constraint(equalTo: titleLabel.rightAnchor, constant: 20),
+            backButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            backButton.widthAnchor.constraint(equalToConstant: 60),
+            backButton.heightAnchor.constraint(equalToConstant: 24),
 
             button.rightAnchor.constraint(equalTo: host.rightAnchor, constant: -40),
             button.widthAnchor.constraint(equalToConstant: 148),
@@ -84,8 +98,12 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         ])
     }
 
+    @objc private func clickBackButton() {
+        (view.kxToolController as? PVToolController)?.showStartViewController()
+    }
+
     func cleanAction(withRunningApps apps: [PVBrowserApp]?, needKill: Bool) {
-        (view.window?.windowController as? PVWindowController)?
+        (view.kxToolController as? PVToolController)?
             .showCleanProcessViewController(privacyData, runningApps: apps, needKill: needKill)
     }
 
@@ -129,7 +147,8 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         outline.outlineTableColumn = column
 
         container.documentView = outline
-        container.frame = NSRect(x: 0, y: 0, width: view.bounds.width, height: view.bounds.height - 140)
+        // Below the banner, inset like it.
+        container.frame = NSRect(x: 20, y: 20, width: view.bounds.width - 40, height: view.bounds.height - KXToolPage.top - 89 - 11 - 20)
         container.autoresizingMask = [.width, .height]
         view.addSubview(container)
         outline.sizeLastColumnToFit()
@@ -331,11 +350,5 @@ final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate,
     private func centerPoint() -> CGPoint {
         guard let frame = view.window?.frame else { return .zero }
         return CGPoint(x: frame.midX, y: frame.midY)
-    }
-
-    /// 关闭隐私清理窗口时, 顺带关闭提示获取权限的弹窗 (防止出现多个提示弹窗)
-    func hostWindowWillClose() {
-        getFullAccessWndController?.closeWindow()
-        getFullAccessWndController = nil
     }
 }

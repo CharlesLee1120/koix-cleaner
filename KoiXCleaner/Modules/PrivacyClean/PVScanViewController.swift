@@ -32,12 +32,8 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
         super.viewDidLoad()
         setProgressViews()
         setupTextViews()
-        KXToolUI.status(in: view, title: KXLocalized("隐私清理", "Privacy"))
-    }
-
-    override func viewWillDisappear() {
-        super.viewWillDisappear()
-        resetDataAndStopTimer()
+        KXToolUI.status(in: view, title: nil)
+        KXToolPage.fitCentered(view)
     }
 
     // MARK: start
@@ -63,11 +59,6 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
         manager.delegate = self
         self.manager = manager
         manager.killAppAndClean(with: data, runningApps: apps, needKill: killFlag)
-    }
-
-    func cancelScanPrivateData() {
-        resetDataAndStopTimer()
-        view.window?.close()
     }
 
     func resetDataAndStopTimer() {
@@ -166,10 +157,10 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     private func turnToNextController() {
         process = 1.0
         scanProgressView.value = 1
-        guard let windowController = view.window?.windowController as? PVWindowController else { return }
+        guard let tool = view.kxToolController as? PVToolController else { return }
         switch scanType {
-        case .get: windowController.showDataResultViewController(resultData)
-        case .clean: windowController.showCleanResultViewController(resultData)
+        case .get: tool.showDataResultViewController(resultData)
+        case .clean: tool.showCleanResultViewController(resultData)
         }
     }
 }

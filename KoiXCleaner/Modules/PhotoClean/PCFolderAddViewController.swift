@@ -48,10 +48,13 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
     private var permissionGuideWndController: KXPermissionGuideWndController?
 
     override func loadView() {
-        let dropView = PCDropView(frame: NSRect(origin: .zero, size: Self.pageSize))
+        let dropView = PCDropView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         dropView.draggingTarget = self
         view = dropView
     }
+
+    /// Built at the tool's size already.
+    override func fitToTool() {}
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -64,7 +67,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
         pathSelectViewController.sourceType = 1
         pathSelectViewController.delegate = self
         addChild(pathSelectViewController)
-        KXToolUI.launch(in: view, title: KXLocalized("相似照片", "Similar Photos"),
+        KXToolUI.launch(in: view, title: nil,
                         headline: KXLocalized("从相似照片中挑出最爱", "Compare similar photos"),
                         description: KXLocalized("添加照片文件夹，分组对比相似照片，选择要保留的版本。",
                                                  "Add folders to compare photos side by side and choose which to keep."),
@@ -185,7 +188,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
         if choosePaths.isEmpty { return }
         // Photos permission is only needed when the system library is included.
         guard PCFileManagerHelper.isContainPhotoLibrary(choosePaths) else {
-            photoWindowController?.showScanView(choosePaths)
+            photoTool?.showScanView(choosePaths)
             return
         }
         PCPhotoLibrary.requestPhotoKitAccessIfNeeded { [weak self] status in
@@ -193,7 +196,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
             // The library's files are scanned directly, so what matters is whether they
             // can be read; Photos access or Full Disk Access gives that.
             if PCPhotoLibrary.checkAuthorizationForAccessAlbum() != .denied {
-                self.photoWindowController?.showScanView(choosePaths)
+                self.photoTool?.showScanView(choosePaths)
             } else if status == .authorized {
                 KXFullDiskAccess.request(from: self.view.window,
                                          message: PCL("KXFloderAddViewController_alertDialog_content_needPermission"))

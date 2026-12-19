@@ -20,7 +20,7 @@ final class KXToolRouter: KXWindowDelegate {
     static let moreFunction = "more_function"
 
     /// Tools shown in the main window instead of a window of their own.
-    static let embedded: Set<String> = [bigFile, duplicate, uninstall, loginItem]
+    static let embedded: Set<String> = [bigFile, duplicate, photo, uninstall, loginItem, privacy]
 
     /// Tools whose results depend on Full Disk Access.
     static let needsFullDiskAccess: Set<String> = [spaceAnalyse, bigFile, duplicate, photo, uninstall, loginItem]
@@ -31,9 +31,7 @@ final class KXToolRouter: KXWindowDelegate {
 
     private func makeController(_ name: String) -> KXBaseWindowController? {
         switch name {
-        case Self.photo: return PCWindowController()
         case Self.spaceAnalyse: return SAWindowController()
-        case Self.privacy: return PVWindowController()
         case Self.fileMove: return FMWindowController()
         default: return nil
         }
@@ -43,8 +41,10 @@ final class KXToolRouter: KXWindowDelegate {
         switch name {
         case Self.bigFile: return BFToolController()
         case Self.duplicate: return DFToolController()
+        case Self.photo: return PCToolController()
         case Self.uninstall: return UNToolController()
         case Self.loginItem: return LIToolController()
+        case Self.privacy: return PVToolController()
         default: return nil
         }
     }

@@ -308,7 +308,6 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
         collectionView.register(PCPhotoCollectionViewHeader.self, forSupplementaryViewOfKind: NSCollectionView.elementKindSectionHeader,
                                 withIdentifier: PCPhotoCollectionViewHeader.identifier)
 
-        KXToolUI.title(KXLocalized("相似照片", "Similar Photos"), in: view)
         KXToolUI.banner(in: view, top: 35, height: 73, starX: 58)
         KXToolUI.style(operateButton)
         KXToolUI.panel(containerScrollView)
@@ -318,13 +317,27 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             textTotalNumDescription.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 142),
-            textTotalNumDescription.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -410),
+            textTotalNumDescription.bottomAnchor.constraint(equalTo: view.topAnchor, constant: 72 - Self.raise),
             cancelButton.leadingAnchor.constraint(equalTo: textTotalNumDescription.trailingAnchor, constant: 20),
             cancelButton.centerYAnchor.constraint(equalTo: textTotalNumDescription.centerYAnchor),
             cancelButton.widthAnchor.constraint(equalToConstant: 50),
             cancelButton.heightAnchor.constraint(equalToConstant: 23),
         ])
         setTitleColorForTextField(textTotalNumDescription)
+    }
+
+    /// How far the header moves up without the tool window's title row.
+    private static let raise = 35 - KXToolPage.top
+
+    /// The header keeps to the top (the button and switch to the right); the photo grid keeps
+    /// its width (seven columns) and takes the extra height.
+    override func fitToTool() {
+        operateButton.autoresizingMask = [.minXMargin, .minYMargin]
+        intelligentSelectBtn.autoresizingMask = [.minXMargin, .minYMargin]
+        containerScrollView.autoresizingMask = [.minXMargin, .maxXMargin, .height]
+        KXToolPage.fit(view, raise: Self.raise)
+        containerScrollView.frame = NSRect(x: containerScrollView.frame.minX, y: 20,
+                                           width: containerScrollView.frame.width, height: containerScrollView.frame.maxY - 20)
     }
 
     override func viewDidLayout() {
@@ -523,7 +536,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
     // MARK: actions
 
     @objc private func actionReturn(_ sender: Any?) {
-        photoWindowController?.showAddView()
+        photoTool?.showAddView()
         cancelAllOptionAndData()
     }
 
@@ -535,7 +548,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
 
     @objc private func actionClean() {
         let groups = similarPhotoGroups
-        photoWindowController?.showCleanView(groups)
+        photoTool?.showCleanView(groups)
         cancelAllOptionAndData()
         similarPhotoGroups = []
     }

@@ -17,7 +17,8 @@ final class PVCleanResultViewController: KXBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupViews()
-        KXToolUI.status(in: view, title: KXLocalized("隐私清理", "Privacy"))
+        KXToolUI.status(in: view, title: nil)
+        KXToolPage.fitCentered(view)
     }
 
     private func setupViews() {
@@ -66,7 +67,8 @@ final class PVCleanResultViewController: KXBaseViewController {
         }
     }
 
+    /// "Done": back to the start page.
     @objc private func cleanButtonClicked() {
-        view.window?.windowController?.close()
+        (view.kxToolController as? PVToolController)?.showStartViewController()
     }
 }

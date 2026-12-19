@@ -48,7 +48,9 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
         imageView.imageScaling = .scaleAxesIndependently
         addSubview(imageView)
 
-        contentView = NSView(frame: NSRect(x: 87, y: 54, width: 600, height: 371))
+        // Centred (87, 54 in the 780 × 482 tool window).
+        contentView = NSView(frame: NSRect(x: ((bounds.width - 600) / 2).rounded(.down) - 3,
+                                           y: ((bounds.height - 371) / 2).rounded(.down) - 1, width: 600, height: 371))
         addSubview(contentView)
         let borderLayer = CALayer()
         borderLayer.borderColor = NSColor(hex: 0x000000, alpha: 0.05).cgColor
