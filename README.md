@@ -2,35 +2,36 @@
 
 # KoiX Cleaner (Swift)
 
-KoiX Cleaner 的 Swift 重写版。功能与界面与 Objective-C 版本（[koix-cleaner](https://github.com/CharlesLee1120/koix-cleaner)）保持一致。
+English | [简体中文](README.zh-CN.md)
 
-- 应用名称：KoiX Cleaner
-- Bundle ID：`org.koix.cleaner`（状态栏：`org.koix.cleaner.monitor`）
-- 最低系统：macOS 13
-- 语言：Swift 6（语言模式 6，严格并发检查）+ AppKit，无第三方依赖
+A Swift rewrite of KoiX Cleaner. Features and UI match the Objective-C version ([koix-cleaner](https://github.com/CharlesLee1120/koix-cleaner)).
 
-## 功能
-1. 智能清理：按规则库扫描缓存、日志等，可逐项勾选后清理。
-2. 大文件清理：查找超过 50 MB 的文件，支持自定义扫描文件夹。
-3. 重复文件清理：按内容比对重复文件。
-4. 相似照片清理：按画面相似度分组。
-5. 磁盘空间分析：按文件夹查看空间分布。
-6. 应用卸载：连同残留文件一起卸载；移入废纸篓时提示清理残留。
-7. 开机启动项管理。
-8. 浏览器隐私清理：Safari、Chrome、Firefox 等。
-9. 文件搬家：把聊天软件的文件迁移到外置磁盘。
-10. 隐私保护：摄像头、麦克风使用提醒。
-11. 状态栏：实时显示内存、磁盘、CPU 温度、风扇、网速等。
+- App name: KoiX Cleaner
+- Bundle ID: `org.koix.cleaner` (menu bar app: `org.koix.cleaner.monitor`)
+- Minimum OS: macOS 13
+- Language: Swift 6 (language mode 6, strict concurrency checking) + AppKit, no third-party dependencies
 
-## 构建
+## Features
+1. Smart Clean: scans caches, logs and more using a rule library; review and select items before cleaning.
+2. Large Files: finds files larger than 50 MB, with custom scan folders.
+3. Duplicate Files: finds duplicates by comparing file contents.
+4. Similar Photos: groups photos by visual similarity.
+5. Disk Space Analyzer: shows how space is used, folder by folder.
+6. App Uninstaller: removes apps together with their leftover files; offers to clean leftovers when an app is moved to the Trash.
+7. Login Items management.
+8. Browser Privacy Cleaning: Safari, Chrome, Firefox and more.
+9. File Mover: moves chat app files to an external disk.
+10. Privacy Protection: alerts when the camera or microphone is in use.
+11. Menu Bar: live memory, disk, CPU temperature, fan, network speed and more.
+
+## Build
 ```bash
 xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Debug build
 ```
-也可以直接用 Xcode 打开 `KoiXCleaner.xcodeproj` 运行。
+Or open `KoiXCleaner.xcodeproj` in Xcode and run it.
 
-## 目录
-- `KoiXCleaner/`：主程序（`App/` 启动与菜单，`Dashboard/` 主界面，`Modules/` 各功能模块，`Resources/` 资源）。
-- `KoiXMonitor/`：状态栏程序，内嵌在主程序 `Contents/Library/LoginItems` 中。
-- `Shared/`：两个程序共用的代码与资源（多语言、格式化、KoiX 界面组件、通用控件）。
-- `Config/`：Info.plist 与 entitlements。
-
+## Layout
+- `KoiXCleaner/`: the main app (`App/` launch and menus, `Dashboard/` main window, `Modules/` feature modules, `Resources/` resources).
+- `KoiXMonitor/`: the menu bar app, embedded in the main app at `Contents/Library/LoginItems`.
+- `Shared/`: code and resources shared by both apps (localization, formatting, KoiX UI components, common controls).
+- `Config/`: Info.plist and entitlements.
