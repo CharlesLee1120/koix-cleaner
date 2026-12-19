@@ -274,7 +274,7 @@ final class UNListViewController: KXBaseViewController {
 
     private func openFullDiskPermissionGuideWindow() {
         if permissionGuideWndController == nil {
-            let image = NSImage(named: KXLanguage.isChinese ? "setstep_ch" : "setstep_en")
+            let image = NSImage(named: KXLanguage.imageName("setstep"))
             let controller = KXPermissionGuideWndController(
                 paraentCenterPos: centerPoint(),
                 title: UNString("McUninstallWindowController_helper_full_disk_access_guide_window_title"),

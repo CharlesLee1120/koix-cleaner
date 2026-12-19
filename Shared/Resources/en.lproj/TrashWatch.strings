@@ -80,7 +80,7 @@
 
 "McUninstallWindowController_helper_full_disk_access_guide_window_title" = "Please rest assured that KoiX Cleaner never or ever upload your files.";
 
-"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "Click the lock —— Click add icon —— Find \"KoiX Cleaner\" in Application";
+"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "Full Disk Access —— click \"+\" to add \"KoiX Cleaner\" —— turn it on";
 
 
 "确认同时清理「其他」文件？" = "Also clean the \"Other\" files?";

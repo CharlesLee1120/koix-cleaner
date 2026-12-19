@@ -84,7 +84,7 @@
 
 "McUninstallWindowController_helper_full_disk_access_guide_window_title" = "KoiX Cleaner 不会上传你的文件信息，请放心使用";
 
-"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "步骤：【解锁】——【添加】——【应用程序】——【KoiX Cleaner】";
+"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "步骤：【完全磁盘访问权限】——点【+】添加【KoiX Cleaner】——打开开关";
 
 
 "确认同时清理「其他」文件？" = "确认同时清理「其他」文件？";

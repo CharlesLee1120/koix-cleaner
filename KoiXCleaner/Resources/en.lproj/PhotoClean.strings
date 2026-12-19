@@ -53,9 +53,9 @@
 "KXFloderAddViewController_alertDialog_content_needPermission" = "Please grant KoiX Cleaner permission to scan the photos in Photo Library.";
 "KXFloderAddViewController_alertDialog_okButton_getPermission" = "Grant access";
 "KXFloderAddViewController_alertDialog_cancelButton" = "cancel";
-"KXFloderAddViewController_accessPhoto_permissionGuide_title" = "On macOS 10.14 or above, KoiX Cleaner needs permission to scan the items.";
+"KXFloderAddViewController_accessPhoto_permissionGuide_title" = "KoiX Cleaner needs access to Photos to scan your photo library.";
 "KXFloderAddViewController_accessPhoto_permissionGuide_descText" = "KoiX Cleaner will NEVER or EVER collect your personal information. Please rest assure.";
-"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "On macOS 10.14 or above, KoiX Cleaner needs permission to remove the items.";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "KoiX Cleaner needs Automation permission to clean your photo library.";
 "CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText" = "KoiX Cleaner will NEVER or EVER collect your personal information. Please rest assure.";
 "CheckDeleteSystemPhotoViewController_automation_needPermissionTips" = "Please grant KoiX Cleaner permission to clean up";
 "CheckDeleteSystemPhotoViewController_automation_needPermission_extraTips" = "the photos in Photo Library.";

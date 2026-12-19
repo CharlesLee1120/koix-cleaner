@@ -49,9 +49,9 @@
 "KXFloderAddViewController_alertDialog_content_needPermission" = "KoiX Cleaner 沒有權限掃描系統相簿，按一下「取得權限」授權後繼續完成掃描。";
 "KXFloderAddViewController_alertDialog_okButton_getPermission" = "取得權限";
 "KXFloderAddViewController_alertDialog_cancelButton" = "取消";
-"KXFloderAddViewController_accessPhoto_permissionGuide_title" = "10.14系統後，需取得權限才可掃描系統相簿";
+"KXFloderAddViewController_accessPhoto_permissionGuide_title" = "需要取得「照片」權限才能掃描系統相簿";
 "KXFloderAddViewController_accessPhoto_permissionGuide_descText" = "KoiX Cleaner 不會上傳你的照片資訊，請放心使用";
-"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "10.14系統後，需取得權限才可清理系統相簿";
+"CheckDeleteSystemPhotoViewController_automation_permissionGuide_title" = "需要取得「自動化」權限才能清理系統相簿";
 "CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText" = "KoiX Cleaner 不會上傳你的照片資訊，請放心使用";
 "CheckDeleteSystemPhotoViewController_automation_needPermissionTips" = "KoiX Cleaner 沒有權限清理系統相簿，授權以繼續完成清理";
 "CheckDeleteSystemPhotoViewController_operateButton_scanAgain" = "更新";

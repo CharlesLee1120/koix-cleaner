@@ -7,8 +7,6 @@ enum GetFullDiskPopVCStyle {
     case `default`
     /// macOS 14+: suggest Full Disk Access before scanning.
     case preScan
-    /// Status bar helper.
-    case helper
 }
 
 /// Flipped clip view so a tall document view starts scrolled to its top.
@@ -62,9 +60,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
     }
 
-    private var viewSize: NSSize {
-        style == .helper ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
-    }
+    private var viewSize: NSSize { NSSize(width: 610, height: 476) }
 
     override func loadView() {
         let view = AcceptsFirstMouseView(frame: NSRect(origin: .zero, size: viewSize))
@@ -127,9 +123,6 @@ class GetFullDiskPopViewController: KXBaseViewController {
         let titleKey: String
         let descKey: String
         switch style {
-        case .helper:
-            titleKey = "GetFullDiskPopViewController_setupViews_titleLabel_helper"
-            descKey = "GetFullDiskPopViewController_setupViews_descLabel_helper"
         case .preScan:
             titleKey = "GetFullDiskPopViewController_setupViews_preScan_titleLabel_1"
             descKey = "GetFullDiskPopViewController_setupViews_preScan_descLabel_2"
@@ -151,7 +144,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
         self.scroller = scroller
 
         let setImageView = NSImageView()
-        setImageView.image = NSImage(named: getPermissionImageName())
+        setImageView.image = NSImage(named: KXLanguage.imageName("setstep"))
         let clipView = KXFlippedClipView()
         clipView.backgroundColor = KXAppThemeHelper.getMainBgColor()
         clipView.documentView = setImageView
@@ -182,70 +175,33 @@ class GetFullDiskPopViewController: KXBaseViewController {
         }
 
         let chinese = KXLanguage.isChinese
-        var cs: [NSLayoutConstraint] = []
-        if style == .helper {
-            titleLabel.cell?.wraps = true
-            descLabel.cell?.wraps = true
-            cs += [
-                alertImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
-                alertImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 20),
-                alertImageView.widthAnchor.constraint(equalToConstant: 36),
-                alertImageView.heightAnchor.constraint(equalToConstant: 36),
+        var cs: [NSLayoutConstraint] = [
+            alertImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 31),
+            alertImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 23),
+            alertImageView.widthAnchor.constraint(equalToConstant: 40),
+            alertImageView.heightAnchor.constraint(equalToConstant: 40),
 
-                titleLabel.leadingAnchor.constraint(equalTo: alertImageView.trailingAnchor, constant: 24),
-                titleLabel.centerYAnchor.constraint(equalTo: alertImageView.centerYAnchor),
-                titleLabel.widthAnchor.constraint(equalToConstant: 510),
-                titleLabel.heightAnchor.constraint(equalToConstant: 40),
+            titleLabel.leftAnchor.constraint(equalTo: alertImageView.rightAnchor, constant: 10),
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
 
-                descLabel.widthAnchor.constraint(equalToConstant: 510),
-                descLabel.heightAnchor.constraint(equalToConstant: 51),
-                descLabel.centerXAnchor.constraint(equalTo: titleLabel.centerXAnchor),
-                descLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
+            descLabel.leftAnchor.constraint(equalTo: alertImageView.rightAnchor, constant: 10),
+            descLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 51),
 
-                setupBtn.widthAnchor.constraint(equalToConstant: chinese ? 80 : 100),
-                setupBtn.heightAnchor.constraint(equalToConstant: 24),
-                setupBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -20),
-                setupBtn.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
+            setupBtn.widthAnchor.constraint(equalToConstant: chinese ? 60 : 100),
+            setupBtn.heightAnchor.constraint(equalToConstant: 24),
+            setupBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -20),
+            setupBtn.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
 
-                cancelButton.widthAnchor.constraint(equalToConstant: 80),
-                cancelButton.heightAnchor.constraint(equalToConstant: 24),
-                cancelButton.rightAnchor.constraint(equalTo: setupBtn.leftAnchor, constant: -10),
-                cancelButton.centerYAnchor.constraint(equalTo: setupBtn.centerYAnchor),
+            cancelButton.widthAnchor.constraint(equalToConstant: 60),
+            cancelButton.heightAnchor.constraint(equalToConstant: 24),
+            cancelButton.rightAnchor.constraint(equalTo: setupBtn.leftAnchor, constant: -10),
+            cancelButton.centerYAnchor.constraint(equalTo: setupBtn.centerYAnchor),
 
-                container.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                container.widthAnchor.constraint(equalToConstant: 592),
-                container.topAnchor.constraint(equalTo: view.topAnchor, constant: 145),
-                container.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -60),
-            ]
-        } else {
-            cs += [
-                alertImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 31),
-                alertImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 23),
-                alertImageView.widthAnchor.constraint(equalToConstant: 40),
-                alertImageView.heightAnchor.constraint(equalToConstant: 40),
-
-                titleLabel.leftAnchor.constraint(equalTo: alertImageView.rightAnchor, constant: 10),
-                titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
-
-                descLabel.leftAnchor.constraint(equalTo: alertImageView.rightAnchor, constant: 10),
-                descLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 51),
-
-                setupBtn.widthAnchor.constraint(equalToConstant: chinese ? 60 : 100),
-                setupBtn.heightAnchor.constraint(equalToConstant: 24),
-                setupBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -20),
-                setupBtn.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -10),
-
-                cancelButton.widthAnchor.constraint(equalToConstant: 60),
-                cancelButton.heightAnchor.constraint(equalToConstant: 24),
-                cancelButton.rightAnchor.constraint(equalTo: setupBtn.leftAnchor, constant: -10),
-                cancelButton.centerYAnchor.constraint(equalTo: setupBtn.centerYAnchor),
-
-                container.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                container.widthAnchor.constraint(equalToConstant: 592),
-                container.heightAnchor.constraint(equalToConstant: 345),
-                container.topAnchor.constraint(equalTo: view.topAnchor, constant: 83),
-            ]
-        }
+            container.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            container.widthAnchor.constraint(equalToConstant: 592),
+            container.heightAnchor.constraint(equalToConstant: 345),
+            container.topAnchor.constraint(equalTo: view.topAnchor, constant: 83),
+        ]
         // The clip view is 577 wide (592 minus the 15pt legacy MMScroller).
         cs += [
             setImageView.topAnchor.constraint(equalTo: clipView.topAnchor),
@@ -254,13 +210,6 @@ class GetFullDiskPopViewController: KXBaseViewController {
             setImageView.heightAnchor.constraint(equalToConstant: 679),
         ]
         NSLayoutConstraint.activate(cs)
-    }
-
-    private func getPermissionImageName() -> String {
-        if !KXLanguage.isChinese {
-            return style == .helper ? "setstep_en_helper" : "setstep_en"
-        }
-        return style == .helper ? "setstep_ch_helper" : "setstep_ch"
     }
 }
 
@@ -301,7 +250,7 @@ class GetFullAccessWndController: NSWindowController {
     }
 
     private func buildWindow() {
-        let size = style == .helper ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
+        let size = NSSize(width: 610, height: 476)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
         window.titleVisibility = .hidden

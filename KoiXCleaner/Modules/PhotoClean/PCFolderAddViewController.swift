@@ -223,7 +223,7 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
 
     private func openPermissionGuideWindow() {
         if permissionGuideWndController == nil {
-            let imageName = KXLanguage.isChinese ? "access_photo_permission_guide_ch" : "access_photo_permission_guide_en"
+            let imageName = KXLanguage.imageName("access_photo_permission_guide")
             let controller = KXPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
                                                             title: PCL("KXFloderAddViewController_accessPhoto_permissionGuide_title"),
                                                             descText: PCL("KXFloderAddViewController_accessPhoto_permissionGuide_descText"),

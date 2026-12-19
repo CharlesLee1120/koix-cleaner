@@ -9,11 +9,9 @@
 "GetFullDiskPopViewController_currentApplicationChnage_settingBtn_1" = "Finish";
 "GetFullDiskPopViewController_currentApplicationChnage_settingBtn_2" = "Go to Settings";
 "GetFullDiskPopViewController_setupViews_titleLabel_1" = "Please rest assured that KoiX Cleaner never or ever upload your files.";
-"GetFullDiskPopViewController_setupViews_descLabel_2" = "Click the lock —— Click add icon —— Find \"KoiX Cleaner\" in Application";
-"GetFullDiskPopViewController_setupViews_descLabel_2_lite" = "Click the lock —— Click add icon —— Find \"KoiX Cleaner Lite\" in Application";
+"GetFullDiskPopViewController_setupViews_descLabel_2" = "Full Disk Access —— click \"+\" to add \"KoiX Cleaner\" —— turn it on";
 "GetFullDiskPopViewController_setupViews_preScan_titleLabel_1" = "Enable 'Full Disk Access' on macOS 14.0+ for enhanced user experience.";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "Click \"Privacy & Security\" —— Click \"Full Disk Access\" —— Click \"KoiX Cleaner\"";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2_lite" = "Click \"Privacy & Security\" —— Click \"Full Disk Access\" —— Click \"KoiX Cleaner Lite\"";
+"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "Full Disk Access —— click \"+\" to add \"KoiX Cleaner\" —— turn it on";
 "GetFullDiskPremission_Title_10_15" = "From macOS 10.15, you have to grant permission \"Full Disk Access\" to clean trash and mail cache.";
 "GetFullDiskPremission_Button_OK_10_15" = "Grant permission";
 "GetFullDiskPremission_Button_Cancel_10_15" = "Cancel";
@@ -40,6 +38,4 @@
 "PathSelectViewController_addFolder_button_tips" = "Click or drag to add file folder";
 "PathSelectViewController_addFolder_button_continue_tips" = "Add";
 
-"GetFullDiskPopViewController_setupViews_titleLabel_helper" = "In macOS 11.4 or above, KoiX Cleaner needs to obtain full disk read permission to clean up the residual files";
 
-"GetFullDiskPopViewController_setupViews_descLabel_helper" = "Click the lock —— Click add icon —— Find  \"KoiX Cleaner\" in Application ——turn on every \"KoiX Cleaner\" in the list";

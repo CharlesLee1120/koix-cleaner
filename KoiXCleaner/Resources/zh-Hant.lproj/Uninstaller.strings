@@ -64,4 +64,4 @@
 "ButtonOK" = "完成";
 "String_UnKnown" = "未知";
 "McUninstallWindowController_helper_full_disk_access_guide_window_title" = "KoiX Cleaner 不會上傳你的檔案資訊，請放心使用";
-"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "步驟：【解鎖】——【加入】——【應用程式】——【KoiX Cleaner】";
+"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "步驟：【完整磁碟取用權限】——按【+】加入【KoiX Cleaner】——開啟開關";

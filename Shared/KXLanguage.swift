@@ -59,6 +59,15 @@ enum KXLanguage {
     /// True for Traditional Chinese (Taiwan).
     static var isTraditionalChinese: Bool { current == traditionalChinese }
 
+    /// Name of a per-language image: `base` plus "_ch", "_tw" or "_en" (e.g. the permission guides).
+    static func imageName(_ base: String) -> String {
+        switch current {
+        case english: return base + "_en"
+        case traditionalChinese: return base + "_tw"
+        default: return base + "_ch"
+        }
+    }
+
     /// Locale for date and number formatting in the app language.
     static var locale: Locale {
         switch current {

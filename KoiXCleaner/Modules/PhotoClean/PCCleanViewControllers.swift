@@ -507,7 +507,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
 
     private func showAutomationGuide() {
         if permissionGuideWndController == nil {
-            let imageName = KXLanguage.isChinese ? "automation_permission_guide_ch" : "automation_permission_guide_en"
+            let imageName = KXLanguage.imageName("automation_permission_guide")
             let controller = KXPermissionGuideWndController(paraentCenterPos: getCenterPoint(),
                                                             title: PCL("CheckDeleteSystemPhotoViewController_automation_permissionGuide_title"),
                                                             descText: PCL("CheckDeleteSystemPhotoViewController_automation_permissionGuide_descText"),

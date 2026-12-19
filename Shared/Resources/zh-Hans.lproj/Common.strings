@@ -9,11 +9,9 @@
 "GetFullDiskPopViewController_currentApplicationChnage_settingBtn_1" = "完成";
 "GetFullDiskPopViewController_currentApplicationChnage_settingBtn_2" = "前往设置";
 "GetFullDiskPopViewController_setupViews_titleLabel_1" = "KoiX Cleaner 不会上传你的文件信息，请放心使用";
-"GetFullDiskPopViewController_setupViews_descLabel_2" = "步骤：【解锁】——【添加】——【应用程序】——【KoiX Cleaner】";
-"GetFullDiskPopViewController_setupViews_descLabel_2_lite" = "步骤：【解锁】——【添加】——【应用程序】——【KoiX Cleaner Lite】";
+"GetFullDiskPopViewController_setupViews_descLabel_2" = "步骤：【完全磁盘访问权限】——点【+】添加【KoiX Cleaner】——打开开关";
 "GetFullDiskPopViewController_setupViews_preScan_titleLabel_1" = "建议macOS 14.0及以上开启【完全磁盘访问权限】，提升用户体验";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "步骤：【隐私与安全性】——【完全磁盘访问权限】——【添加】——【KoiX Cleaner】";
-"GetFullDiskPopViewController_setupViews_preScan_descLabel_2_lite" = "步骤：【隐私与安全性】——【完全磁盘访问权限】——【添加】——【KoiX Cleaner Lite】";
+"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "步骤：【完全磁盘访问权限】——点【+】添加【KoiX Cleaner】——打开开关";
 "GetFullDiskPremission_Title_10_15" = "10.15系统上，KoiX Cleaner 无权限访问废纸篓、桌面等文件夹，需要开启“完全磁盘访问权限”才能扫描并清理垃圾。";
 "GetFullDiskPremission_Button_OK_10_15" = "前往授权";
 "GetFullDiskPremission_Button_Cancel_10_15" = "取消";
@@ -45,6 +43,4 @@
 "PathSelectViewController_add_system_photo" = "查找系统照片";
 
 
-"GetFullDiskPopViewController_setupViews_titleLabel_helper" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要获取全盘读取权限才可清理软件卸载后的残余文件。";
 
-"GetFullDiskPopViewController_setupViews_descLabel_helper" = "步骤：【解锁】——【添加】——【应用程序】——开启列表中所有的【KoiX Cleaner】";
