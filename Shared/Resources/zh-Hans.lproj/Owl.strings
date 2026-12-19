@@ -1,0 +1,12 @@
+/* 
+  Localizable.strings
+  PrivacyProtect
+
+  
+  Copyright © 2019 Tencent. All rights reserved.
+*/
+
+
+
+/* Keys are the Chinese text; a missing entry falls back to the key. */
+"隐私保护提示" = "隐私保护提示";

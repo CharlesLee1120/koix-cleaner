@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="250" viewBox="0 0 320 250">
+<defs>
+<linearGradient id="sea" x2=".8" y2="1"><stop stop-color="#baffee"/><stop offset=".5" stop-color="#46e4c4"/><stop offset="1" stop-color="#00ac9f"/></linearGradient>
+<linearGradient id="sun" x2=".25" y2="1"><stop stop-color="#fff89b"/><stop offset=".55" stop-color="#ffdb44"/><stop offset="1" stop-color="#ff9e28"/></linearGradient>
+<linearGradient id="snow" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fff9ee"/><stop offset="1" stop-color="#ffcf98"/></linearGradient>
+
+
+</defs>
+<g fill="none" stroke="#60bea9" opacity=".25" transform="rotate(-24 160 125)"><ellipse cx="160" cy="125" rx="162" ry="68"/><ellipse cx="160" cy="125" rx="145" ry="53"/></g>
+<g>
+<g transform="translate(155 126) rotate(12)">
+<path d="M0 -94 Q4 -94 7 -82 C19 -32 31 -19 82 -7 Q106 0 82 7 C32 19 19 32 7 82 Q0 106 -7 82 C-19 32 -32 19 -82 7 Q-106 0 -82 -7 C-31 -19 -19 -32 -7 -82 Q-4 -94 0 -94" fill="url(#sea)"/>
+<path d="M-3 -92 C5 -55 -41 -8 -5 9 Q14 18 45 -5 Q61 -12 82 -7 C32 -19 19 -32 7 -82 Q2 -100 -3 -92" fill="url(#snow)"/>
+<path d="M-82 7 C-38 -7 -25 31 14 10 Q44 -7 82 -7 Q106 0 82 7 C32 19 19 32 7 82 Q0 106 -7 82 C-19 32 -32 19 -82 7" fill="url(#sea)"/>
+<path d="M-82 7 C-38 -7 -25 31 14 10 Q44 -7 82 -7 C35 -10 1 53 -35 27 Q-52 14 -82 7" fill="#008a83" opacity=".22"/>
+<path d="M-82 7 C-38 -7 -25 31 14 10 Q44 -7 82 -7" fill="none" stroke="#fff" opacity=".7"/>
+</g>
+<path d="M0 -94 Q4 -94 7 -82 C19 -32 31 -19 82 -7 Q106 0 82 7 C32 19 19 32 7 82 Q0 106 -7 82 C-19 32 -32 19 -82 7 Q-106 0 -82 -7 C-31 -19 -19 -32 -7 -82 Q-4 -94 0 -94" transform="translate(238 53) scale(.35)" fill="url(#sun)"/>
+<path d="M0 -94 Q4 -94 7 -82 C19 -32 31 -19 82 -7 Q106 0 82 7 C32 19 19 32 7 82 Q0 106 -7 82 C-19 32 -32 19 -82 7 Q-106 0 -82 -7 C-31 -19 -19 -32 -7 -82 Q-4 -94 0 -94" transform="translate(69 183) scale(.23)" fill="url(#sun)"/>
+<path d="M0 -94 Q4 -94 7 -82 C19 -32 31 -19 82 -7 Q106 0 82 7 C32 19 19 32 7 82 Q0 106 -7 82 C-19 32 -32 19 -82 7 Q-106 0 -82 -7 C-31 -19 -19 -32 -7 -82 Q-4 -94 0 -94" transform="translate(70 71) scale(.13)" fill="url(#sea)"/>
+</g></svg>

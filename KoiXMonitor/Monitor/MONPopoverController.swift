@@ -1,0 +1,158 @@
+// KoiX Cleaner
+// SPDX-License-Identifier: GPL-3.0-or-later
+import AppKit
+
+/// Port of LMMonitorPoppverController: the QMBubble under the status item hosting the tabs.
+final class MONPopoverController: NSObject {
+    private(set) var bubble: QMBubble!
+    private(set) var tabViewController: MONTabController!
+    private(set) var cleanViewController: MONCleanViewController!
+    private(set) var systemFeatureViewController: MONSystemFeatureViewController!
+    weak var statusItem: NSStatusItem?
+    weak var statusView: NSView?
+    var dismissCompletion: (() -> Void)?
+
+    private var statusMonitorGlobal: Any?
+    private var statusMonitorLocal: Any?
+    private var currentShowPoint = NSPoint.zero
+    private var observingBubbleWindow = false
+
+    var bubbleWindow: NSWindow? { bubble?.bubbleWindow }
+
+    override init() {
+        super.init()
+        setupBubble()
+    }
+
+    deinit { stopObservingBubbleWindow() }
+
+    @discardableResult
+    private func setupBubble() -> QMBubble {
+        if let bubble { return bubble }
+        let bubble = QMBubble()
+        bubble.distance = 30
+        bubble.keyWindow = true
+        bubble.draggable = false
+        bubble.cornerRadius = LMCommonHelper.isMacOS11() ? 10 : 5
+        bubble.arrowHeight = 6
+        bubble.arrowWidth = 10
+        bubble.borderColor = .clear
+        bubble.backgroudColor = LMAppThemeHelper.getMainBgColor()
+
+        systemFeatureViewController = MONSystemFeatureViewController()
+        cleanViewController = MONCleanViewController()
+        tabViewController = MONTabController(controllers: [cleanViewController, systemFeatureViewController],
+                                             titles: [MONL("清理释放"), MONL("系统功能")])
+        cleanViewController.tabController = tabViewController
+        bubble.contentView = tabViewController.view
+        self.bubble = bubble
+        return bubble
+    }
+
+    /// Port of configBubbleWithCurrentState: arrow under the status item, kept on screen.
+    @discardableResult
+    func configBubbleWithCurrentState() -> NSPoint {
+        let bubble = setupBubble()
+        let screenFrame = NSScreen.monWorkScreen?.frame ?? .zero
+        let bubbleSize = bubble.contentView?.frame.size ?? .zero
+        var direction = QMArrowDirection.sideTop
+        var arrowDistance: Double
+        var showPoint = NSPoint.zero
+        if let statusView, let window = statusView.window {
+            let rect = window.convertToScreen(statusView.convert(statusView.bounds, to: nil))
+            showPoint = NSPoint(x: rect.midX, y: rect.minY)
+        }
+        if screenFrame.size.width - showPoint.x < bubbleSize.width / 2 {
+            direction = .topRight
+            arrowDistance = Double(screenFrame.maxX - showPoint.x - 30)
+        } else {
+            arrowDistance = Double(bubbleSize.width / 2)
+        }
+        systemFeatureViewController.windowVisible = true
+        bubble.direction = direction
+        bubble.arrowDistance = arrowDistance
+        return showPoint
+    }
+
+    private func showBubble() {
+        let bubble = setupBubble()
+        bubble.distance = 30
+        if bubble.isVisible() && !bubble.attachedToParentWindow { return }
+        let point = configBubbleWithCurrentState()
+        currentShowPoint = point
+        bubble.showToPoint(point, ofWindow: nil)
+    }
+
+    func showPopover() {
+        if bubble.isVisible() && !bubble.attachedToParentWindow { return }
+        showBubble()
+        systemFeatureViewController.startMonitor()
+        cleanViewController.startMonitor()
+
+        let handler: (NSEvent) -> Void = { [weak self] event in
+            guard let self, let window = self.tabViewController.view.window else { return }
+            let bounds = NSRect(origin: .zero, size: window.frame.size)
+            if event.window === window && bounds.insetBy(dx: -2, dy: -2).contains(event.locationInWindow) { return }
+            if self.bubble.titleMode == .arrow { self.dismissBubble(completion: self.dismissCompletion) }
+        }
+        if statusMonitorGlobal == nil {
+            statusMonitorGlobal = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: handler)
+            statusMonitorLocal = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+                handler(event)
+                return event
+            }
+        }
+        startObservingBubbleWindow()
+    }
+
+    func dismissPopover() {
+        dismissBubble(completion: dismissCompletion)
+    }
+
+    private func dismissBubble(completion: (() -> Void)?) {
+        guard let bubble else {
+            completion?()
+            return
+        }
+        STATMonitor.shared.isTrayPageOpen = false
+        systemFeatureViewController.windowVisible = false
+        systemFeatureViewController.stopMonitor()
+        cleanViewController.stopMonitor()
+        if let statusMonitorGlobal { NSEvent.removeMonitor(statusMonitorGlobal) }
+        if let statusMonitorLocal { NSEvent.removeMonitor(statusMonitorLocal) }
+        statusMonitorGlobal = nil
+        statusMonitorLocal = nil
+        stopObservingBubbleWindow()
+        bubble.dismissWithCompletion { _ in completion?() }
+    }
+
+    // MARK: observing
+
+    private func startObservingBubbleWindow() {
+        guard !observingBubbleWindow else { return }
+        observingBubbleWindow = true
+        NotificationCenter.default.addObserver(self, selector: #selector(onPopoverPopup(_:)),
+                                               name: MONConst.popoverDismiss, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(statusBarWindowDidMove(_:)),
+                                               name: NSWindow.didMoveNotification, object: statusView?.window)
+    }
+
+    private func stopObservingBubbleWindow() {
+        guard observingBubbleWindow else { return }
+        observingBubbleWindow = false
+        NotificationCenter.default.removeObserver(self, name: MONConst.popoverDismiss, object: nil)
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didMoveNotification, object: nil)
+    }
+
+    @objc private func onPopoverPopup(_ note: Notification) {
+        dismissPopover()
+    }
+
+    /// The status item moved: keep the bubble when it only moved vertically (menu bar auto-hide /
+    /// full screen), close it when it moved sideways.
+    @objc private func statusBarWindowDidMove(_ note: Notification) {
+        guard let window = note.object as? NSWindow else { return }
+        let centerX = window.frame.origin.x + window.frame.size.width / 2
+        if abs(centerX - currentShowPoint.x) > 2.5 { dismissBubble(completion: dismissCompletion) }
+    }
+}
