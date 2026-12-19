@@ -61,7 +61,7 @@ final class PREFTabViewController: NSViewController {
 
     private func buildSidebar() -> NSView {
         let heading = NSTextField(labelWithString: KXL("偏好设置", "Main"))
-        heading.font = .prefSerif(22)
+        heading.font = .kxSerif(22)
         heading.textColor = .labelColor
         heading.translatesAutoresizingMaskIntoConstraints = false
         // Line the heading up with the items' icons.

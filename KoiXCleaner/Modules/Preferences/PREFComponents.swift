@@ -15,24 +15,6 @@ enum PREFMetrics {
     static let rowTextWidth: CGFloat = contentWidth - 96
 }
 
-extension NSColor {
-    /// Flat, slightly warm window background, shared by the sidebar and the content.
-    static let prefBackground = NSColor(name: "prefBackground") { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.125, green: 0.125, blue: 0.122, alpha: 1)
-            : NSColor(srgbRed: 0.98, green: 0.976, blue: 0.965, alpha: 1)
-    }
-}
-
-extension NSFont {
-    /// System serif (New York) for headings, falling back to the system font.
-    static func prefSerif(_ size: CGFloat, weight: NSFont.Weight = .medium) -> NSFont {
-        let base = NSFont.systemFont(ofSize: size, weight: weight)
-        guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
-        return NSFont(descriptor: descriptor, size: size) ?? base
-    }
-}
-
 // MARK: - Labels
 
 @MainActor func PREFTextLabel(_ text: String, size: CGFloat = 13, weight: NSFont.Weight = .regular,
@@ -82,13 +64,13 @@ final class PREFLinkButton: NSButton {
     }
 }
 
-/// View that paints `NSColor.prefBackground`.
+/// View that paints `NSColor.kxSurface`.
 final class PREFBackgroundView: NSView {
     override var isFlipped: Bool { true }
     override var wantsUpdateLayer: Bool { true }
 
     override func updateLayer() {
-        layer?.backgroundColor = NSColor.prefBackground.cgColor
+        layer?.backgroundColor = NSColor.kxSurface.cgColor
     }
 }
 

@@ -168,12 +168,12 @@ private final class MONNetworkPlotContentView: NSView {
         if upsideDown { ctx.concatenate(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: height)) }
         ctx.setLineWidth(1)
         let path = CGMutablePath()
-        let strokeHex = upsideDown ? 0x06D99A : 0x1A83F7
-        let fillHex = upsideDown ? 0x65FFD2 : 0x50A8FF
+        // Upload in the accent blue, download in green (drawn upside down below it).
+        let tint: NSColor = upsideDown ? .systemGreen : .systemBlue
 
         var x = bounds.width - CGFloat(points.count - 1) * hSpacing
         let y = baseY + CGFloat(points[0]) / maxValue * heightRef
-        ctx.setStrokeColor(NSColor(hex: strokeHex).cgColor)
+        ctx.setStrokeColor(tint.cgColor)
         let startX = x
         path.move(to: CGPoint(x: x, y: y))
         for index in 1..<points.count {
@@ -181,14 +181,14 @@ private final class MONNetworkPlotContentView: NSView {
             path.addLine(to: CGPoint(x: x, y: CGFloat(points[index]) / maxValue * heightRef + baseY))
         }
         ctx.addPath(path)
-        ctx.setLineWidth(2)
+        ctx.setLineWidth(1.5)
         ctx.strokePath()
 
         path.addLine(to: CGPoint(x: bounds.width, y: 0))
         path.addLine(to: CGPoint(x: startX, y: 0))
         path.closeSubpath()
 
-        let gradient = NSGradient(colors: [NSColor(hex: fillHex, alpha: 0.35), NSColor(hex: fillHex, alpha: 0.35)])
+        let gradient = NSGradient(colors: [tint.withAlphaComponent(0.04), tint.withAlphaComponent(0.22)])
         ctx.addPath(path)
         ctx.saveGState()
         ctx.clip()

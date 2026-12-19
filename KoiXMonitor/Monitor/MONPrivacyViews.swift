@@ -1,7 +1,6 @@
 // KoiX Cleaner
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import QuartzCore
 
 /// What the popover needs from the privacy protection (Owl) module.
 ///
@@ -47,62 +46,48 @@ enum MONOwlBridge {
     }
 }
 
-/// One 150 x 62 privacy card (icon, title, state, switch).
+/// One privacy card: symbol and title on top, state and switch below; clicking the card opens the window.
 final class MONPPSmallComponentView: NSView {
     var onClickBackgroundHandler: (() -> Void)?
     var onClickSwitchHandler: ((Bool) -> Void)?
 
     private let type: MONOwlBridge.Kind
-    private let enableImage: NSImage?
-    private let disableImage: NSImage?
-    private let iconView = NSImageView()
+    private let iconView: KXSymbolView
     private let titleLabel: NSTextField
     private let subtitleLabel: NSTextField
-    private let switchButton = COSwitch(frame: NSRect(x: 0, y: 0, width: 30, height: 14))
+    private let switchButton = NSSwitch()
+    private var hovered = false
+    private var tracking: NSTrackingArea?
 
-    init(type: MONOwlBridge.Kind, title: String, enableImage: NSImage?, disableImage: NSImage?) {
+    init(type: MONOwlBridge.Kind, title: String, symbol: String) {
         self.type = type
-        self.enableImage = enableImage
-        self.disableImage = disableImage
-        titleLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        subtitleLabel = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
+        iconView = KXSymbolView(symbol, size: 13, weight: .medium)
+        titleLabel = NSTextField(labelWithString: title)
+        subtitleLabel = NSTextField(labelWithString: "")
         super.init(frame: .zero)
 
-        wantsLayer = true
-        layer?.cornerRadius = 4
-        layer?.borderWidth = 1
-        updateBackgroundBorderColor()
-
-        iconView.imageScaling = .scaleProportionallyUpOrDown
-        titleLabel.alignment = .left
-        titleLabel.stringValue = title
-        titleLabel.maximumNumberOfLines = 1
-        subtitleLabel.stringValue = title
-        subtitleLabel.maximumNumberOfLines = 1
-        switchButton.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
-        switchButton.onValueChanged = { [weak self] button in
-            self?.onClickSwitchHandler?(button.on)
-        }
+        titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        titleLabel.textColor = .labelColor
+        titleLabel.lineBreakMode = .byTruncatingTail
+        subtitleLabel.font = .systemFont(ofSize: 11)
+        switchButton.controlSize = .mini
+        switchButton.target = self
+        switchButton.action = #selector(switchToggled(_:))
 
         monAdd(iconView)
         monAdd(titleLabel)
         monAdd(subtitleLabel)
         monAdd(switchButton)
         MONActivate([
-            iconView.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            iconView.leftAnchor.constraint(equalTo: leftAnchor, constant: 10),
-            iconView.widthAnchor.constraint(equalToConstant: 16),
-            iconView.heightAnchor.constraint(equalToConstant: 16),
-            titleLabel.centerYAnchor.constraint(equalTo: iconView.centerYAnchor),
-            titleLabel.leftAnchor.constraint(equalTo: iconView.rightAnchor, constant: 10),
-            titleLabel.widthAnchor.constraint(equalToConstant: 120),
-            subtitleLabel.topAnchor.constraint(equalTo: iconView.bottomAnchor, constant: 10),
-            subtitleLabel.leftAnchor.constraint(equalTo: iconView.leftAnchor),
-            subtitleLabel.widthAnchor.constraint(equalToConstant: 100),
+            iconView.centerXAnchor.constraint(equalTo: leftAnchor, constant: 21),
+            iconView.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: 11),
+            titleLabel.leftAnchor.constraint(equalTo: leftAnchor, constant: 34),
+            titleLabel.rightAnchor.constraint(lessThanOrEqualTo: rightAnchor, constant: -8),
+            subtitleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -11),
+            subtitleLabel.leftAnchor.constraint(equalTo: leftAnchor, constant: 12),
             switchButton.centerYAnchor.constraint(equalTo: subtitleLabel.centerYAnchor),
-            switchButton.rightAnchor.constraint(equalTo: rightAnchor, constant: -11),
-            switchButton.widthAnchor.constraint(equalToConstant: 30),
-            switchButton.heightAnchor.constraint(equalToConstant: 14),
+            switchButton.rightAnchor.constraint(equalTo: rightAnchor, constant: -10),
         ])
         updateUI()
     }
@@ -114,10 +99,14 @@ final class MONPPSmallComponentView: NSView {
     }
 
     private func updateUI(withState on: Bool) {
-        switchButton.updateSwitchState(on)
-        iconView.image = on ? enableImage : disableImage
+        switchButton.state = on ? .on : .off
+        iconView.symbolColor = on ? .controlAccentColor : .secondaryLabelColor
         subtitleLabel.stringValue = on ? MONL("监控中") : MONL("未开启")
-        subtitleLabel.textColor = NSColor(hex: on ? 0x94979B : 0xFFAA00)
+        subtitleLabel.textColor = on ? .secondaryLabelColor : .systemOrange
+    }
+
+    @objc private func switchToggled(_ sender: NSSwitch) {
+        onClickSwitchHandler?(sender.state == .on)
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -126,42 +115,30 @@ final class MONPPSmallComponentView: NSView {
         onClickBackgroundHandler?()
     }
 
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        switchButton.offFillColor = KXAppThemeHelper.getFixedMainBgColor()
-        updateBackgroundBorderColor()
+        needsDisplay = true
     }
 
-    private func updateBackgroundBorderColor() {
-        layer?.borderColor = KXAppThemeHelper.isDarkMode()
-            ? NSColor(hex: 0x9A9A9A, alpha: 0.2).cgColor
-            : NSColor(hex: 0xF6F6F6).cgColor
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.labelColor.withAlphaComponent(hovered ? 0.075 : 0.05).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).fill()
     }
 }
 
-/// Orange horizontal gradient.
-private final class MONPPOneClickGuideBgView: NSView {
-    private lazy var gradientLayer: CAGradientLayer = {
-        let layer = CAGradientLayer()
-        layer.colors = [NSColor(hex: 0xFF9900, alpha: 0.8).cgColor, NSColor(hex: 0xFF9900, alpha: 0.4).cgColor]
-        layer.startPoint = CGPoint(x: 0, y: 0.5)
-        layer.endPoint = CGPoint(x: 1, y: 0.5)
-        return layer
-    }()
-
-    override var wantsUpdateLayer: Bool { true }
-
-    override func updateLayer() {
-        if gradientLayer.superlayer == nil { layer?.addSublayer(gradientLayer) }
-    }
-
-    override func layout() {
-        super.layout()
-        gradientLayer.frame = bounds
-    }
-}
-
-/// The "一键开启" banner above the privacy cards.
+/// The "一键开启" banner above the privacy cards: soft orange, shield symbol, action and close.
 final class MONPPOneClickGuideView: NSView {
     var oneClickBlock: (() -> Void)?
 
@@ -170,38 +147,20 @@ final class MONPPOneClickGuideView: NSView {
         let english = !KXLanguage.isChinese
         let special = MONOwlBridge.guideViewShowType == .special
 
-        let bgView = MONPPOneClickGuideBgView()
-        bgView.wantsLayer = true
-        bgView.layer?.opacity = 0.2
-        bgView.layer?.cornerRadius = 8
-        bgView.layer?.masksToBounds = true
+        let bgView = KXFillView(NSColor.systemOrange.withAlphaComponent(0.12), radius: 10)
+        let tipImageView = KXSymbolView("shield.lefthalf.filled", size: 13, weight: .medium, color: .systemOrange)
 
-        let tipImageView = NSImageView()
-        tipImageView.image = NSImage(named: "KX_warn_icon")
-        tipImageView.imageScaling = .scaleProportionallyUpOrDown
-
-        let tipTF = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        tipTF.stringValue = special ? MONL("新增自动操作提示，监控电脑不明使用") : MONL("升级守护，全场景保护设备隐私")
+        let tipTF = NSTextField(wrappingLabelWithString: special ? MONL("新增自动操作提示，监控电脑不明使用")
+                                                                 : MONL("升级守护，全场景保护设备隐私"))
+        tipTF.font = .systemFont(ofSize: 12)
+        tipTF.textColor = .labelColor
+        tipTF.isSelectable = false
         tipTF.maximumNumberOfLines = english ? 2 : 1
 
-        let oneClickButton = KXTitleButton(frame: NSRect(x: 0, y: 0, width: 48, height: 16))
-        oneClickButton.bezelStyle = .push
-        oneClickButton.isBordered = false
-        let title = special ? MONL("开启") : MONL("一键开启")
-        oneClickButton.attributedTitle = NSAttributedString(string: title, attributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .regular),
-            .foregroundColor: NSColor(hex: 0x1A83F7),
-        ])
-        oneClickButton.target = self
-        oneClickButton.action = #selector(oneClickButtonClicked(_:))
-
-        let closeButton = KXImageButton(frame: NSRect(x: 0, y: 0, width: 27, height: 16))
-        closeButton.isBordered = false
-        closeButton.bezelStyle = .push
-        closeButton.image = NSImage(named: "KX_close_icon")
-        closeButton.imageScaling = .scaleNone
-        closeButton.target = self
-        closeButton.action = #selector(closeButtonClicked(_:))
+        let oneClickButton = KXTextLinkButton(special ? MONL("开启") : MONL("一键开启"),
+                                              target: self, action: #selector(oneClickButtonClicked(_:)))
+        let closeButton = KXIconButton(symbol: "xmark", label: MONL("关闭"), target: self, action: #selector(closeButtonClicked(_:)))
+        closeButton.symbolSize = 10
 
         monAdd(bgView)
         monAdd(tipImageView)
@@ -213,20 +172,19 @@ final class MONPPOneClickGuideView: NSView {
             bgView.rightAnchor.constraint(equalTo: rightAnchor),
             bgView.topAnchor.constraint(equalTo: topAnchor),
             bgView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            tipImageView.leftAnchor.constraint(equalTo: leftAnchor, constant: 10),
+            tipImageView.centerXAnchor.constraint(equalTo: leftAnchor, constant: 20),
             tipImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            tipTF.leftAnchor.constraint(equalTo: tipImageView.rightAnchor, constant: 8),
+            tipTF.leftAnchor.constraint(equalTo: leftAnchor, constant: 34),
             tipTF.centerYAnchor.constraint(equalTo: centerYAnchor),
-            tipTF.widthAnchor.constraint(equalToConstant: 210),
-            closeButton.rightAnchor.constraint(equalTo: rightAnchor),
+            tipTF.rightAnchor.constraint(lessThanOrEqualTo: oneClickButton.leftAnchor, constant: -8),
+            closeButton.rightAnchor.constraint(equalTo: rightAnchor, constant: -6),
             closeButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            closeButton.widthAnchor.constraint(equalToConstant: 24),
-            closeButton.heightAnchor.constraint(equalToConstant: 16),
-            oneClickButton.rightAnchor.constraint(equalTo: closeButton.leftAnchor, constant: -2),
+            closeButton.widthAnchor.constraint(equalToConstant: 22),
+            closeButton.heightAnchor.constraint(equalToConstant: 22),
+            oneClickButton.rightAnchor.constraint(equalTo: closeButton.leftAnchor, constant: -4),
             oneClickButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            oneClickButton.widthAnchor.constraint(equalToConstant: english ? 52 : 50),
-            oneClickButton.heightAnchor.constraint(equalToConstant: 16),
         ])
+        tipTF.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }

@@ -8,8 +8,8 @@ protocol MONToolConfigureDelegate: AnyObject {
     func showHardwareWindow()
 }
 
-/// The "系统功能" tab (CPU temperature, fan, disk usage,
-/// network speed chart and the privacy protection cards). 340 x 330, non-flipped.
+/// The "系统功能" tab: CPU temperature / fan / disk tiles, disk and network rows,
+/// the network speed chart and the privacy protection cards. Non-flipped.
 final class MONSystemFeatureViewController: NSViewController {
     weak var delegate: MONToolConfigureDelegate?
 
@@ -23,7 +23,6 @@ final class MONSystemFeatureViewController: NSViewController {
     private var cpuTemperatureText: NSTextField!
     private var diskUsageText: NSTextField!
     private var diskSizeLabel: NSTextField!
-    private var divideView: NSView!
     private var guideView: MONPPOneClickGuideView?
     private var cameraComponentView: MONPPSmallComponentView!
     private var audioComponentView: MONPPSmallComponentView!
@@ -90,11 +89,6 @@ final class MONSystemFeatureViewController: NSViewController {
         screenComponentView.updateUI()
         automaticComponentView.updateUI()
         if MONOwlBridge.guideViewShowType == .none { guideView?.isHidden = true }
-    }
-
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        KXAppThemeHelper.setDivideLineColorFor(divideView)
     }
 
     deinit {
@@ -209,7 +203,7 @@ final class MONSystemFeatureViewController: NSViewController {
         let leftString = String.stringFromDiskSize(leftBytes)
         let totalString = String.stringFromDiskSize(totalBytes)
         let text = "\(available) \(leftString) / \(total) \(totalString)" as NSString
-        let gray = NSColor(hex: 0x93979B)
+        let gray = NSColor.secondaryLabelColor
         let attr = NSMutableAttributedString(string: text as String)
         let ranges = [
             text.range(of: String.unitStringFromSize(leftBytes, diskMode: true)),
@@ -232,7 +226,7 @@ final class MONSystemFeatureViewController: NSViewController {
     nonisolated private func receivedTempCpuInfoChanged(_ note: Notification) {
         let temp = ((note.object as? [String: Any])?["CpuTemp"] as? NSNumber)?.doubleValue ?? 0
         DispatchQueue.main.async {
-            self.cpuTemperatureText.textColor = temp < 70 ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
+            self.cpuTemperatureText.textColor = temp < 70 ? .labelColor : .systemOrange
             // Some chips return bogus values: show "--".
             self.cpuTemperatureText.stringValue = temp < 10 ? "--°C" : "\(Int(temp))°C"
         }
@@ -247,183 +241,153 @@ final class MONSystemFeatureViewController: NSViewController {
             }
         }
         DispatchQueue.main.async {
-            self.fanSpeedText.textColor = fanSpeed < 3000 ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0xE6704C)
+            self.fanSpeedText.textColor = fanSpeed < 3000 ? .labelColor : .systemOrange
             self.fanSpeedText.stringValue = "\(Int(fanSpeed)) R"
         }
     }
 
     // MARK: views
 
+    private static let margin: CGFloat = 16
+    private static let tilesHeight: CGFloat = 68
+
+    private func label(_ text: String, size: CGFloat = 12.5, color: NSColor = .labelColor,
+                       weight: NSFont.Weight = .regular) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: size, weight: weight)
+        label.textColor = color
+        return label
+    }
+
+    /// A row of the info list: symbol on the left, content after it.
+    private func infoRow(symbol: String, top: CGFloat) -> NSView {
+        let row = NSView()
+        view.monAdd(row)
+        let icon = KXSymbolView(symbol, size: 13)
+        row.monAdd(icon)
+        MONActivate([
+            row.topAnchor.constraint(equalTo: view.topAnchor, constant: top),
+            row.heightAnchor.constraint(equalToConstant: 30),
+            row.leftAnchor.constraint(equalTo: view.leftAnchor),
+            row.rightAnchor.constraint(equalTo: view.rightAnchor),
+            icon.centerXAnchor.constraint(equalTo: row.leftAnchor, constant: 26),
+            icon.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+        ])
+        return row
+    }
+
     private func setupNetworkInfoView() {
-        let diskContainerView = NSView()
-        view.monAdd(diskContainerView)
-        let diskImageView = KXViewHelper.createNormalImageView()
-        diskImageView.image = NSImage(named: "maindisk")
-        diskContainerView.monAdd(diskImageView)
-        diskSizeLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
-        diskContainerView.monAdd(diskSizeLabel)
-        let diskButton = KXViewHelper.createNormalTextButton(12, title: MONL("硬件详情"), textColor: NSColor(hex: 0x1A83F7))
-        diskButton.target = self
-        diskButton.action = #selector(clickDiskCheckButton)
-        diskContainerView.monAdd(diskButton)
+        let rowsTop = Self.tilesHeight + 10
+        let diskRow = infoRow(symbol: "internaldrive", top: rowsTop)
+        diskSizeLabel = label("")
+        diskRow.monAdd(diskSizeLabel)
+        let diskButton = KXTextLinkButton(MONL("硬件详情"), target: self, action: #selector(clickDiskCheckButton))
+        diskRow.monAdd(diskButton)
 
-        let infoContainerView = NSView()
-        view.monAdd(infoContainerView)
-        let iconImageView = KXViewHelper.createNormalImageView()
-        iconImageView.image = NSImage(named: "koix_cleaner_network_info")
-        infoContainerView.monAdd(iconImageView)
-        let upSpeedImageView = KXViewHelper.createNormalImageView()
-        upSpeedImageView.image = NSImage(named: "float_arrow_up")
-        infoContainerView.monAdd(upSpeedImageView)
-        let downSpeedImageView = KXViewHelper.createNormalImageView()
-        downSpeedImageView.image = NSImage(named: "float_arrow_down")
-        infoContainerView.monAdd(downSpeedImageView)
-
-        upSpeedLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
-        infoContainerView.monAdd(upSpeedLabel)
-        upSpeedKbLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
-        upSpeedKbLabel.stringValue = "KB/s"
-        infoContainerView.monAdd(upSpeedKbLabel)
-        downSpeedLabel = KXViewHelper.createNormalLabel(14, fontColor: KXAppThemeHelper.getTitleColor())
-        infoContainerView.monAdd(downSpeedLabel)
-        downSpeedKbLabel = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
-        downSpeedKbLabel.stringValue = "KB/s"
-        infoContainerView.monAdd(downSpeedKbLabel)
+        let netRow = infoRow(symbol: "network", top: rowsTop + 30)
+        let upSpeedImageView = KXSymbolView("arrow.up", size: 10, weight: .bold, color: .systemBlue)
+        let downSpeedImageView = KXSymbolView("arrow.down", size: 10, weight: .bold, color: .systemGreen)
+        upSpeedLabel = label("0.0")
+        upSpeedLabel.font = .monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)
+        upSpeedKbLabel = label("KB/s", size: 11, color: .secondaryLabelColor)
+        downSpeedLabel = label("0.0")
+        downSpeedLabel.font = .monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)
+        downSpeedKbLabel = label("KB/s", size: 11, color: .secondaryLabelColor)
+        for sub in [upSpeedImageView, upSpeedLabel!, upSpeedKbLabel!, downSpeedImageView, downSpeedLabel!, downSpeedKbLabel!] {
+            netRow.monAdd(sub)
+        }
 
         MONActivate([
-            diskContainerView.topAnchor.constraint(equalTo: view.topAnchor, constant: 105),
-            diskContainerView.heightAnchor.constraint(equalToConstant: 32),
-            diskContainerView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            diskContainerView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            diskImageView.widthAnchor.constraint(equalToConstant: 32),
-            diskImageView.heightAnchor.constraint(equalToConstant: 32),
-            diskImageView.centerYAnchor.constraint(equalTo: diskContainerView.centerYAnchor),
-            diskImageView.leftAnchor.constraint(equalTo: diskContainerView.leftAnchor, constant: 13),
-            diskSizeLabel.leftAnchor.constraint(equalTo: diskImageView.rightAnchor, constant: 3),
-            diskSizeLabel.centerYAnchor.constraint(equalTo: diskContainerView.centerYAnchor),
-            diskButton.centerYAnchor.constraint(equalTo: diskContainerView.centerYAnchor),
-            diskButton.rightAnchor.constraint(equalTo: diskContainerView.rightAnchor, constant: -20),
+            diskSizeLabel.leftAnchor.constraint(equalTo: diskRow.leftAnchor, constant: 44),
+            diskSizeLabel.centerYAnchor.constraint(equalTo: diskRow.centerYAnchor),
+            diskButton.centerYAnchor.constraint(equalTo: diskRow.centerYAnchor),
+            diskButton.rightAnchor.constraint(equalTo: diskRow.rightAnchor, constant: -Self.margin),
 
-            infoContainerView.topAnchor.constraint(equalTo: view.topAnchor, constant: 138),
-            infoContainerView.heightAnchor.constraint(equalToConstant: 32),
-            infoContainerView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            infoContainerView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            iconImageView.widthAnchor.constraint(equalToConstant: 16),
-            iconImageView.heightAnchor.constraint(equalToConstant: 16),
-            iconImageView.centerYAnchor.constraint(equalTo: infoContainerView.centerYAnchor),
-            iconImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 21),
-            upSpeedImageView.widthAnchor.constraint(equalToConstant: 11),
-            upSpeedImageView.heightAnchor.constraint(equalToConstant: 11),
-            upSpeedImageView.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor),
-            upSpeedImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 47),
-            upSpeedLabel.centerYAnchor.constraint(equalTo: upSpeedImageView.centerYAnchor, constant: -1),
-            upSpeedLabel.leftAnchor.constraint(equalTo: upSpeedImageView.rightAnchor, constant: 5),
-            upSpeedKbLabel.centerYAnchor.constraint(equalTo: upSpeedLabel.centerYAnchor),
+            upSpeedImageView.leftAnchor.constraint(equalTo: netRow.leftAnchor, constant: 44),
+            upSpeedImageView.centerYAnchor.constraint(equalTo: netRow.centerYAnchor),
+            upSpeedLabel.leftAnchor.constraint(equalTo: upSpeedImageView.rightAnchor, constant: 4),
+            upSpeedLabel.centerYAnchor.constraint(equalTo: netRow.centerYAnchor),
             upSpeedKbLabel.leftAnchor.constraint(equalTo: upSpeedLabel.rightAnchor, constant: 3),
-            downSpeedImageView.widthAnchor.constraint(equalToConstant: 11),
-            downSpeedImageView.heightAnchor.constraint(equalToConstant: 11),
-            downSpeedImageView.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor),
-            downSpeedImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 133),
-            downSpeedLabel.centerYAnchor.constraint(equalTo: downSpeedImageView.centerYAnchor, constant: -1),
-            downSpeedLabel.leftAnchor.constraint(equalTo: downSpeedImageView.rightAnchor, constant: 5),
-            downSpeedKbLabel.centerYAnchor.constraint(equalTo: downSpeedLabel.centerYAnchor),
+            upSpeedKbLabel.firstBaselineAnchor.constraint(equalTo: upSpeedLabel.firstBaselineAnchor),
+            downSpeedImageView.leftAnchor.constraint(equalTo: netRow.leftAnchor, constant: 140),
+            downSpeedImageView.centerYAnchor.constraint(equalTo: netRow.centerYAnchor),
+            downSpeedLabel.leftAnchor.constraint(equalTo: downSpeedImageView.rightAnchor, constant: 4),
+            downSpeedLabel.centerYAnchor.constraint(equalTo: netRow.centerYAnchor),
             downSpeedKbLabel.leftAnchor.constraint(equalTo: downSpeedLabel.rightAnchor, constant: 3),
+            downSpeedKbLabel.firstBaselineAnchor.constraint(equalTo: downSpeedLabel.firstBaselineAnchor),
         ])
     }
 
     private func setupNetworkTrendImageView() {
-        let clickableView = ClickableView()
-        view.monAdd(clickableView)
-        let plotHeight: CGFloat = 50
+        let card = ClickableView()
+        view.monAdd(card)
+        let background = KXFillView(.kxFill, radius: 10)
+        card.monAdd(background)
+        let plotHeight: CGFloat = 34
         upSpeedPlotView = MONNetworkPlotView(frame: NSRect(x: 0, y: 0, width: 300, height: plotHeight))
         downSpeedPlotView = MONNetworkPlotView(frame: NSRect(x: 0, y: 0, width: 300, height: plotHeight))
         downSpeedPlotView.upsideDown = true
-        clickableView.monAdd(upSpeedPlotView)
-        clickableView.monAdd(downSpeedPlotView)
+        card.monAdd(upSpeedPlotView)
+        card.monAdd(downSpeedPlotView)
         MONActivate([
-            upSpeedPlotView.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -40),
-            upSpeedPlotView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            card.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.tilesHeight + 76),
+            card.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.margin),
+            card.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.margin),
+            background.leftAnchor.constraint(equalTo: card.leftAnchor),
+            background.rightAnchor.constraint(equalTo: card.rightAnchor),
+            background.topAnchor.constraint(equalTo: card.topAnchor),
+            background.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            upSpeedPlotView.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
+            upSpeedPlotView.leftAnchor.constraint(equalTo: card.leftAnchor, constant: 8),
+            upSpeedPlotView.rightAnchor.constraint(equalTo: card.rightAnchor, constant: -8),
             upSpeedPlotView.heightAnchor.constraint(equalToConstant: plotHeight),
-            upSpeedPlotView.topAnchor.constraint(equalTo: view.topAnchor, constant: 170),
-            downSpeedPlotView.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -40),
-            downSpeedPlotView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            downSpeedPlotView.heightAnchor.constraint(equalToConstant: plotHeight),
             downSpeedPlotView.topAnchor.constraint(equalTo: upSpeedPlotView.bottomAnchor),
-            clickableView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            clickableView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            clickableView.topAnchor.constraint(equalTo: upSpeedPlotView.topAnchor),
-            clickableView.bottomAnchor.constraint(equalTo: downSpeedPlotView.bottomAnchor),
+            downSpeedPlotView.leftAnchor.constraint(equalTo: upSpeedPlotView.leftAnchor),
+            downSpeedPlotView.rightAnchor.constraint(equalTo: upSpeedPlotView.rightAnchor),
+            downSpeedPlotView.heightAnchor.constraint(equalToConstant: plotHeight),
+            downSpeedPlotView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -6),
         ])
     }
 
-    private func column(value: NSTextField, caption: NSTextField, in container: NSView) {
-        container.monAdd(value)
-        container.monAdd(caption)
+    /// Stat tile: symbol and caption on top, a big number below.
+    private func statTile(symbol: String, caption: String, value: NSTextField) -> NSView {
+        let tile = KXFillView(.kxFill, radius: 10)
+        let icon = KXSymbolView(symbol, size: 11)
+        let captionLabel = label(caption, size: 11, color: .secondaryLabelColor)
+        captionLabel.lineBreakMode = .byTruncatingTail
+        value.font = .kxRounded(19)
+        value.textColor = .labelColor
+        for sub in [icon, captionLabel, value] { tile.monAdd(sub) }
         MONActivate([
-            value.topAnchor.constraint(equalTo: container.topAnchor, constant: 28),
-            value.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            caption.topAnchor.constraint(equalTo: value.bottomAnchor, constant: 8),
-            caption.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            icon.leftAnchor.constraint(equalTo: tile.leftAnchor, constant: 10),
+            icon.centerYAnchor.constraint(equalTo: captionLabel.centerYAnchor),
+            captionLabel.leftAnchor.constraint(equalTo: icon.rightAnchor, constant: 4),
+            captionLabel.rightAnchor.constraint(lessThanOrEqualTo: tile.rightAnchor, constant: -6),
+            captionLabel.topAnchor.constraint(equalTo: tile.topAnchor, constant: 10),
+            value.leftAnchor.constraint(equalTo: tile.leftAnchor, constant: 10),
+            value.bottomAnchor.constraint(equalTo: tile.bottomAnchor, constant: -9),
         ])
+        return tile
     }
 
     private func setupMiscView() {
-        let containerView = NSView()
-        view.monAdd(containerView)
+        cpuTemperatureText = label("--°C")
+        fanSpeedText = label("-- R")
+        diskUsageText = label("--%")
+        let tiles = [
+            statTile(symbol: "thermometer.medium", caption: MONL("CPU温度"), value: cpuTemperatureText),
+            statTile(symbol: "fan", caption: MONL("风扇转速"), value: fanSpeedText),
+            statTile(symbol: "internaldrive", caption: MONL("磁盘占用"), value: diskUsageText),
+        ]
+        let row = NSStackView(views: tiles)
+        row.distribution = .fillEqually
+        row.spacing = 8
+        view.monAdd(row)
         MONActivate([
-            containerView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            containerView.rightAnchor.constraint(equalTo: view.rightAnchor),
-            containerView.heightAnchor.constraint(equalToConstant: 103),
-            containerView.topAnchor.constraint(equalTo: view.topAnchor),
-        ])
-
-        let cpuColumn = NSView()
-        cpuColumn.wantsLayer = true
-        containerView.monAdd(cpuColumn)
-        cpuTemperatureText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor(), fonttype: .regular)
-        cpuTemperatureText.stringValue = "30°C"
-        let cpuText = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
-        cpuText.stringValue = MONL("CPU温度")
-        column(value: cpuTemperatureText, caption: cpuText, in: cpuColumn)
-
-        let fanColumn = NSView()
-        fanColumn.wantsLayer = true
-        containerView.monAdd(fanColumn)
-        fanSpeedText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor(), fonttype: .regular)
-        fanSpeedText.stringValue = "30 R"
-        let fanText = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B), fonttype: .light)
-        fanText.stringValue = MONL("风扇转速")
-        column(value: fanSpeedText, caption: fanText, in: fanColumn)
-
-        let diskColumn = NSView()
-        containerView.monAdd(diskColumn)
-        diskUsageText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
-        diskUsageText.font = NSFontHelper.getRegularSystemFont(20)
-        let diskInfoLabel = KXViewHelper.createNormalLabel(13, fontColor: NSColor(hex: 0x94979B))
-        diskInfoLabel.font = NSFontHelper.getLightSystemFont(12)
-        diskInfoLabel.stringValue = MONL("磁盘占用")
-        column(value: diskUsageText, caption: diskInfoLabel, in: diskColumn)
-
-        divideView = NSView()
-        view.monAdd(divideView)
-
-        MONActivate([
-            cpuColumn.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 21),
-            cpuColumn.widthAnchor.constraint(equalToConstant: 62),
-            cpuColumn.heightAnchor.constraint(equalToConstant: 80),
-            cpuColumn.topAnchor.constraint(equalTo: containerView.topAnchor),
-            fanColumn.widthAnchor.constraint(equalToConstant: 82),
-            fanColumn.heightAnchor.constraint(equalToConstant: 80),
-            fanColumn.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            fanColumn.topAnchor.constraint(equalTo: containerView.topAnchor),
-            diskColumn.topAnchor.constraint(equalTo: containerView.topAnchor),
-            diskColumn.heightAnchor.constraint(equalTo: containerView.heightAnchor),
-            diskColumn.widthAnchor.constraint(equalToConstant: 65),
-            diskColumn.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -28),
-            divideView.heightAnchor.constraint(equalToConstant: 1),
-            divideView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            divideView.widthAnchor.constraint(equalTo: containerView.widthAnchor, constant: -20),
-            divideView.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
+            row.topAnchor.constraint(equalTo: view.topAnchor),
+            row.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.margin),
+            row.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.margin),
+            row.heightAnchor.constraint(equalToConstant: Self.tilesHeight),
         ])
     }
 
@@ -431,9 +395,8 @@ final class MONSystemFeatureViewController: NSViewController {
         let owlContainerView = ClickableView()
         view.monAdd(owlContainerView)
 
-        func make(_ kind: MONOwlBridge.Kind, _ title: String, _ on: String, _ off: String) -> MONPPSmallComponentView {
-            let card = MONPPSmallComponentView(type: kind, title: MONL(title),
-                                               enableImage: NSImage(named: on), disableImage: NSImage(named: off))
+        func make(_ kind: MONOwlBridge.Kind, _ title: String, _ symbol: String) -> MONPPSmallComponentView {
+            let card = MONPPSmallComponentView(type: kind, title: MONL(title), symbol: symbol)
             card.onClickSwitchHandler = { [weak self] isOn in
                 self?.dismissPopover()
                 if kind == .automatic, isOn, MONOwlBridge.guideViewShowType == .special {
@@ -445,10 +408,13 @@ final class MONSystemFeatureViewController: NSViewController {
             owlContainerView.monAdd(card)
             return card
         }
-        cameraComponentView = make(.video, "摄像头隐私保护", "koix_cleaner_camera_down", "koix_cleaner_camera_normal")
-        audioComponentView = make(.audio, "系统音频隐私保护", "koix_cleaner_microphone", "koix_cleaner_microphone_gray")
-        screenComponentView = make(.screen, "屏幕信息保护", "koix_cleaner_screen", "koix_cleaner_screen_gray")
-        automaticComponentView = make(.automatic, "自动操作提示", "koix_cleaner_automatic", "koix_cleaner_automatic_gray")
+        cameraComponentView = make(.video, "摄像头隐私保护", "web.camera")
+        audioComponentView = make(.audio, "系统音频隐私保护", "mic")
+        screenComponentView = make(.screen, "屏幕信息保护", "display")
+        automaticComponentView = make(.automatic, "自动操作提示", "cursorarrow.rays")
+
+        let caption = label(KXText("隐私保护", "Privacy Protection"), size: 11, color: .tertiaryLabelColor, weight: .medium)
+        view.monAdd(caption)
 
         // "一键开启" banner.
         let guideType = MONOwlBridge.guideViewShowType
@@ -466,30 +432,37 @@ final class MONSystemFeatureViewController: NSViewController {
             }
             view.monAdd(guide)
             MONActivate([
-                guide.bottomAnchor.constraint(equalTo: owlContainerView.topAnchor, constant: -12),
-                guide.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 10),
-                guide.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -10),
-                guide.heightAnchor.constraint(equalToConstant: KXLanguage.isChinese ? 32 : 44),
+                guide.bottomAnchor.constraint(equalTo: owlContainerView.topAnchor, constant: -8),
+                guide.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.margin),
+                guide.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.margin),
+                guide.heightAnchor.constraint(equalToConstant: KXLanguage.isChinese ? 36 : 46),
             ])
         }
 
-        let size = NSSize(width: 150, height: 62)
+        let gap: CGFloat = 8
+        let cardHeight: CGFloat = 58
+        let cards = [cameraComponentView!, audioComponentView!, screenComponentView!, automaticComponentView!]
         MONActivate([
-            owlContainerView.heightAnchor.constraint(equalToConstant: 135),
-            owlContainerView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            owlContainerView.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -26),
-            owlContainerView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            owlContainerView.heightAnchor.constraint(equalToConstant: cardHeight * 2 + gap),
+            owlContainerView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -14),
+            owlContainerView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.margin),
+            owlContainerView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.margin),
+            caption.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.margin),
+            caption.bottomAnchor.constraint(equalTo: ((guideView as NSView?) ?? owlContainerView).topAnchor, constant: -8),
             cameraComponentView.topAnchor.constraint(equalTo: owlContainerView.topAnchor),
-            cameraComponentView.leftAnchor.constraint(equalTo: owlContainerView.leftAnchor, constant: 1),
-            audioComponentView.centerYAnchor.constraint(equalTo: cameraComponentView.centerYAnchor),
-            audioComponentView.rightAnchor.constraint(equalTo: owlContainerView.rightAnchor, constant: -1),
-            screenComponentView.topAnchor.constraint(equalTo: cameraComponentView.bottomAnchor, constant: 6),
-            screenComponentView.leftAnchor.constraint(equalTo: owlContainerView.leftAnchor, constant: 1),
-            automaticComponentView.centerYAnchor.constraint(equalTo: screenComponentView.centerYAnchor),
-            automaticComponentView.rightAnchor.constraint(equalTo: owlContainerView.rightAnchor, constant: -1),
-        ] + [cameraComponentView, audioComponentView, screenComponentView, automaticComponentView].flatMap {
-            [$0.widthAnchor.constraint(equalToConstant: size.width), $0.heightAnchor.constraint(equalToConstant: size.height)]
-        })
+            cameraComponentView.leftAnchor.constraint(equalTo: owlContainerView.leftAnchor),
+            audioComponentView.topAnchor.constraint(equalTo: owlContainerView.topAnchor),
+            audioComponentView.rightAnchor.constraint(equalTo: owlContainerView.rightAnchor),
+            audioComponentView.leftAnchor.constraint(equalTo: cameraComponentView.rightAnchor, constant: gap),
+            screenComponentView.bottomAnchor.constraint(equalTo: owlContainerView.bottomAnchor),
+            screenComponentView.leftAnchor.constraint(equalTo: owlContainerView.leftAnchor),
+            automaticComponentView.bottomAnchor.constraint(equalTo: owlContainerView.bottomAnchor),
+            automaticComponentView.rightAnchor.constraint(equalTo: owlContainerView.rightAnchor),
+            automaticComponentView.leftAnchor.constraint(equalTo: screenComponentView.rightAnchor, constant: gap),
+            audioComponentView.widthAnchor.constraint(equalTo: cameraComponentView.widthAnchor),
+            automaticComponentView.widthAnchor.constraint(equalTo: screenComponentView.widthAnchor),
+            screenComponentView.widthAnchor.constraint(equalTo: cameraComponentView.widthAnchor),
+        ] + cards.map { $0.heightAnchor.constraint(equalToConstant: cardHeight) })
     }
 
     // MARK: actions

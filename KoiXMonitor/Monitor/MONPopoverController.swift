@@ -39,7 +39,7 @@ final class MONPopoverController: NSObject {
         bubble.arrowHeight = 6
         bubble.arrowWidth = 10
         bubble.borderColor = .clear
-        bubble.backgroudColor = KXAppThemeHelper.getMainBgColor()
+        bubble.backgroudColor = .kxSurface
 
         systemFeatureViewController = MONSystemFeatureViewController()
         cleanViewController = MONCleanViewController()

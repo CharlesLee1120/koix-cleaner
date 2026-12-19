@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// The "清理释放" tab (junk quick clean, memory release and the
-/// top memory apps list). 340 x 340, non-flipped.
+/// The "清理释放" tab: junk quick clean on top, memory usage with "释放",
+/// then the apps using the most memory. Non-flipped.
 final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MONLiteCleanerDelegate,
     NSOutlineViewDelegate, NSOutlineViewDataSource {
     private enum RefreshMode { case notify, kill, show }
     private nonisolated static let maxCountItem = 20
+    private static let heroHeight: CGFloat = 84
+    private static let memRowHeight: CGFloat = 44
 
     weak var tabController: MONTabController?
 
@@ -20,7 +22,7 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     private var memCleaningView: NSView?
     private var memCleanedView: NSView?
     private var memCountText: NSTextField?
-    private var memReleaseImageView: NSImageView?
+    private var memReleaseImageView: KXSymbolView?
     private var memTipsText: NSTextField?
     // Also read by the nonisolated deinit, after the last reference is gone.
     private nonisolated(unsafe) var memReleaseTimer: Timer?
@@ -30,8 +32,7 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     private var trashCleanedTipsText: NSTextField?
     private var memUsageText: NSTextField?
     private var processMemContainer: NSScrollView!
-    private var processMemPlaceHolderImageView: NSImageView!
-    private var divisionView: NSView?
+    private var processMemPlaceHolderImageView: NSView!
     private var cleanProgressView: KXProgressView?
     private var actionMemCleaning = false
     private var memoryItems: [MONMemoryItem] = []
@@ -86,14 +87,6 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         memReleaseTimer?.invalidate()
     }
 
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        if let divisionView { KXAppThemeHelper.setDivideLineColorFor(divisionView) }
-        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(memContainerView)
-        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(memCleanedView)
-        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(memCleaningView)
-    }
-
     // MARK: trash state
 
     func changeTrashViewState() {
@@ -133,73 +126,92 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         size < 0 ? "--" : String.stringFromDiskSize(UInt64(size))
     }
 
+    /// Icon tile, title and subtitle of one junk state; the views of a state are built once.
+    private struct Hero {
+        let container: NSView
+        let title: NSTextField
+        let subtitle: NSTextField
+    }
+
+    private func makeHero(symbol: String, tint: NSColor, title: String, subtitle: String, numeric: Bool = false) -> Hero {
+        let container = NSView()
+        view.monAdd(container)
+
+        let tile = KXFillView(tint.withAlphaComponent(0.14), radius: 12)
+        container.monAdd(tile)
+        let icon = KXSymbolView(symbol, size: 22, weight: .medium, color: tint)
+        tile.monAdd(icon)
+
+        let titleText = NSTextField(labelWithString: title)
+        titleText.font = numeric ? .kxRounded(22) : .systemFont(ofSize: 16, weight: .semibold)
+        titleText.textColor = .labelColor
+        titleText.lineBreakMode = .byTruncatingTail
+        container.monAdd(titleText)
+        let subtitleText = NSTextField(labelWithString: subtitle)
+        subtitleText.font = .systemFont(ofSize: 12)
+        subtitleText.textColor = .secondaryLabelColor
+        container.monAdd(subtitleText)
+
+        MONActivate([
+            container.leftAnchor.constraint(equalTo: view.leftAnchor),
+            container.rightAnchor.constraint(equalTo: view.rightAnchor),
+            container.topAnchor.constraint(equalTo: view.topAnchor),
+            container.heightAnchor.constraint(equalToConstant: Self.heroHeight),
+            tile.leftAnchor.constraint(equalTo: container.leftAnchor, constant: 16),
+            tile.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            tile.widthAnchor.constraint(equalToConstant: 48),
+            tile.heightAnchor.constraint(equalToConstant: 48),
+            icon.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
+            titleText.leftAnchor.constraint(equalTo: tile.rightAnchor, constant: 14),
+            titleText.bottomAnchor.constraint(equalTo: container.centerYAnchor, constant: 2),
+            titleText.rightAnchor.constraint(lessThanOrEqualTo: container.rightAnchor, constant: -96),
+            subtitleText.leftAnchor.constraint(equalTo: titleText.leftAnchor),
+            subtitleText.topAnchor.constraint(equalTo: titleText.bottomAnchor, constant: 2),
+        ])
+        return Hero(container: container, title: titleText, subtitle: subtitleText)
+    }
+
     private func showTrashContainerView(_ show: Bool, _ trashSize: Int) {
         guard toggle(trashContainerView, show) else {
             if trashSize != 0 { trashCountText?.stringValue = sizeText(trashSize) }
             return
         }
-        let containerView = NSView()
-        trashContainerView = containerView
-        let trashIcon = NSImageView()
-        trashIcon.image = NSImage(named: "koix_cleaner_clean_icon")
-        layoutTrashView(containerView, trashIcon)
+        let hero = makeHero(symbol: "trash", tint: .systemOrange, title: sizeText(trashSize),
+                            subtitle: KXText("垃圾可清理", "Junk you can clean"), numeric: true)
+        trashContainerView = hero.container
+        trashCountText = hero.title
 
-        let countText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
-        countText.stringValue = sizeText(trashSize)
-        countText.font = NSFontHelper.getMediumSystemFont(20)
-        containerView.monAdd(countText)
-        trashCountText = countText
-
-        let tipsText = NSTextField.labelWithStringCompat(MONL("垃圾可清理"))
-        tipsText.font = NSFontHelper.getLightSystemFont(12)
-        tipsText.textColor = NSColor(hex: 0x7E7E7E)
-        containerView.monAdd(tipsText)
-
-        let cleanButton = KXViewHelper.createSmallGreenButton(12, title: MONL("清理"))
-        cleanButton.target = self
-        cleanButton.action = #selector(clickTrashClean)
-        containerView.monAdd(cleanButton)
+        let cleanButton = KXPillButton(MONL("清理"), primary: true, target: self, action: #selector(clickTrashClean))
+        hero.container.monAdd(cleanButton)
         MONActivate([
-            countText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 94),
-            countText.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 27),
-            tipsText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 94),
-            tipsText.topAnchor.constraint(equalTo: countText.bottomAnchor, constant: 3),
-            cleanButton.centerYAnchor.constraint(equalTo: trashIcon.centerYAnchor),
-            cleanButton.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -20),
-            cleanButton.widthAnchor.constraint(equalToConstant: 60),
-            cleanButton.heightAnchor.constraint(equalToConstant: 24),
+            cleanButton.centerYAnchor.constraint(equalTo: hero.container.centerYAnchor),
+            cleanButton.rightAnchor.constraint(equalTo: hero.container.rightAnchor, constant: -16),
+            cleanButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 64),
+            cleanButton.heightAnchor.constraint(equalToConstant: 28),
         ])
     }
 
     private func showTrashCleaningView(_ show: Bool) {
         guard toggle(trashCleaningView, show) else { return }
-        let containerView = NSView()
-        trashCleaningView = containerView
-        let trashIcon = NSImageView()
-        trashIcon.image = NSImage(named: "koix_cleaner_trash_cleaning")
-        layoutTrashView(containerView, trashIcon)
+        let hero = makeHero(symbol: "sparkles", tint: .controlAccentColor, title: MONL("正在清理中..."), subtitle: "")
+        trashCleaningView = hero.container
+        hero.subtitle.isHidden = true
 
-        let tipsText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
-        tipsText.stringValue = MONL("正在清理中...")
-        tipsText.font = NSFontHelper.getMediumSystemFont(20)
-        containerView.monAdd(tipsText)
-
-        let progressView = KXProgressView(frame: NSRect(x: 0, y: 20, width: 94, height: 4))
-        progressView.backColor = NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.1)
-        progressView.fillColor = NSColor(srgbRed: 0, green: 0xD8 / 255.0, blue: 0x99 / 255.0, alpha: 1)
+        let progressView = KXProgressView(frame: NSRect(x: 0, y: 0, width: 186, height: 4))
+        progressView.backColor = NSColor.labelColor.withAlphaComponent(0.08)
+        progressView.fillColor = .controlAccentColor
         progressView.minValue = 0
         progressView.maxValue = 1
         progressView.value = 0.5
         progressView.wantsLayer = true
-        containerView.monAdd(progressView)
+        hero.container.monAdd(progressView)
         cleanProgressView = progressView
         MONActivate([
-            tipsText.leftAnchor.constraint(equalTo: trashIcon.rightAnchor, constant: 20),
-            tipsText.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 28),
-            progressView.widthAnchor.constraint(equalToConstant: 186),
+            progressView.leftAnchor.constraint(equalTo: hero.title.leftAnchor),
+            progressView.rightAnchor.constraint(equalTo: hero.container.rightAnchor, constant: -20),
             progressView.heightAnchor.constraint(equalToConstant: 4),
-            progressView.leftAnchor.constraint(equalTo: tipsText.leftAnchor),
-            progressView.topAnchor.constraint(equalTo: tipsText.bottomAnchor, constant: 6),
+            progressView.topAnchor.constraint(equalTo: hero.title.bottomAnchor, constant: 9),
         ])
     }
 
@@ -208,130 +220,83 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
             if size > 0 { trashCleanedTipsText?.stringValue = String(format: MONL("本次清理 %@"), String.stringFromDiskSize(size)) }
             return
         }
-        let containerView = NSView()
-        trashCleanedView = containerView
-        let trashIcon = NSImageView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
-        trashIcon.image = NSImage(named: "koix_cleaner_trash_cleaned")
-        layoutTrashView(containerView, trashIcon)
-
-        let countText = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
-        countText.stringValue = MONL("垃圾已清理")
-        containerView.monAdd(countText)
-        trashCleanedCountText = countText
-        let tipsText = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
-        tipsText.stringValue = String(format: MONL("本次清理 %@"), String.stringFromDiskSize(size))
-        containerView.monAdd(tipsText)
-        trashCleanedTipsText = tipsText
-        MONActivate([
-            countText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 94),
-            countText.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 27),
-            tipsText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 94),
-            tipsText.topAnchor.constraint(equalTo: countText.bottomAnchor, constant: 3),
-        ])
-    }
-
-    private func twoLineTrashView(icon: String, title: String, subtitle: String) -> NSView {
-        let containerView = NSView()
-        let trashIcon = NSImageView()
-        trashIcon.image = NSImage(named: icon)
-        layoutTrashView(containerView, trashIcon)
-        let text1 = KXViewHelper.createNormalLabel(20, fontColor: KXAppThemeHelper.getTitleColor())
-        text1.stringValue = MONL(title)
-        text1.font = NSFontHelper.getMediumSystemFont(20)
-        containerView.monAdd(text1)
-        let text2 = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x7E7E7E))
-        text2.stringValue = MONL(subtitle)
-        text2.textColor = NSColor(hex: 0x94979B)
-        containerView.monAdd(text2)
-        MONActivate([
-            text1.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 27),
-            text1.leftAnchor.constraint(equalTo: trashIcon.rightAnchor, constant: 18),
-            text2.topAnchor.constraint(equalTo: text1.bottomAnchor, constant: 3),
-            text2.leftAnchor.constraint(equalTo: trashIcon.rightAnchor, constant: 18),
-        ])
-        return containerView
+        let hero = makeHero(symbol: "checkmark", tint: .systemGreen, title: MONL("垃圾已清理"),
+                            subtitle: String(format: MONL("本次清理 %@"), String.stringFromDiskSize(size)))
+        trashCleanedView = hero.container
+        trashCleanedCountText = hero.title
+        trashCleanedTipsText = hero.subtitle
     }
 
     private func showTrashCleanessView(_ show: Bool) {
         guard toggle(trashCleannessView, show) else { return }
-        trashCleannessView = twoLineTrashView(icon: "koix_cleaner_clean_icon", title: "你的电脑很干净", subtitle: "继续保持哦")
+        trashCleannessView = makeHero(symbol: "checkmark.seal", tint: .systemGreen,
+                                      title: MONL("你的电脑很干净"), subtitle: MONL("继续保持哦")).container
     }
 
     private func showScanningTrashView(_ show: Bool) {
         guard toggle(trashScanningView, show) else { return }
-        trashScanningView = twoLineTrashView(icon: "koix_cleaner_clean_icon", title: "正在扫描中...", subtitle: "请等待一会")
-    }
-
-    private func layoutTrashView(_ containerView: NSView, _ trashIcon: NSImageView) {
-        containerView.layer?.cornerRadius = 4
-        view.monAdd(containerView)
-        containerView.monAdd(trashIcon)
-        MONActivate([
-            containerView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            containerView.rightAnchor.constraint(equalTo: view.rightAnchor),
-            containerView.heightAnchor.constraint(equalToConstant: 103),
-            containerView.topAnchor.constraint(equalTo: view.topAnchor, constant: 1),
-            trashIcon.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            trashIcon.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 22),
-            trashIcon.heightAnchor.constraint(equalToConstant: 60),
-            trashIcon.widthAnchor.constraint(equalToConstant: 60),
-        ])
+        trashScanningView = makeHero(symbol: "magnifyingglass", tint: .controlAccentColor,
+                                     title: MONL("正在扫描中..."), subtitle: MONL("请等待一会")).container
     }
 
     // MARK: memory views
 
-    private func layoutMemView(_ containerView: NSView, _ memIcon: NSImageView) {
-        KXAppThemeHelper.setLayerBackgroundWithMainBgColorFor(containerView)
-        containerView.layer?.cornerRadius = 4
-        let division = KXViewHelper.createPureColorView(NSColor(hex: 0xF1F1F1))
-        divisionView = division
+    /// The memory row under the junk area: hairline on top, symbol on the left.
+    private func layoutMemView(_ containerView: NSView, _ memIcon: NSView) {
+        let division = NSBox()
+        division.boxType = .separator
         containerView.monAdd(division)
         view.monAdd(containerView)
         containerView.monAdd(memIcon)
         MONActivate([
             containerView.leftAnchor.constraint(equalTo: view.leftAnchor),
             containerView.rightAnchor.constraint(equalTo: view.rightAnchor),
-            containerView.heightAnchor.constraint(equalToConstant: 44),
-            containerView.topAnchor.constraint(equalTo: view.topAnchor, constant: 104),
-            division.widthAnchor.constraint(equalTo: containerView.widthAnchor, constant: -20),
-            division.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            division.heightAnchor.constraint(equalToConstant: 1),
+            containerView.heightAnchor.constraint(equalToConstant: Self.memRowHeight),
+            containerView.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.heroHeight),
+            division.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 16),
+            division.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -16),
             division.topAnchor.constraint(equalTo: containerView.topAnchor),
             memIcon.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            memIcon.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 13),
-            memIcon.heightAnchor.constraint(equalToConstant: 32),
-            memIcon.widthAnchor.constraint(equalToConstant: 32),
+            memIcon.centerXAnchor.constraint(equalTo: containerView.leftAnchor, constant: 26),
         ])
+    }
+
+    private func memLabel(_ text: String, color: NSColor = .labelColor, weight: NSFont.Weight = .regular) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 12.5, weight: weight)
+        label.textColor = color
+        return label
     }
 
     private func showMemContainerView(_ show: Bool) {
         guard toggle(memContainerView, show) else { return }
         let containerView = NSView()
         memContainerView = containerView
-        let memIcon = NSImageView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
-        memIcon.image = NSImage(named: "koix_cleaner_mem_gray")
+        let memIcon = KXSymbolView("memorychip", size: 14)
         layoutMemView(containerView, memIcon)
 
-        let tipsText = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        tipsText.stringValue = MONL("内存占用")
+        let tipsText = memLabel(MONL("内存占用"))
         containerView.monAdd(tipsText)
-        let countText = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0xFFAA09))
-        countText.stringValue = "50%"
+        let countText = memLabel("50%", weight: .semibold)
+        countText.font = .kxRounded(13)
         containerView.monAdd(countText)
         memUsageText = countText
-        let buttonText = NSTextField.labelWithStringCompat(MONL("释放"))
-        buttonText.font = .systemFont(ofSize: 12)
-        buttonText.textColor = NSColor(hex: 0x1A83F7)
-        containerView.monAdd(buttonText)
-        buttonText.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(onMemClean)))
+        let releaseButton = KXTextLinkButton(MONL("释放"), target: self, action: #selector(onMemClean))
+        containerView.monAdd(releaseButton)
         MONActivate([
             tipsText.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            tipsText.leftAnchor.constraint(equalTo: memIcon.rightAnchor, constant: 1),
-            countText.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            countText.leftAnchor.constraint(equalTo: tipsText.rightAnchor, constant: 8),
-            buttonText.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            buttonText.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -20),
+            tipsText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 44),
+            countText.firstBaselineAnchor.constraint(equalTo: tipsText.firstBaselineAnchor),
+            countText.leftAnchor.constraint(equalTo: tipsText.rightAnchor, constant: 6),
+            releaseButton.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
+            releaseButton.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -16),
         ])
+    }
+
+    /// Memory usage in orange once it gets high.
+    private func setMemUsage(_ rate: Double) {
+        memUsageText?.stringValue = "\(Int((rate * 100).rounded()))%"
+        memUsageText?.textColor = rate >= 0.8 ? .systemOrange : .labelColor
     }
 
     private func showMemCleaningView(_ show: Bool) {
@@ -341,18 +306,16 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         }
         let containerView = NSView()
         memCleaningView = containerView
-        let memIcon = NSImageView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
+        let memIcon = KXSymbolView("arrow.triangle.2.circlepath", size: 13, weight: .medium, color: .controlAccentColor)
         memIcon.wantsLayer = true
-        memIcon.image = NSImage(named: "koix_cleaner_mem_release")
         memReleaseImageView = memIcon
         layoutMemView(containerView, memIcon)
-        let tipsText = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        tipsText.stringValue = MONL("正在释放内存")
+        let tipsText = memLabel(MONL("正在释放内存"))
         containerView.monAdd(tipsText)
         memTipsText = tipsText
         MONActivate([
             tipsText.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            tipsText.leftAnchor.constraint(equalTo: memIcon.rightAnchor, constant: 2),
+            tipsText.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 44),
         ])
         startMemReleaseAnimation()
     }
@@ -398,34 +361,39 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         guard toggle(memCleanedView, show) else { return }
         let containerView = NSView()
         memCleanedView = containerView
-        let memIcon = NSImageView(frame: NSRect(x: 0, y: 0, width: 10, height: 10))
-        memIcon.image = NSImage(named: "koix_cleaner_mem_gray")
+        let memIcon = KXSymbolView("checkmark.circle", size: 14, color: .systemGreen)
         layoutMemView(containerView, memIcon)
-        let text1 = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        text1.stringValue = MONL("已释放")
+        let text1 = memLabel(MONL("已释放"))
         containerView.monAdd(text1)
-        let countText = KXViewHelper.createNormalLabel(14, fontColor: NSColor(hex: 0xFFAA09))
-        countText.stringValue = "\(Int((rate * 100).rounded()))%"
+        let countText = memLabel("\(Int((rate * 100).rounded()))%")
+        countText.font = .kxRounded(13)
+        countText.textColor = .systemGreen
         containerView.monAdd(countText)
         memCountText = countText
-        let text2 = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        text2.stringValue = MONL("内存")
+        let text2 = memLabel(MONL("内存"))
         containerView.monAdd(text2)
         MONActivate([
             text1.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            text1.leftAnchor.constraint(equalTo: memIcon.rightAnchor, constant: 2),
-            countText.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            countText.leftAnchor.constraint(equalTo: text1.rightAnchor, constant: 8),
-            text2.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            text2.leftAnchor.constraint(equalTo: countText.rightAnchor, constant: 8),
+            text1.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 44),
+            countText.firstBaselineAnchor.constraint(equalTo: text1.firstBaselineAnchor),
+            countText.leftAnchor.constraint(equalTo: text1.rightAnchor, constant: 6),
+            text2.firstBaselineAnchor.constraint(equalTo: text1.firstBaselineAnchor),
+            text2.leftAnchor.constraint(equalTo: countText.rightAnchor, constant: 6),
         ])
     }
 
     // MARK: process list
 
     private func setupMemoryOutlineView() {
+        let caption = NSTextField(labelWithString: KXText("占用内存较多的应用", "Apps using the most memory"))
+        caption.font = .systemFont(ofSize: 11, weight: .medium)
+        caption.textColor = .tertiaryLabelColor
+        view.monAdd(caption)
+
         let container = NSScrollView(frame: NSRect(x: 10, y: 10, width: 300, height: 250))
         container.autohidesScrollers = true
+        container.drawsBackground = false
+        container.scrollerStyle = .overlay
         processMemContainer = container
 
         let outline = AcceptSubViewClickOutlineView()
@@ -434,8 +402,9 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         outline.floatsGroupRows = false
         outline.indentationMarkerFollowsCell = false
         outline.headerView = nil
-        outline.backgroundColor = KXAppThemeHelper.getMainBgColor()
+        outline.backgroundColor = .clear
         outline.style = .fullWidth
+        outline.intercellSpacing = NSSize(width: 0, height: 2)
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col1"))
         column.resizingMask = .autoresizingMask
         column.isEditable = false
@@ -447,26 +416,33 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
         outline.dataSource = self
 
         view.monAdd(container)
-        container.wantsLayer = true
-        container.layer?.backgroundColor = NSColor.red.cgColor
+        let listTop = Self.heroHeight + Self.memRowHeight
         MONActivate([
+            caption.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 16),
+            caption.topAnchor.constraint(equalTo: view.topAnchor, constant: listTop + 2),
             container.leftAnchor.constraint(equalTo: view.leftAnchor),
             container.rightAnchor.constraint(equalTo: view.rightAnchor),
-            container.topAnchor.constraint(equalTo: view.topAnchor, constant: 141),
-            container.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            container.topAnchor.constraint(equalTo: caption.bottomAnchor, constant: 6),
+            container.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
         ])
         container.documentView = outline
 
-        let placeHolder = KXViewHelper.createNormalImageView()
+        // Shown when no regular app is running.
+        let placeHolder = NSStackView()
+        placeHolder.orientation = .vertical
+        placeHolder.spacing = 8
+        let emptyIcon = KXSymbolView("square.dashed", size: 28, weight: .light, color: .tertiaryLabelColor)
+        let emptyText = NSTextField(labelWithString: KXText("没有正在运行的应用", "No apps running"))
+        emptyText.font = .systemFont(ofSize: 12)
+        emptyText.textColor = .secondaryLabelColor
+        placeHolder.addArrangedSubview(emptyIcon)
+        placeHolder.addArrangedSubview(emptyText)
         view.monAdd(placeHolder)
         placeHolder.isHidden = true
-        placeHolder.image = NSImage(named: "process_mem_placeholder")
         processMemPlaceHolderImageView = placeHolder
         MONActivate([
-            placeHolder.widthAnchor.constraint(equalToConstant: 168),
-            placeHolder.heightAnchor.constraint(equalToConstant: 159),
             placeHolder.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            placeHolder.topAnchor.constraint(equalTo: view.topAnchor, constant: 158),
+            placeHolder.centerYAnchor.constraint(equalTo: container.centerYAnchor),
         ])
     }
 
@@ -483,7 +459,7 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
             self.cancelMemReleaseAnimation()
             self.showMemCleanedView(false, 0, 0)
             self.showMemContainerView(true)
-            self.memUsageText?.stringValue = "\(Int((rate * 100).rounded()))%"
+            self.setMemUsage(rate)
             self.refreshProcMemUI(info: info, mode: .notify)
         }
     }
@@ -541,7 +517,7 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
 
     func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { false }
 
-    func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat { 38 }
+    func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat { 32 }
 
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
         guard let memoryItem = item as? MONMemoryItem else { return nil }

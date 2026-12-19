@@ -29,7 +29,7 @@ private final class MONMessageViewController: NSViewController {
     }
 }
 
-/// A process row (icon, name, memory bar, hover "关闭" button).
+/// A process row: icon, name, a soft bar proportional to its memory, and a "关闭" button on hover.
 final class MONMemoryCellView: NSTableCellView {
     var progress: Double = 0
     var cellRow = 0
@@ -40,8 +40,7 @@ final class MONMemoryCellView: NSTableCellView {
     let procField: NSTextField
     let procImageView: NSImageView
     private let closeContainer = NSView()
-    private let closeImageView: NSImageView
-    private var gradient: NSGradient?
+    private let closeImageView: KXSymbolView
     private var trackingArea: NSTrackingArea?
     private var bubble: KXPopupBubble?
     // Also read by the nonisolated deinit, after the last reference is gone.
@@ -49,9 +48,13 @@ final class MONMemoryCellView: NSTableCellView {
 
     override init(frame frameRect: NSRect) {
         procImageView = KXViewHelper.createNormalImageView()
-        procField = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        memoryField = KXViewHelper.createNormalLabel(12, fontColor: KXAppThemeHelper.getTitleColor())
-        closeImageView = KXViewHelper.createNormalImageView()
+        procField = NSTextField(labelWithString: "")
+        procField.font = .systemFont(ofSize: 12.5)
+        procField.textColor = .labelColor
+        memoryField = NSTextField(labelWithString: "")
+        memoryField.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        memoryField.textColor = .secondaryLabelColor
+        closeImageView = KXSymbolView("exclamationmark.circle", size: 12, color: .tertiaryLabelColor)
         super.init(frame: frameRect)
         setupMemoryViews()
         setupCloseInfoViews()
@@ -80,25 +83,20 @@ final class MONMemoryCellView: NSTableCellView {
 
     deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
 
-    private func setGradient() {
-        let gray = KXAppThemeHelper.getMonitorMemoryViewFillColor()
-        gradient = NSGradient(colors: [gray, gray])
-    }
-
     private func setupMemoryViews() {
-        setGradient()
         procField.lineBreakMode = .byTruncatingTail
         procField.preferredMaxLayoutWidth = 188
         monAdd(procImageView)
         monAdd(procField)
         monAdd(memoryField)
         MONActivate([
-            procImageView.widthAnchor.constraint(equalToConstant: 16),
-            procImageView.heightAnchor.constraint(equalToConstant: 16),
-            procImageView.leftAnchor.constraint(equalTo: leftAnchor, constant: 8),
+            procImageView.widthAnchor.constraint(equalToConstant: 18),
+            procImageView.heightAnchor.constraint(equalToConstant: 18),
+            procImageView.leftAnchor.constraint(equalTo: leftAnchor, constant: 18),
             procImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
             procField.centerYAnchor.constraint(equalTo: centerYAnchor),
-            procField.leftAnchor.constraint(equalTo: procImageView.rightAnchor, constant: 9),
+            procField.leftAnchor.constraint(equalTo: procImageView.rightAnchor, constant: 10),
+            procField.rightAnchor.constraint(lessThanOrEqualTo: memoryField.leftAnchor, constant: -12),
             memoryField.centerYAnchor.constraint(equalTo: centerYAnchor),
             memoryField.rightAnchor.constraint(equalTo: rightAnchor, constant: -20),
         ])
@@ -107,23 +105,18 @@ final class MONMemoryCellView: NSTableCellView {
     private func setupCloseInfoViews() {
         monAdd(closeContainer)
         closeContainer.isHidden = true
-        let closeButton = KXViewHelper.createNormalTextButton(12, title: MONL("关闭"), textColor: NSColor(hex: 0x1A83F7))
-        closeButton.target = self
-        closeButton.action = #selector(closeProcess(_:))
+        let closeButton = KXTextLinkButton(MONL("关闭"), target: self, action: #selector(closeProcess(_:)))
         closeContainer.monAdd(closeButton)
-        closeImageView.image = NSImage(named: "process_close_alert")
         closeContainer.monAdd(closeImageView)
         MONActivate([
             closeContainer.heightAnchor.constraint(equalToConstant: 16),
             closeContainer.centerYAnchor.constraint(equalTo: centerYAnchor),
             closeContainer.rightAnchor.constraint(equalTo: rightAnchor, constant: -20),
             closeContainer.leftAnchor.constraint(equalTo: closeButton.leftAnchor),
-            closeImageView.widthAnchor.constraint(equalToConstant: 16),
-            closeImageView.heightAnchor.constraint(equalToConstant: 16),
             closeImageView.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             closeImageView.rightAnchor.constraint(equalTo: closeContainer.rightAnchor),
             closeButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            closeButton.rightAnchor.constraint(equalTo: closeImageView.leftAnchor, constant: -7),
+            closeButton.rightAnchor.constraint(equalTo: closeImageView.leftAnchor, constant: -5),
         ])
     }
 
@@ -136,10 +129,17 @@ final class MONMemoryCellView: NSTableCellView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        var rect = bounds.insetBy(dx: 0, dy: 6)
-        rect.size.width *= CGFloat(progress * 0.7)
-        setGradient()
-        gradient?.draw(in: rect, angle: 0)
+        let track = bounds.insetBy(dx: 10, dy: 2)
+        guard progress > 0 else { return }
+        var bar = track
+        bar.size.width = max(track.height, track.width * CGFloat(min(1, progress)))
+        NSColor.labelColor.withAlphaComponent(0.05).setFill()
+        NSBezierPath(roundedRect: bar, xRadius: 7, yRadius: 7).fill()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 
     override func updateTrackingAreas() {
@@ -163,7 +163,7 @@ final class MONMemoryCellView: NSTableCellView {
     private func showCloseInfo(_ show: Bool, event: NSEvent?) {
         if show, let event {
             let local = convert(event.locationInWindow, from: nil)
-            guard local.y > 11, local.y < frame.size.height - 11 else { return }
+            guard local.y > 4, local.y < frame.size.height - 4 else { return }
             closeContainer.isHidden = false
             memoryField.isHidden = true
             let offset: CGFloat = 20 + 10

@@ -2,100 +2,116 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Text tabs with an orange underline and an optional red dot.
-private final class MONBaseLineSegmentedCell: NSSegmentedCell {
-    private static let selectedLineWidth: CGFloat = 1.5
-    private static let divisionLineWidth: CGFloat = 1
-    private var redPointDict: [String: String] = [:]
+/// Pill-shaped tab switcher: a soft track with a raised thumb under the selected title,
+/// and an optional red dot on a tab until it was opened once.
+private final class MONTabSwitcher: NSView {
+    var titles: [String] = [] { didSet { needsDisplay = true } }
+    var selectedIndex = 0 { didSet { needsDisplay = true } }
+    var onSelect: ((Int) -> Void)?
+    /// Title -> UserDefaults key marking the tab as seen.
+    var redPointKeys: [String: String] = [:]
 
-    func updateCellRedPointInfo(_ dict: [String: String]) { redPointDict = dict }
+    override var isFlipped: Bool { true }
 
-    override func drawSegment(_ segment: Int, inFrame frame: NSRect, with controlView: NSView) {
-        var frame = frame
-        frame.origin.y += 1
-        let selected = segment == selectedSegment
-        let color = selected ? KXAppThemeHelper.getTitleColor() : NSColor(hex: 0x94979B)
-        let font = selected ? NSFontHelper.getRegularSystemFont(14) : NSFontHelper.getLightSystemFont(14)
-        color.set()
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.lineBreakMode = .byTruncatingHead
-        let attributes: [NSAttributedString.Key: Any] = [.paragraphStyle: paragraph, .foregroundColor: color, .font: font]
-        frame.origin.y += 2
-        let label = self.label(forSegment: segment) ?? ""
-        let lineHeight = ceil(font.ascender - font.descender + font.leading)
-        let drawRect = frame.insetBy(dx: 0, dy: (frame.size.height - lineHeight) / 2 - 1)
-        (label as NSString).draw(in: drawRect, withAttributes: attributes)
-
-        if selected {
-            saveSegmentSelectedState(label)
-            let labelRect = (label as NSString).boundingRect(with: frame.size, options: [], attributes: attributes)
-            let lineX = frame.origin.x + (frame.size.width - labelRect.size.width) / 2
-            let lineY: CGFloat = NSGraphicsContext.current?.isFlipped == true ? frame.size.height - Self.divisionLineWidth : 0
-            NSColor(hex: 0xFFAA09).set()
-            let line = NSBezierPath()
-            line.move(to: NSPoint(x: lineX, y: lineY - Self.selectedLineWidth))
-            line.line(to: NSPoint(x: lineX + labelRect.size.width, y: lineY - Self.selectedLineWidth))
-            line.lineWidth = Self.selectedLineWidth
-            line.stroke()
-        }
-        if needShowRedPoint(label) {
-            NSImage(named: "redpoint")?.draw(in: NSRect(x: frame.maxX - 15, y: frame.minY + 10, width: 10, height: 10))
-        }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 
-    override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
-        drawInterior(withFrame: cellFrame, in: controlView)
-    }
-
-    private func needShowRedPoint(_ title: String) -> Bool {
-        guard let key = redPointDict[title] else { return false }
-        return !UserDefaults.standard.bool(forKey: key)
-    }
-
-    private func saveSegmentSelectedState(_ title: String) {
-        guard let key = redPointDict[title], !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-    }
-}
-
-private final class MONBaseLineSegmentedControl: NSSegmentedControl {
-    override class var cellClass: AnyClass? {
-        get { MONBaseLineSegmentedCell.self }
-        set {}
-    }
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        if !(cell is MONBaseLineSegmentedCell) { cell = MONBaseLineSegmentedCell() }
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    /// Draw only the segments (text + underline), never the system bezel.
-    override func draw(_ dirtyRect: NSRect) {
-        guard let cell = cell as? MONBaseLineSegmentedCell else { return super.draw(dirtyRect) }
-        for index in 0..<segmentCount {
-            cell.drawSegment(index, inFrame: segmentFrame(index), with: self)
-        }
-    }
-
-    private func segmentFrame(_ index: Int) -> NSRect {
-        let width = self.width(forSegment: index)
-        return NSRect(x: CGFloat(index) * width, y: 0, width: width, height: bounds.size.height)
+    private func segmentRect(_ index: Int) -> NSRect {
+        let width = bounds.width / CGFloat(max(1, titles.count))
+        return NSRect(x: CGFloat(index) * width, y: 0, width: width, height: bounds.height)
     }
 
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        for index in 0..<segmentCount where segmentFrame(index).contains(point) {
-            selectedSegment = index
-            sendAction(action, to: target)
-            break
+        for index in titles.indices where segmentRect(index).contains(point) {
+            guard index != selectedIndex else { return }
+            selectedIndex = index
+            onSelect?(index)
+            return
         }
     }
 
-    func updateRedPointInfo(_ dict: [String: String]) {
-        (cell as? MONBaseLineSegmentedCell)?.updateCellRedPointInfo(dict)
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.kxFill.setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 9, yRadius: 9).fill()
+
+        if titles.indices.contains(selectedIndex) {
+            NSGraphicsContext.saveGraphicsState()
+            let shadow = NSShadow()
+            shadow.shadowColor = NSColor.black.withAlphaComponent(0.12)
+            shadow.shadowOffset = NSSize(width: 0, height: -1)
+            shadow.shadowBlurRadius = 2
+            shadow.set()
+            NSColor.kxRaised.setFill()
+            NSBezierPath(roundedRect: segmentRect(selectedIndex).insetBy(dx: 2, dy: 2), xRadius: 7, yRadius: 7).fill()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+
+        for (index, title) in titles.enumerated() {
+            let selected = index == selectedIndex
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 12.5, weight: selected ? .semibold : .regular),
+                .foregroundColor: selected ? NSColor.labelColor : NSColor.secondaryLabelColor,
+            ]
+            let rect = segmentRect(index)
+            let size = (title as NSString).size(withAttributes: attrs)
+            let origin = NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
+            (title as NSString).draw(at: origin, withAttributes: attrs)
+            if selected { markSeen(title) }
+            if needsRedPoint(title) {
+                NSColor.systemRed.setFill()
+                NSBezierPath(ovalIn: NSRect(x: origin.x + size.width + 3, y: origin.y + 1, width: 6, height: 6)).fill()
+            }
+        }
+    }
+
+    private func needsRedPoint(_ title: String) -> Bool {
+        guard let key = redPointKeys[title] else { return false }
+        return !UserDefaults.standard.bool(forKey: key)
+    }
+
+    private func markSeen(_ title: String) {
+        guard let key = redPointKeys[title], !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
+    // Accessibility: expose the switcher as a tab group whose tabs can be pressed.
+    override func isAccessibilityElement() -> Bool { true }
+    override func accessibilityRole() -> NSAccessibility.Role? { .tabGroup }
+    override func accessibilityChildren() -> [Any]? {
+        titles.indices.map { MONTabAccessibilityElement(index: $0, switcher: self) }
+    }
+
+    fileprivate func accessibilityFrame(ofSegment index: Int) -> NSRect { segmentRect(index) }
+
+    fileprivate func press(_ index: Int) {
+        guard titles.indices.contains(index), index != selectedIndex else { return }
+        selectedIndex = index
+        onSelect?(index)
+    }
+}
+
+/// One pressable tab of `MONTabSwitcher` for VoiceOver and other assistive apps.
+private final class MONTabAccessibilityElement: NSAccessibilityElement {
+    private let index: Int
+    private weak var switcher: MONTabSwitcher?
+
+    init(index: Int, switcher: MONTabSwitcher) {
+        self.index = index
+        self.switcher = switcher
+        super.init()
+        setAccessibilityRole(.radioButton)
+        setAccessibilityLabel(switcher.titles[index])
+        setAccessibilityParent(switcher)
+        setAccessibilityFrameInParentSpace(switcher.accessibilityFrame(ofSegment: index))
+        setAccessibilityValue(index == switcher.selectedIndex)
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        switcher?.press(index)
+        return true
     }
 }
 
@@ -107,12 +123,12 @@ final class MONTabController: NSViewController {
     let viewControllers: [NSViewController]
     private let titles: [String]
     private(set) var tabIndex = 0
-    private var segmentedControl: MONBaseLineSegmentedControl!
-    private var divisionLineView: NSView!
-    private var bottomContainerView: NSView!
+    private static let tabBarHeight: CGFloat = 54
+    private static let bottomBarHeight: CGFloat = 52
+
+    private var tabSwitcher: MONTabSwitcher!
     private var launchSettingsBtn: NSButton!
-    private var updateRedpointForSettings: NSImageView?
-    private var signImageView: NSImageView?
+    private var updateRedpointForSettings: NSView?
     private var currentController: NSViewController?
     private var currentConstraints: [NSLayoutConstraint] = []
     private var aboutWindowController: MONAboutWindowController?
@@ -154,12 +170,6 @@ final class MONTabController: NSViewController {
         updateRedpointForSettings?.isHidden = !checkVersionUpdate()
     }
 
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        KXAppThemeHelper.setDivideLineColorFor(divisionLineView)
-        bottomContainerView.layer?.backgroundColor = KXAppThemeHelper.getMonitorTabBottomBgColor().cgColor
-    }
-
     private func updateWindowFrameWithShowOwlGuideState() {
         let currentHeight = view.frame.size.height
         var frame = NSRect(x: 0, y: 0, width: 340, height: Self.normalViewHeight)
@@ -174,96 +184,68 @@ final class MONTabController: NSViewController {
     }
 
     private func setupSegment() {
-        divisionLineView = NSView()
-        view.monAdd(divisionLineView)
-        segmentedControl = MONBaseLineSegmentedControl(frame: NSRect(x: 0, y: 0, width: 180, height: 43))
-        view.monAdd(segmentedControl)
-        segmentedControl.focusRingType = .none
-        segmentedControl.target = self
-        segmentedControl.action = #selector(onClickSegmentControl(_:))
-        segmentedControl.segmentCount = titles.count
-        let width = 180 / CGFloat(max(1, viewControllers.count))
-        for (index, title) in titles.enumerated() {
-            segmentedControl.setLabel(title, forSegment: index)
-            segmentedControl.setWidth(width, forSegment: index)
-            // Red dot on the "系统功能" tab until it was opened once.
-            if title == MONL("系统功能") {
-                segmentedControl.updateRedPointInfo([title: "kKoiXCleanerMonitorDidClickedSystemFunctionTabForAutomatic"])
-            }
+        let switcher = MONTabSwitcher()
+        tabSwitcher = switcher
+        switcher.titles = titles
+        // Red dot on the "系统功能" tab until it was opened once.
+        if let title = titles.first(where: { $0 == MONL("系统功能") }) {
+            switcher.redPointKeys = [title: "kKoiXCleanerMonitorDidClickedSystemFunctionTabForAutomatic"]
         }
-        segmentedControl.selectedSegment = tabIndex
+        switcher.selectedIndex = tabIndex
+        switcher.onSelect = { [weak self] index in self?.selectTab(index) }
+        view.monAdd(switcher)
         MONActivate([
-            segmentedControl.widthAnchor.constraint(equalToConstant: 180),
-            segmentedControl.heightAnchor.constraint(equalToConstant: 43),
-            segmentedControl.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 5),
-            segmentedControl.topAnchor.constraint(equalTo: view.topAnchor),
-            divisionLineView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            divisionLineView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            divisionLineView.heightAnchor.constraint(equalToConstant: 1),
-            divisionLineView.topAnchor.constraint(equalTo: segmentedControl.bottomAnchor),
+            switcher.topAnchor.constraint(equalTo: view.topAnchor, constant: 14),
+            switcher.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 14),
+            switcher.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -14),
+            switcher.heightAnchor.constraint(equalToConstant: 30),
         ])
         if !viewControllers.isEmpty { show(viewControllers[tabIndex]) }
     }
 
     private func setupLauncherView() {
-        bottomContainerView = KXViewHelper.createPureColorView(KXAppThemeHelper.getMonitorTabBottomBgColor())
-        view.monAdd(bottomContainerView)
+        let separator = NSBox()
+        separator.boxType = .separator
+        view.monAdd(separator)
 
-        launchSettingsBtn = KXViewHelper.createNormalButton()
-        launchSettingsBtn.image = NSImage(named: "koix_cleaner_setting")
-        launchSettingsBtn.target = self
-        launchSettingsBtn.action = #selector(onLaunchSettings)
+        launchSettingsBtn = KXIconButton(symbol: "gearshape", label: MONL("偏好设置"),
+                                         target: self, action: #selector(onLaunchSettings))
         view.monAdd(launchSettingsBtn)
 
-        let redpoint = NSImageView()
-        redpoint.image = NSImage(named: "redpoint2")
+        let redpoint = KXFillView(.systemRed, radius: 3)
         view.monAdd(redpoint)
         redpoint.isHidden = !checkVersionUpdate()
         updateRedpointForSettings = redpoint
 
-        let launchKoiXCleanerBtn = KXOpenButton()
-        launchKoiXCleanerBtn.font = NSFontHelper.getRegularSystemFont(12)
-        launchKoiXCleanerBtn.title = MONL("打开 KoiX Cleaner")
-        launchKoiXCleanerBtn.target = self
-        launchKoiXCleanerBtn.action = #selector(onLaunchKoiXCleaner)
+        let launchKoiXCleanerBtn = KXPillButton(MONL("打开 KoiX Cleaner"), primary: false,
+                                                target: self, action: #selector(onLaunchKoiXCleaner))
         view.monAdd(launchKoiXCleanerBtn)
 
-        let sign = NSImageView(frame: NSRect(x: 0, y: 0, width: 6, height: 6))
-        sign.image = NSImage(named: "Ellipse")
-        launchKoiXCleanerBtn.monAdd(sign)
-        sign.isHidden = true
-        signImageView = sign
-
-        let feedbackBtn = KXViewHelper.createNormalButton()
-        feedbackBtn.image = NSImage(named: "koix_cleaner_feedback")
-        feedbackBtn.target = self
-        feedbackBtn.action = #selector(onLaunchFeedBack)
-        feedbackBtn.isBordered = false
+        let feedbackBtn = KXIconButton(symbol: "bubble.left", label: KXText("反馈", "Feedback"),
+                                       target: self, action: #selector(onLaunchFeedBack))
         view.monAdd(feedbackBtn)
 
+        let barCenter = view.bottomAnchor
         MONActivate([
-            launchSettingsBtn.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 13),
-            launchSettingsBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
-            launchSettingsBtn.widthAnchor.constraint(equalToConstant: 32),
-            launchSettingsBtn.heightAnchor.constraint(equalToConstant: 32),
-            redpoint.leftAnchor.constraint(equalTo: launchSettingsBtn.leftAnchor, constant: 20),
-            redpoint.bottomAnchor.constraint(equalTo: launchSettingsBtn.topAnchor, constant: 8),
+            separator.leftAnchor.constraint(equalTo: view.leftAnchor),
+            separator.rightAnchor.constraint(equalTo: view.rightAnchor),
+            separator.bottomAnchor.constraint(equalTo: barCenter, constant: -Self.bottomBarHeight),
+            launchSettingsBtn.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 10),
+            launchSettingsBtn.centerYAnchor.constraint(equalTo: barCenter, constant: -Self.bottomBarHeight / 2),
+            launchSettingsBtn.widthAnchor.constraint(equalToConstant: 30),
+            launchSettingsBtn.heightAnchor.constraint(equalToConstant: 30),
+            redpoint.rightAnchor.constraint(equalTo: launchSettingsBtn.rightAnchor, constant: -5),
+            redpoint.topAnchor.constraint(equalTo: launchSettingsBtn.topAnchor, constant: 5),
             redpoint.widthAnchor.constraint(equalToConstant: 6),
             redpoint.heightAnchor.constraint(equalToConstant: 6),
             launchKoiXCleanerBtn.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            launchKoiXCleanerBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
-            launchKoiXCleanerBtn.widthAnchor.constraint(equalToConstant: 130),
+            launchKoiXCleanerBtn.centerYAnchor.constraint(equalTo: launchSettingsBtn.centerYAnchor),
             launchKoiXCleanerBtn.heightAnchor.constraint(equalToConstant: 28),
-            sign.centerYAnchor.constraint(equalTo: launchKoiXCleanerBtn.centerYAnchor),
-            sign.leftAnchor.constraint(equalTo: launchKoiXCleanerBtn.leftAnchor, constant: 20),
-            feedbackBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -13),
-            feedbackBtn.centerYAnchor.constraint(equalTo: bottomContainerView.centerYAnchor),
-            feedbackBtn.widthAnchor.constraint(equalToConstant: 32),
-            feedbackBtn.heightAnchor.constraint(equalToConstant: 32),
-            bottomContainerView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            bottomContainerView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            bottomContainerView.heightAnchor.constraint(equalToConstant: 50),
-            bottomContainerView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            launchKoiXCleanerBtn.widthAnchor.constraint(greaterThanOrEqualToConstant: 140),
+            feedbackBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -10),
+            feedbackBtn.centerYAnchor.constraint(equalTo: launchSettingsBtn.centerYAnchor),
+            feedbackBtn.widthAnchor.constraint(equalToConstant: 30),
+            feedbackBtn.heightAnchor.constraint(equalToConstant: 30),
         ])
     }
 
@@ -277,7 +259,7 @@ final class MONTabController: NSViewController {
         guard index >= 0, index < viewControllers.count else { return }
         tabIndex = index
         if isViewLoaded {
-            segmentedControl.selectedSegment = index
+            tabSwitcher.selectedIndex = index
             show(viewControllers[index])
         }
     }
@@ -286,13 +268,11 @@ final class MONTabController: NSViewController {
         if let index = viewControllers.firstIndex(of: controller) { setTabIndex(index) }
     }
 
-    @objc private func onClickSegmentControl(_ sender: NSSegmentedControl) {
-        let index = sender.selectedSegment
+    private func selectTab(_ index: Int) {
         guard index >= 0, index < viewControllers.count else { return }
         tabIndex = index
         if currentController === viewControllers[index] { return }
         show(viewControllers[index])
-        segmentedControl.needsDisplay = true
     }
 
     private func show(_ controller: NSViewController) {
@@ -304,8 +284,8 @@ final class MONTabController: NSViewController {
         currentConstraints = [
             controller.view.widthAnchor.constraint(equalTo: view.widthAnchor),
             controller.view.leftAnchor.constraint(equalTo: view.leftAnchor),
-            controller.view.topAnchor.constraint(equalTo: view.topAnchor, constant: 44),
-            controller.view.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -50),
+            controller.view.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.tabBarHeight),
+            controller.view.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Self.bottomBarHeight),
         ]
         MONActivate(currentConstraints)
         currentController = controller
