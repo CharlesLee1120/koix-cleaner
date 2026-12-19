@@ -108,7 +108,7 @@ final class KXAboutWindowController: NSWindowController {
         let privacy = linkButton("隐私政策", action: #selector(privacyPolicyBtn))
         content.addSubview(privacy)
 
-        let company = label("KoiX Cleaner 版权所有", size: 11, color: grayColor)
+        let company = label(KXZh("KoiX Cleaner 版权所有"), size: 11, color: grayColor)
         content.addSubview(company)
         company.isHidden = !KXLanguage.isChinese
         let copyright = label("Copyright © \(versionTimeString) KoiX Cleaner. All Rights Reserved", size: 11, color: grayColor)

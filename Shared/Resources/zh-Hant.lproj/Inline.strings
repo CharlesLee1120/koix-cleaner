@@ -1,0 +1,11 @@
+/* Traditional Chinese (Taiwan) corrections for inline KXText strings.
+   Keys are the Simplified Chinese text passed to KXText; strings not listed here
+   are converted automatically by KXHant. */
+
+"帮助" = "輔助說明";
+"撤销" = "還原";
+"反馈建议" = "意見回饋";
+"隐私协议" = "隱私權政策";
+"最小化到程序坞，不退出程序" = "縮到最小到 Dock，不結束程式";
+"程序坞默认会显示最近使用的应用。" = "Dock 預設會顯示最近使用的 App。";
+"程序坞设置…" = "Dock 設定…";

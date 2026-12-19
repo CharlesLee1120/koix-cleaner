@@ -184,10 +184,13 @@ enum PCFileManagerHelper {
          "/cores", "/sbin", "/usr", "~/.Trash/", ("~/.Trash/" as NSString).expandingTildeInPath]
     }
 
-    /// The system Photos library under ~/Pictures, English or Chinese name.
+    /// Names the system Photos library gets under ~/Pictures (English, Simplified and Traditional Chinese systems).
+    static let systemPhotoLibraryNames = ["Photos Library.photoslibrary", "照片图库.photoslibrary", "照片圖庫.photoslibrary"]
+
+    /// The system Photos library under ~/Pictures, under any of `systemPhotoLibraryNames`.
     static var systemPhotoLibraryPath: String? {
         let home = String.getUserHomePath()
-        for name in ["Photos Library.photoslibrary", "照片图库.photoslibrary"] {
+        for name in systemPhotoLibraryNames {
             let path = "\(home)/Pictures/\(name)"
             if FileManager.default.fileExists(atPath: path) { return path }
         }

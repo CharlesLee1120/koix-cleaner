@@ -1,0 +1,34 @@
+/* Traditional Chinese (Taiwan). Keys are the Simplified Chinese source text. */
+
+"GetFullDiskPopViewController_viewWillAppear_settingBtn_1" = "完成";
+"GetFullDiskPopViewController_viewWillAppear_settingBtn_2" = "前往設定";
+"GetFullDiskPopViewController_currentApplicationChnage_settingBtn_1" = "完成";
+"GetFullDiskPopViewController_currentApplicationChnage_settingBtn_2" = "前往設定";
+"GetFullDiskPopViewController_setupViews_titleLabel_1" = "KoiX Cleaner 不會上傳你的檔案資訊，請放心使用";
+"GetFullDiskPopViewController_setupViews_descLabel_2" = "步驟：【解鎖】——【加入】——【應用程式】——【KoiX Cleaner】";
+"GetFullDiskPopViewController_setupViews_descLabel_2_lite" = "步驟：【解鎖】——【加入】——【應用程式】——【KoiX Cleaner Lite】";
+"GetFullDiskPopViewController_setupViews_preScan_titleLabel_1" = "建議macOS 14.0及以上開啟【完整磁碟取用權限】，提升使用者體驗";
+"GetFullDiskPopViewController_setupViews_preScan_descLabel_2" = "步驟：【隱私權與安全性】——【完整磁碟取用權限】——【加入】——【KoiX Cleaner】";
+"GetFullDiskPopViewController_setupViews_preScan_descLabel_2_lite" = "步驟：【隱私權與安全性】——【完整磁碟取用權限】——【加入】——【KoiX Cleaner Lite】";
+"GetFullDiskPremission_Title_10_15" = "10.15系統上，KoiX Cleaner 無權限存取垃圾桶、桌面等資料夾，需要開啟「完整磁碟取用權限」才能掃描並清理垃圾。";
+"GetFullDiskPremission_Button_OK_10_15" = "前往授權";
+"GetFullDiskPremission_Button_Cancel_10_15" = "取消";
+"GetFilesAndFolders_Title_10_15" = "10.15系統版本，KoiX Cleaner 無權限存取桌面、文件、下載資料夾，需要開啟「檔案及資料夾」權限。";
+"GetFullDiskPopViewController_setupViews_setupBtn _3" = "前往設定";
+"GetFullDiskPopViewController_setupViews_setupBtn_4" = "完成";
+"GetFullDiskPopViewController_setupViews_cancelButton_5" = "取消";
+"KXPermissionGuideViewController_setupViews_okBtn_get_permission" = "前往設定";
+"KXPermissionGuideViewController_setupViews_okBtn_finish" = "確定";
+"KXPermissionGuideViewController_setupViews_cancelButton" = "取消";
+"DropViewContinueAdd" = "繼續加入";
+"RatingViewController_title" = "覺得 KoiX Cleaner 怎麼樣？";
+"RatingViewController_wellUse" = "還不錯，評個分";
+"RatingViewController_hardUse" = "很一般";
+"TucaoTitleViewController_title" = "給我們一些建議讓我們做的更好吧！";
+"TucaoTitleViewController_goto" = "前往吐槽";
+"TucaoTitleViewController_later" = "以後";
+"PathSelectViewController_addFolder_button_tips" = "按一下或拖曳加入資料夾";
+"PathSelectViewController_addFolder_button_continue_tips" = "繼續加入";
+"PathSelectViewController_add_system_photo" = "尋找系統照片";
+"GetFullDiskPopViewController_setupViews_titleLabel_monitor" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要取得全盤讀取權限才可清理軟體解除安裝後的殘餘檔案。";
+"GetFullDiskPopViewController_setupViews_descLabel_monitor" = "步驟：【解鎖】——【加入】——【應用程式】——開啟【KoiX Cleaner】和【KoiXMonitor】";

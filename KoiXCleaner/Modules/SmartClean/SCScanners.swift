@@ -105,7 +105,7 @@ final class SCSoftScan: SCBaseScan {
         for (i, result) in pathArray.enumerated() {
             var resultItem: SCResultItem? = makeResultItem(result, cleanType: .none)
             if skipLeftovers, let item = resultItem {
-                if item.title?.contains("IntelliJIdea") == true || item.title?.contains("音乐") == true { continue }
+                if item.title?.contains("IntelliJIdea") == true || item.title?.contains("音乐") == true || item.title?.contains("音樂") == true { continue }
                 if item.path?.contains("com.apple.amp.itmstransporter") == true { continue }
             }
             resultItem?.cleanType = actionItem.cleanType

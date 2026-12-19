@@ -312,8 +312,7 @@ final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDa
         openPanel.canChooseDirectories = true
         openPanel.canCreateDirectories = false
         openPanel.delegate = self
-        let language = Locale.preferredLanguages.first ?? ""
-        openPanel.prompt = language.contains("zh") ? "添加" : "Add"
+        openPanel.prompt = KXText("添加", "Add")
         delegate?.addFolderAction()
         guard let window = view.window else { return }
         openPanel.beginSheetModal(for: window) { [weak self] result in

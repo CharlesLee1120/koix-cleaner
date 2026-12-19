@@ -382,9 +382,9 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
 
         let text = NSMutableAttributedString()
         if FMIsChineseLanguage {
-            text.fmAppend("将会导出", FMColorGray, 14)
+            text.fmAppend(KXZh("将会导出"), FMColorGray, 14)
             text.fmAppend(selectSizeDesTextField.stringValue, FMColorYellow, 14)
-            text.fmAppend("文件", FMColorGray, 14)
+            text.fmAppend(KXZh("文件"), FMColorGray, 14)
         } else {
             text.fmAppend(selectSizeDesTextField.stringValue, FMColorYellow, 14)
             text.fmAppend(" files are to be transferred.", FMColorGray, 14)

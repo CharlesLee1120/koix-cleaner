@@ -4,14 +4,21 @@ import AppKit
 
 /// App language handling.
 ///
-/// The user may pick a language in Preferences ("zh-Hans" or "en"); otherwise
-/// the system language decides. Strings live in per-module tables:
+/// The user may pick a language in Preferences ("zh-Hans", "zh-Hant" or "en");
+/// otherwise the system language decides. Strings live in per-module tables:
 /// `KoiXCleaner/Resources/<lang>.lproj/<Table>.strings`.
+///
+/// zh-Hant is Traditional Chinese as used in Taiwan. Text without a zh-Hant
+/// entry falls back to the Simplified Chinese text converted by `KXHant`.
 enum KXLanguage {
     static let userDefaultsKey = "user_defaults_language_key"
     static let mainAppBundleID = "org.koix.cleaner"
 
-    /// Language chosen by the user ("zh-Hans" / "en"), or nil to follow the system.
+    static let simplifiedChinese = "zh-Hans"
+    static let traditionalChinese = "zh-Hant"
+    static let english = "en"
+
+    /// Language chosen by the user ("zh-Hans" / "zh-Hant" / "en"), or nil to follow the system.
     /// The monitor reads the main app's preference domain so both stay in sync.
     static var userLanguage: String? {
         get {
@@ -32,16 +39,34 @@ enum KXLanguage {
         }
     }
 
-    /// Resolved lproj name: "zh-Hans" or "en".
+    /// Resolved lproj name: "zh-Hans", "zh-Hant" or "en".
     static var current: String {
-        if let lang = userLanguage, !lang.isEmpty {
-            return lang.hasPrefix("zh") ? "zh-Hans" : "en"
-        }
-        let preferred = Locale.preferredLanguages.first ?? "en"
-        return preferred.hasPrefix("zh") ? "zh-Hans" : "en"
+        if let lang = userLanguage, !lang.isEmpty { return resolve(lang) }
+        return resolve(Locale.preferredLanguages.first ?? english)
     }
 
-    static var isChinese: Bool { current == "zh-Hans" }
+    /// Maps a language identifier such as "zh-Hant-TW", "zh-TW", "zh-HK" or "en-US" to a supported lproj name.
+    static func resolve(_ language: String) -> String {
+        let lower = language.lowercased()
+        guard lower.hasPrefix("zh") else { return english }
+        let traditionalMarkers = ["hant", "-tw", "-hk", "-mo"]
+        return traditionalMarkers.contains(where: lower.contains) ? traditionalChinese : simplifiedChinese
+    }
+
+    /// True for both Simplified and Traditional Chinese (layout, images, rule files).
+    static var isChinese: Bool { current != english }
+
+    /// True for Traditional Chinese (Taiwan).
+    static var isTraditionalChinese: Bool { current == traditionalChinese }
+
+    /// Locale for date and number formatting in the app language.
+    static var locale: Locale {
+        switch current {
+        case simplifiedChinese: return Locale(identifier: "zh_CN")
+        case traditionalChinese: return Locale(identifier: "zh_TW")
+        default: return Locale(identifier: "en_US")
+        }
+    }
 
     private nonisolated(unsafe) static var cachedBundle: (String, Bundle)?
 
@@ -49,15 +74,35 @@ enum KXLanguage {
     static var bundle: Bundle {
         let lang = current
         if let cached = cachedBundle, cached.0 == lang { return cached.1 }
-        let resolved = Bundle.main.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+        let resolved = lprojBundle(lang) ?? .main
         cachedBundle = (lang, resolved)
         return resolved
+    }
+
+    /// The Simplified Chinese lproj, source of the zh-Hant fallback.
+    static let simplifiedBundle: Bundle? = lprojBundle(simplifiedChinese)
+
+    private static func lprojBundle(_ lang: String) -> Bundle? {
+        Bundle.main.path(forResource: lang, ofType: "lproj").flatMap(Bundle.init(path:))
     }
 }
 
 /// Pick the Chinese or English text depending on the current app language.
+/// For Traditional Chinese, `zh` is looked up in the zh-Hant `Inline` table
+/// (corrections only) and otherwise converted by `KXHant`.
 func KXText(_ zh: String, _ en: String) -> String {
-    KXLanguage.isChinese ? zh : en
+    switch KXLanguage.current {
+    case KXLanguage.english: return en
+    case KXLanguage.traditionalChinese:
+        let value = KXLanguage.bundle.localizedString(forKey: zh, value: "\u{1}", table: "Inline")
+        return value != "\u{1}" ? value : KXHant.convert(zh)
+    default: return zh
+    }
+}
+
+/// Like `KXText` for text that only exists in Chinese: converted for Traditional Chinese, unchanged otherwise.
+func KXZh(_ zh: String) -> String {
+    KXLanguage.isTraditionalChinese ? KXText(zh, zh) : zh
 }
 
 /// Look up `key` in the given strings table for the current app language.
@@ -65,6 +110,10 @@ func KXText(_ zh: String, _ en: String) -> String {
 func KXL(_ key: String, _ table: String = "Localizable") -> String {
     let value = KXLanguage.bundle.localizedString(forKey: key, value: "\u{1}", table: table)
     if value != "\u{1}" { return value }
+    if KXLanguage.isTraditionalChinese {
+        let simplified = KXLanguage.simplifiedBundle?.localizedString(forKey: key, value: key, table: table) ?? key
+        return KXHant.convert(simplified)
+    }
     return Bundle.main.localizedString(forKey: key, value: key, table: table)
 }
 

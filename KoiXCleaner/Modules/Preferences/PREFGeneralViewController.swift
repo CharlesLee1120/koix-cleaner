@@ -57,8 +57,9 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     private func languageRow() -> NSView {
         let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
-        popUp.addItems(withTitles: [KXL("简体中文", "Main"), "English"])
-        popUp.selectItem(at: KXLanguage.isChinese ? 0 : 1)
+        // Each language is listed under its own name.
+        popUp.addItems(withTitles: Self.languages.map(\.title))
+        popUp.selectItem(at: Self.languageIndex)
         popUp.target = self
         popUp.action = #selector(languagePopUpChanged(_:))
         languagePopUp = popUp
@@ -130,7 +131,7 @@ final class PREFGeneralViewController: PREFPageViewController {
         overSizeLine.spacing = 6
         overSizeLine.alignment = .centerY
         if KXLanguage.isChinese {
-            let suffix = PREFTextLabel("时提醒")
+            let suffix = PREFTextLabel(KXZh("时提醒"))
             overSizeSuffix = suffix
             overSizeLine.addArrangedSubview(suffix)
         }
@@ -380,16 +381,27 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     // MARK: - Language
 
+    /// Languages offered in the pop-up, in menu order.
+    private static let languages: [(code: String, title: String)] = [
+        (KXLanguage.simplifiedChinese, "简体中文"),
+        (KXLanguage.traditionalChinese, "繁體中文"),
+        (KXLanguage.english, "English"),
+    ]
+
+    private static var languageIndex: Int {
+        languages.firstIndex { $0.code == KXLanguage.current } ?? languages.count - 1
+    }
+
     @objc private func languagePopUpChanged(_ sender: NSPopUpButton) {
-        let wantsChinese = sender.indexOfSelectedItem == 0
+        let index = sender.indexOfSelectedItem
         // The selection only changes after the relaunch.
         restoreLanguageSelection()
-        guard wantsChinese != KXLanguage.isChinese else { return }
-        changeAppLanguage(wantsChinese ? "zh-Hans" : "en")
+        guard Self.languages.indices.contains(index), index != Self.languageIndex else { return }
+        changeAppLanguage(Self.languages[index].code)
     }
 
     private func restoreLanguageSelection() {
-        languagePopUp?.selectItem(at: KXLanguage.isChinese ? 0 : 1)
+        languagePopUp?.selectItem(at: Self.languageIndex)
     }
 
     private func changeAppLanguage(_ language: String) {

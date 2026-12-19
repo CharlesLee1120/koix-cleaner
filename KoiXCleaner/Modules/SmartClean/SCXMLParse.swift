@@ -40,10 +40,13 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
     }
 
     /// The non-App Store rule file for the current app language.
+    /// Traditional Chinese uses the Simplified rules with their titles and tips converted.
     static func builtInRuleData() -> Data? {
         let name = KXLanguage.isChinese ? "garbage1_zh" : "garbage1_en"
-        guard let url = Bundle.main.url(forResource: name, withExtension: "xml") else { return nil }
-        return try? Data(contentsOf: url)
+        guard let url = Bundle.main.url(forResource: name, withExtension: "xml"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        guard KXLanguage.isTraditionalChinese, let text = String(data: data, encoding: .utf8) else { return data }
+        return Data(KXHant.convert(text).utf8)
     }
 
     func parseXMLWithData(_ dataPath: String?) -> Bool {

@@ -141,11 +141,11 @@ final class DFItemManager: @unchecked Sendable {
             if subItems.isEmpty { continue }
             subItems.forEach { $0.selected = false }
 
-            // Names with "Copy", "副本" or a " 2" style suffix.
+            // Names with "Copy", "副本" (Simplified Chinese Finder), "拷貝" (Traditional) or a " 2" style suffix.
             var copyFilesArray: [DFDuplicateFile] = []
             for dupFile in subItems {
                 let fileName = ((dupFile.filePath as NSString).lastPathComponent as NSString).deletingPathExtension
-                if assertRegex(".+\\s[0-9]\\d*", matchStr: fileName) || fileName.hasSuffix("的副本")
+                if assertRegex(".+\\s[0-9]\\d*", matchStr: fileName) || fileName.hasSuffix("的副本") || fileName.hasSuffix("拷貝")
                     || fileName.hasSuffix(" Copy") || fileName.hasSuffix(" copy") {
                     copyFilesArray.append(dupFile)
                 }

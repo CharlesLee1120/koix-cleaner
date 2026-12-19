@@ -85,7 +85,7 @@ final class MONAboutWindowController: NSWindowController {
         content.monAdd(website)
         let privacy = linkButton("隐私政策", action: #selector(privacyPolicyBtn))
         content.monAdd(privacy)
-        let company = label("KoiX Cleaner 版权所有", size: 11, color: Self.grayColor)
+        let company = label(KXZh("KoiX Cleaner 版权所有"), size: 11, color: Self.grayColor)
         content.monAdd(company)
         company.isHidden = !KXLanguage.isChinese
         let copyright = label("Copyright © \(versionTimeString) KoiX Cleaner. All Rights Reserved", size: 11, color: Self.grayColor)

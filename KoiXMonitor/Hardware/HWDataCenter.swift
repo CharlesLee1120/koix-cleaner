@@ -196,10 +196,11 @@ final class HWDataCenter: @unchecked Sendable {
             var systemVersion = machineModel.systemVersion ?? ""
             if KXLanguage.isChinese {
                 systemVersion = systemVersion.replacingOccurrences(of: "Version", with: "版本")
-                    .replacingOccurrences(of: "Build", with: "版号")
+                    .replacingOccurrences(of: "Build", with: KXZh("版号"))
             } else {
                 systemVersion = systemVersion.replacingOccurrences(of: "版本", with: "Version")
                     .replacingOccurrences(of: "版号", with: "Build")
+                    .replacingOccurrences(of: "版號", with: "Build")
             }
             let value: String
             if let year = machineModel.yearString {

@@ -428,11 +428,7 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
 
     @objc private func addSystemPhotoPath() {
         let home = String.getUserHomePath()
-        var photoPath = "\(home)/Pictures/Photos Library.photoslibrary"
-        if !FileManager.default.fileExists(atPath: photoPath) {
-            photoPath = "\(home)/Pictures/照片图库.photoslibrary"
-        }
-        addFilePath([photoPath])
+        addFilePath([PCFileManagerHelper.systemPhotoLibraryPath ?? "\(home)/Pictures/Photos Library.photoslibrary"])
     }
 
     func addFilePathToView(_ path: String) {
@@ -508,7 +504,7 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
         openPanel.canChooseDirectories = true
         openPanel.canCreateDirectories = false
         openPanel.delegate = self
-        openPanel.prompt = (Locale.preferredLanguages.first ?? "").contains("zh") ? "添加" : "Add"
+        openPanel.prompt = KXText("添加", "Add")
         delegate?.addFolderAction()
         guard let window = view.window else { return }
         openPanel.beginSheetModal(for: window) { [weak self] result in

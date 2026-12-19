@@ -1,0 +1,28 @@
+/* Traditional Chinese (Taiwan). Keys are the Simplified Chinese source text. */
+
+"Disk Analyzer" = "磁碟空間分析";
+"See disk usage as a visual interactive map" = "深度分析儲存情況";
+"Visually analyze file occupancy and explore storage conditions" = "可視化分析檔案佔用，深度探索儲存情況";
+"Start" = "開始分析";
+"Scanning Macintosh HD" = "正在掃描Macintosh HD";
+"Cancel" = "取消";
+"Stop the scanning？" = "確認取消掃描？";
+"It will discard all current progress." = "結束後掃描進度將會丟失，下次需重新開始掃描";
+"Stop" = "取消掃描";
+"Continue" = "繼續掃描";
+"total " = "共 ";
+"avail." = "可用";
+" / total" = " / 共";
+"Visualization Mode" = "可視化模式";
+"folders" = "資料夾";
+"files" = "檔案";
+"Start Over" = "重新掃描";
+"Reveal in Finder" = "前往Finder中檢視";
+"Do you want to start Over？" = "確認重新掃描？";
+"Current results won't be saved and you will need to run a new full disk scan to get new results." = "本次掃描結果將會清空，再次完成全盤掃描後可獲得新的結果";
+"Confirm" = "確定";
+"%lu items" = "%lu 項";
+"more items" = "9999+項";
+"Disk Analyzer - Avail. %@ / Total %@" = "磁碟空間分析 - 可用 %@ / 共 %@";
+"Grant access" = "允許存取";
+"Please authorize access to Macintosh HD to continue" = "允許存取Macintosh HD，請按一下「允許存取」以繼續";
