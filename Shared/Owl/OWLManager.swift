@@ -397,7 +397,7 @@ final class OWLManager: NSObject {
             } else {
                 if screenShotTimer == nil {
                     screenShotTimer = Timer.scheduledTimer(withTimeInterval: Self.checkScreenShotFrameWindowTimeInterval, repeats: true) { [weak self] _ in
-                        self?.checkScreenShotFrameWindowDisappear()
+                        MainActor.assumeIsolated { self?.checkScreenShotFrameWindowDisappear() }
                     }
                 }
                 screenShotEventArray.append(dictItem)

@@ -77,7 +77,7 @@ class PVBaseHoverTableCellView: NSTableCellView {
     }
 }
 
-private func PVMakeCheckbox(mixed: Bool) -> NSButton {
+@MainActor private func PVMakeCheckbox(mixed: Bool) -> NSButton {
     let checkButton = KXCheckboxButton()
     checkButton.imageScaling = .scaleProportionallyDown
     checkButton.title = ""

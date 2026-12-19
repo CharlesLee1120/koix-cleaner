@@ -310,7 +310,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
     }
 
     /// Port of -changeImage:: up to 900 px thumbnail sized to fill the 450×286 preview.
-    private static func changeImage(_ path: String) -> NSImage? {
+    nonisolated private static func changeImage(_ path: String) -> NSImage? {
         let url = URL(fileURLWithPath: path)
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailWithTransform: true,

@@ -11,7 +11,8 @@ private func owlAppName(_ bundle: Bundle) -> String? {
 }
 
 /// Port of Owl2AppItem.
-class OWLAppItem {
+/// `@unchecked Sendable`: created and updated on the main thread (the language observer uses the main queue); not compiler-checked.
+class OWLAppItem: @unchecked Sendable {
     private(set) var name: String?
     private(set) var executableName: String?
     private(set) var iconPath: String?

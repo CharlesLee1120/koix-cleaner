@@ -205,12 +205,10 @@ final class UNLocalAppListManager: @unchecked Sendable {
             reason = UNUninstallNotice.reasonDel
             appsList = appsList.filter { $0 !== app }
         }
-        // UNLocalApp is shared across the scan threads by design (as in the original).
-        nonisolated(unsafe) let deletedApp = app
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: UNUninstallNotice.listChanged, object: self, userInfo: [
                 UNUninstallNotice.keyListChangedReason: reason,
-                UNUninstallNotice.keyDelItem: deletedApp,
+                UNUninstallNotice.keyDelItem: app,
             ])
         }
     }

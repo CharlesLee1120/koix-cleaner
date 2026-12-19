@@ -4,7 +4,7 @@ import AppKit
 
 /// Shared across GCD queues by design (as in the original); not checked by the compiler.
 final class FMFileHelper: @unchecked Sendable {
-    typealias MoveProgressHandler = (Int64) -> Void
+    typealias MoveProgressHandler = @Sendable (Int64) -> Void
 
     static let defaultHelper = FMFileHelper()
 
@@ -174,7 +174,7 @@ final class FMFileHelper: @unchecked Sendable {
             destination = FMFileHelper.legalFilePath(destination)
         }
 
-        queue.async {
+        queue.async { [destination, isDirectory] in
             self.targetFilePath = destination
             self.moveProgressHandler = moveProgressHandler
             self.targetFileSize = FMFileHelper.size(forFilePath: path, isDirectory: isDirectory)

@@ -39,7 +39,8 @@ enum STATPurgeRAM {
     /// Port of purgeByLocal (15 s timeout).
     static func purgeByLocal() -> Bool {
         let group = DispatchGroup()
-        var result = false
+        // Guarded by resultLock.
+        nonisolated(unsafe) var result = false
         let resultLock = NSLock()
         DispatchQueue.global().async(group: group) {
             var ok = false
@@ -130,7 +131,9 @@ enum STATPurgeRAM {
         }
         if totalFree == 0 { return 0 }
         let processors = UInt64(ProcessInfo.processInfo.processorCount)
-        guard totalFree <= UInt64(Int.max), let zone = malloc_create_zone(vm_size_t(totalFree), 0) else { return -1 }
+        guard totalFree <= UInt64(Int.max), let newZone = malloc_create_zone(vm_size_t(totalFree), 0) else { return -1 }
+        // malloc zones are thread-safe.
+        nonisolated(unsafe) let zone = newZone
         let unitSize: UInt64 = 0x1000
         let allocCount = (totalFree / processors) / unitSize
         DispatchQueue.concurrentPerform(iterations: Int(processors)) { _ in

@@ -122,7 +122,7 @@ class PCBaseViewController: KXBaseViewController {
 }
 
 /// Non-editable label like the xib text fields.
-func PCLabel(_ frame: NSRect, _ text: String, font: NSFont, color: NSColor, alignment: NSTextAlignment = .left) -> NSTextField {
+@MainActor func PCLabel(_ frame: NSRect, _ text: String, font: NSFont, color: NSColor, alignment: NSTextAlignment = .left) -> NSTextField {
     let label = NSTextField(frame: frame)
     label.isBordered = false
     label.isEditable = false

@@ -108,7 +108,6 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
         }
         // Handed to the main queue and not touched again here.
         nonisolated(unsafe) let category = category
-        nonisolated(unsafe) let then = then
         center.getNotificationCategories { [weak self] existing in
             nonisolated(unsafe) let existing = existing
             DispatchQueue.main.async {
@@ -158,7 +157,7 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
     // MARK: UNUserNotificationCenterDelegate
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+                                withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void) {
         if let options = presentationOptions(for: notification) {
             completionHandler(options)
         } else if let previous = previousDelegate,
@@ -170,7 +169,7 @@ final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegat
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
-                                withCompletionHandler completionHandler: @escaping () -> Void) {
+                                withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
         if handle(response: response, completionHandler: completionHandler) { return }
         if let previous = previousDelegate,
            previous.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:))) {

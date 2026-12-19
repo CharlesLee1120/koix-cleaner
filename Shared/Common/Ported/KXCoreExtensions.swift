@@ -343,14 +343,14 @@ extension NSColor {
 // MARK: - NSEvent+Extension
 
 extension NSEvent {
-    static func mouseLocationInView(_ view: NSView) -> NSPoint {
+    @MainActor static func mouseLocationInView(_ view: NSView) -> NSPoint {
         let point = NSEvent.mouseLocation
         guard let window = view.window else { return view.convert(point, from: nil) }
         let inWindow = window.convertFromScreen(NSRect(origin: point, size: .zero)).origin
         return view.convert(inWindow, from: nil)
     }
 
-    static func mouseInView(_ view: NSView) -> Bool {
+    @MainActor static func mouseInView(_ view: NSView) -> Bool {
         NSPointInRect(mouseLocationInView(view), view.bounds)
     }
 }

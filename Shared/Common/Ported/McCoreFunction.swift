@@ -33,7 +33,7 @@ enum ProcessOrderEnum {
 }
 
 /// Port of `McCleanDelegate`.
-protocol McCleanDelegate: AnyObject {
+protocol McCleanDelegate: AnyObject, Sendable {
     @discardableResult func cleanProgressRate(_ value: Float) -> Bool
     func cleanEnd()
 }
@@ -65,8 +65,10 @@ final class McProcessInfoData: NSObject {
 /// Port of KXCoreFunction `McCoreFunction` without the root daemon: operations run as the
 /// user (FileManager / NSWorkspace / Process) and fall back to `KXPrivileged` (one admin prompt
 /// per batch) when root is required. Async variants call back on a background queue.
-final class McCoreFunction {
-    nonisolated(unsafe) static let shared = McCoreFunction()
+/// `@unchecked Sendable`: the only mutable state (`previousProcesses`) is guarded by
+/// `processLock`; everything else is immutable.
+final class McCoreFunction: @unchecked Sendable {
+    static let shared = McCoreFunction()
     /// Original `+shareCoreFuction`.
     static func shareCoreFuction() -> McCoreFunction { shared }
 
@@ -88,7 +90,7 @@ final class McCoreFunction {
         return list
     }
 
-    func processInfo(block: @escaping ([McProcessInfoData]?) -> Void) {
+    func processInfo(block: @escaping @Sendable ([McProcessInfoData]?) -> Void) {
         queue.async { block(self.collectProcesses().0) }
     }
 
@@ -195,7 +197,7 @@ final class McCoreFunction {
         return -1
     }
 
-    func killProcessByID(_ pid: Int32, block: ((Int32) -> Void)?) {
+    func killProcessByID(_ pid: Int32, block: (@Sendable (Int32) -> Void)?) {
         queue.async { block?(self.killProcessByID(pid)) }
     }
 
@@ -211,7 +213,7 @@ final class McCoreFunction {
         return killProcessByID(pid)
     }
 
-    func killProcessByID(_ pid: Int32, ifMatch keyword: String, block: ((Int32) -> Void)?) {
+    func killProcessByID(_ pid: Int32, ifMatch keyword: String, block: (@Sendable (Int32) -> Void)?) {
         queue.async { block?(self.killProcessByID(pid, ifMatch: keyword)) }
     }
 
@@ -363,7 +365,7 @@ final class McCoreFunction {
         return ["fileSize": size]
     }
 
-    func getFileInfoAsync(_ filePath: String, block: @escaping ([String: Any]?) -> Void) {
+    func getFileInfoAsync(_ filePath: String, block: @escaping @Sendable ([String: Any]?) -> Void) {
         queue.async { block(self.getFileInfo(filePath)) }
     }
 
@@ -375,14 +377,14 @@ final class McCoreFunction {
         KXPrivileged.run(shellCommand: "/usr/sbin/purge")
     }
 
-    func purgeMemoryAsync(_ block: ((Bool) -> Void)?) {
+    func purgeMemoryAsync(_ block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.purgeMemory()) }
     }
 
     /// No daemon network monitor to toggle; kept for call-site compatibility.
     @discardableResult
     func changeNetworkInfo() -> Bool { true }
-    func changeNetworkInfoAsync(_ block: ((Bool) -> Void)?) { block?(true) }
+    func changeNetworkInfoAsync(_ block: (@Sendable (Bool) -> Void)?) { block?(true) }
 
     private static func isLaunchdPlistPath(_ path: String) -> Bool {
         (path.hasPrefix("/Library/LaunchDaemons/") || path.hasPrefix("/Library/LaunchAgents/")) && !path.contains("..")
@@ -401,7 +403,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/bin/launchctl unload \(KXPrivileged.quote(plist))")
     }
 
-    func unInstallPlist(_ plist: String, block: ((Bool) -> Void)?) {
+    func unInstallPlist(_ plist: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.unInstallPlist(plist)) }
     }
 
@@ -424,7 +426,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/usr/bin/kmutil unload -b \(KXPrivileged.quote(kext)) 2>/dev/null; /bin/rm -rf -- \(KXPrivileged.quote(path))")
     }
 
-    func uninstallKextWithBundleId(_ kext: String, block: ((Bool) -> Void)?) {
+    func uninstallKextWithBundleId(_ kext: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.uninstallKextWithBundleId(kext)) }
     }
 
@@ -443,7 +445,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: cmd)
     }
 
-    func uninstallKextWithPath(_ kext: String, block: ((Bool) -> Void)?) {
+    func uninstallKextWithPath(_ kext: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.uninstallKextWithPath(kext)) }
     }
 
@@ -454,7 +456,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/usr/sbin/pkgutil --forget \(KXPrivileged.quote(bundleId))")
     }
 
-    func removePkgInfoWithBundleId(_ bundleId: String, block: ((Bool) -> Void)?) {
+    func removePkgInfoWithBundleId(_ bundleId: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.removePkgInfoWithBundleId(bundleId)) }
     }
 
@@ -475,7 +477,7 @@ final class McCoreFunction {
         return ok
     }
 
-    func removeLoginItem(_ loginItem: String, block: ((Bool) -> Void)?) {
+    func removeLoginItem(_ loginItem: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.removeLoginItem(loginItem)) }
     }
 
@@ -507,7 +509,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/bin/cat \(KXPrivileged.quote(tmp)) > \(pfFile) && /sbin/pfctl -ef \(pfFile) 2>/dev/null; true")
     }
 
-    func setKoiXCleanerFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String, block: ((Bool) -> Void)?) {
+    func setKoiXCleanerFirewallPortPF(_ strTcpPort: String, udpPort strUdpPort: String, block: (@Sendable (Bool) -> Void)?) {
         queue.async { block?(self.setKoiXCleanerFirewallPortPF(strTcpPort, udpPort: strUdpPort)) }
     }
 
@@ -518,7 +520,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/bin/launchctl enable \(KXPrivileged.quote("system/" + label)) && /bin/launchctl load \(KXPrivileged.quote(path))")
     }
 
-    func enableLaunchSystemAsyncWithFilePath(_ path: String, label: String, block: ((Int32) -> Void)?) {
+    func enableLaunchSystemAsyncWithFilePath(_ path: String, label: String, block: (@Sendable (Int32) -> Void)?) {
         queue.async { block?(self.enableLaunchSystemWithFilePath(path, label: label) ? 1 : 0) }
     }
 
@@ -529,7 +531,7 @@ final class McCoreFunction {
         return KXPrivileged.run(shellCommand: "/bin/launchctl disable \(KXPrivileged.quote("system/" + label)) && /bin/launchctl unload \(KXPrivileged.quote(path))")
     }
 
-    func disableLaunchSystemAsyncWithFilePath(_ path: String, label: String, block: ((Int32) -> Void)?) {
+    func disableLaunchSystemAsyncWithFilePath(_ path: String, label: String, block: (@Sendable (Int32) -> Void)?) {
         queue.async { block?(self.disableLaunchSystemWithFilePath(path, label: label) ? 1 : 0) }
     }
 
@@ -542,18 +544,18 @@ final class McCoreFunction {
     // MARK: - Hardware sensors (were read by the root daemon through SMC)
 
     /// Not available without the daemon: calls back with an empty array.
-    func getFanSpeeds(_ completion: @escaping ([Double]) -> Void) { queue.async { completion([]) } }
+    func getFanSpeeds(_ completion: @escaping @Sendable ([Double]) -> Void) { queue.async { completion([]) } }
     /// Not available without the daemon: calls back with an empty array.
-    func getCPUTemperature(_ completion: @escaping ([Double]) -> Void) { queue.async { completion([]) } }
+    func getCPUTemperature(_ completion: @escaping @Sendable ([Double]) -> Void) { queue.async { completion([]) } }
 
     // MARK: - Daemon lifecycle (no daemon in KoiX Swift)
 
     @discardableResult
     func unInstallMagican() -> Int32 { 0 }
-    func unInstallMagicanAsync(_ block: ((Int32) -> Void)?) { block?(0) }
+    func unInstallMagicanAsync(_ block: (@Sendable (Int32) -> Void)?) { block?(0) }
     @discardableResult
     func notiflyClientExit() -> Int32 { 0 }
-    func notiflyClientExitAsync(_ block: ((Int32) -> Void)?) { block?(0) }
+    func notiflyClientExitAsync(_ block: (@Sendable (Int32) -> Void)?) { block?(0) }
 
     func getFullDiskAccessForDaemon() -> KXFullDiskAuthorationStatus {
         KXFullDiskAccessManager.getFullDiskAuthorationStatusWithoutLog()

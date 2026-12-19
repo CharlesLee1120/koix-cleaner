@@ -1,7 +1,7 @@
 // KoiX Cleaner
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import AVFoundation
+@preconcurrency import AVFoundation
 import CoreAudio
 import CoreMediaIO
 import OSLog

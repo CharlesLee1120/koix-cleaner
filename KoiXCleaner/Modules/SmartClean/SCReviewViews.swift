@@ -22,7 +22,7 @@ func SCDiskSize(_ size: UInt64) -> String {
     String.stringFromDiskSize(size)
 }
 
-private func SCLabel(_ frame: NSRect, font: NSFont, color: NSColor, alignment: NSTextAlignment = .left,
+@MainActor private func SCLabel(_ frame: NSRect, font: NSFont, color: NSColor, alignment: NSTextAlignment = .left,
                      lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let field = NSTextField(frame: frame)
     field.isBordered = false
@@ -97,7 +97,9 @@ final class SCCategorySmallProgressView: NSImageView {
     func startAni() {
         guard timer == nil else { return }
         animateImageView.image = NSImage(named: "small_round_circle")
-        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.processAnimate() }
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.processAnimate() }
+        }
         RunLoop.current.add(timer, forMode: .common)
         self.timer = timer
     }

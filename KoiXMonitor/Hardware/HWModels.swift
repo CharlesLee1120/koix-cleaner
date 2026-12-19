@@ -15,7 +15,8 @@ enum HWKeys {
 
 /// Hardware info is collected with `system_profiler -xml`
 /// into ~/Library/Application Support/<bundle id>/ and parsed from there.
-class HWBaseModel: NSObject {
+/// `@unchecked Sendable`: models are filled on a background queue and only read on the main thread afterwards; not compiler-checked.
+class HWBaseModel: NSObject, @unchecked Sendable {
     var isInit = false
 
     @discardableResult
@@ -80,7 +81,7 @@ final class HWDiskZoneModel: NSObject {
 }
 
 /// Port of DiskModel.
-final class HWDiskModel: HWBaseModel {
+final class HWDiskModel: HWBaseModel, @unchecked Sendable {
     private static let diskPlist = "disk.plist"
     var diskZoneArr: [HWDiskZoneModel] = []
 
@@ -130,7 +131,7 @@ final class HWDiskModel: HWBaseModel {
 // MARK: - MemoryModel
 
 /// Port of MemBankModel.
-final class HWMemBankModel: HWBaseModel {
+final class HWMemBankModel: HWBaseModel, @unchecked Sendable {
     var memBankType: String?
     var memSize: String?
     var memSpeed: String?
@@ -138,7 +139,7 @@ final class HWMemBankModel: HWBaseModel {
 }
 
 /// Port of MemoryModel.
-final class HWMemoryModel: HWBaseModel {
+final class HWMemoryModel: HWBaseModel, @unchecked Sendable {
     private static let memPlist = "mem.plist"
     var memBankArr: [HWMemBankModel] = []
 
@@ -180,13 +181,13 @@ final class HWMemoryModel: HWBaseModel {
 // MARK: - DisplayModel
 
 /// Port of ScreenModel.
-final class HWScreenModel: HWBaseModel {
+final class HWScreenModel: HWBaseModel, @unchecked Sendable {
     var isMainScreen = false
     var resolution: String?
 }
 
 /// Port of GraphicModel.
-final class HWGraphicModel: HWBaseModel {
+final class HWGraphicModel: HWBaseModel, @unchecked Sendable {
     var graphicModel: String?
     var graphicVendor: String?
     var graphicSize: String?
@@ -194,7 +195,7 @@ final class HWGraphicModel: HWBaseModel {
 }
 
 /// Port of DisplayModel.
-final class HWDisplayModel: HWBaseModel {
+final class HWDisplayModel: HWBaseModel, @unchecked Sendable {
     private static let displayPlist = "display.plist"
     var grapicArr: [HWGraphicModel] = []
 
@@ -257,7 +258,7 @@ final class HWDisplayModel: HWBaseModel {
 // MARK: - BatteryModel
 
 /// Port of BatteryModel.
-final class HWBatteryModel: HWBaseModel {
+final class HWBatteryModel: HWBaseModel, @unchecked Sendable {
     private static let battPlist = "batt.plist"
 
     var maxCapacity: String?
@@ -373,7 +374,7 @@ final class HWBatteryModel: HWBaseModel {
 // MARK: - MachineModel
 
 /// Port of MachineModel (+ LHScreen category).
-final class HWMachineModel: HWBaseModel {
+final class HWMachineModel: HWBaseModel, @unchecked Sendable {
     private static let hardwarePlist = "hardware.plist"
 
     var machineName: String? = "Unknown Mac"

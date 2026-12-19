@@ -3,7 +3,7 @@
 import AppKit
 
 /// Shared layout of the duplicate progress / status pages (780 × 482, Masonry in the original).
-private func DFPin(_ view: NSView, in host: NSView, _ constraints: [NSLayoutConstraint]) {
+@MainActor private func DFPin(_ view: NSView, in host: NSView, _ constraints: [NSLayoutConstraint]) {
     view.translatesAutoresizingMaskIntoConstraints = false
     if view.superview == nil { host.addSubview(view) }
     NSLayoutConstraint.activate(constraints)
@@ -14,11 +14,13 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     private let table = "Duplicate"
     var pathArray: [String] = []
     /// The window controller's result store (set before the page is shown).
-    weak var itemManager: DFItemManager?
+    // Set before the scan starts; read by the scanner callbacks on the scan thread.
+    nonisolated(unsafe) weak var itemManager: DFItemManager?
 
     private var duplicateFilesScan: DFDuplicateFiles?
     private var resultArray: [DFDuplicateBatch] = []
-    private var interrupt = false
+    // Cancel flag polled by the scan thread (as in the original).
+    private nonisolated(unsafe) var interrupt = false
     private var lastUpdateTime: CFAbsoluteTime = 0
     private var scanStartTime: CFAbsoluteTime = 0
 

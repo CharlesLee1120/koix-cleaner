@@ -48,6 +48,6 @@ extension NSView {
 }
 
 /// Run on the main queue (immediately if already there).
-func KXMain(_ block: @escaping () -> Void) {
-    if Thread.isMainThread { block() } else { DispatchQueue.main.async(execute: block) }
+func KXMain(_ block: @escaping @MainActor @Sendable () -> Void) {
+    if Thread.isMainThread { MainActor.assumeIsolated(block) } else { DispatchQueue.main.async(execute: block) }
 }

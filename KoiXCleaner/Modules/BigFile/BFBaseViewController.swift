@@ -16,7 +16,7 @@ class BFBaseViewController: KXBaseViewController {
 }
 
 /// Label configured like the xib text fields (non editable, no border/background).
-func BFMakeLabel(_ frame: NSRect, _ text: String, font: NSFont?, color: NSColor,
+@MainActor func BFMakeLabel(_ frame: NSRect, _ text: String, font: NSFont?, color: NSColor,
                  alignment: NSTextAlignment = .left, lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let label = NSTextField(frame: frame)
     label.isBordered = false

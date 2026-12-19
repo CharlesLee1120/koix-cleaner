@@ -391,7 +391,8 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
 
     // MARK: - Data
 
-    private func setupData() {
+    /// Runs on a background queue (see startMoveFile).
+    nonisolated private func setupData() {
         var array: [FMAppCategoryItem] = []
         for appItem in FMFileMoveManager.shareInstance.appArr where appItem.selecteState != .off {
             array.append(appItem)

@@ -8,7 +8,7 @@ import AppKit
 func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) }
 
 @discardableResult
-func KXLabel(_ host: NSView, _ frame: NSRect, _ text: String?, _ size: CGFloat, _ bold: Bool) -> NSTextField {
+@MainActor func KXLabel(_ host: NSView, _ frame: NSRect, _ text: String?, _ size: CGFloat, _ bold: Bool) -> NSTextField {
     let label = NSTextField(labelWithString: text ?? "")
     label.frame = frame
     label.font = .systemFont(ofSize: size, weight: bold ? .semibold : .regular)
@@ -205,7 +205,8 @@ enum KXToolUI {
 }
 
 /// Row model for KXToolBrowser.
-final class KXToolItem {
+/// `@unchecked Sendable`: rows are edited on the main thread; a work queue only reads them after the user confirms; not compiler-checked.
+final class KXToolItem: @unchecked Sendable {
     var model: AnyObject?
     var image: NSImage?
     var name = "", detail = "", value = "", path = ""

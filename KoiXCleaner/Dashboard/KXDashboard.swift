@@ -280,7 +280,9 @@ final class KXDashboard: NSView {
         timer = nil
         let status = SCCleanerDataCenter.shared.status
         if status == .scanProgress || status == .cleanProgress {
-            timer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in self?.updateProgress() }
+            timer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateProgress() }
+            }
         }
         renderPage()
         if status == .cleanResult || status == .mainPage { refreshDisk() }

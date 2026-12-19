@@ -29,7 +29,7 @@ enum STATProcess {
     }
 
     /// Async on a background queue; completion runs on that queue (like the original block API).
-    static func processInfo(completion: @escaping ([STATProcessInfoData]) -> Void) {
+    static func processInfo(completion: @escaping @Sendable ([STATProcessInfoData]) -> Void) {
         queue.async { completion(processInfo()) }
     }
 
@@ -163,8 +163,9 @@ enum STATNetTop {
 /// original (which ran it inline on the stat loop) nettop runs on a background queue and
 /// `calculateNetworkSpeed()` returns the speeds computed from the two latest finished runs
 /// without blocking. The first calls return an empty dictionary, like the original's first call.
-final class STATNetworkSpeedCalculator {
-    nonisolated(unsafe) static let shared = STATNetworkSpeedCalculator()
+/// `@unchecked Sendable`: all state is guarded by `lock`; sampling runs on `queue`.
+final class STATNetworkSpeedCalculator: @unchecked Sendable {
+    static let shared = STATNetworkSpeedCalculator()
 
     private var previous: [Int32: [String: Double]]?
     private var lastUpdateTime: TimeInterval = 0

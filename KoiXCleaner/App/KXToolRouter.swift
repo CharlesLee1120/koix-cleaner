@@ -100,7 +100,7 @@ final class KXToolRouter: KXWindowDelegate {
 }
 
 /// Full Disk Access prompt used by the main window and tools.
-enum KXFullDiskAccess {
+@MainActor enum KXFullDiskAccess {
     static func request(from window: NSWindow?, message: String) {
         let alert = NSAlert()
         alert.icon = NSImage(named: "KXStar")
@@ -109,7 +109,7 @@ enum KXFullDiskAccess {
                                                           "Turn on KoiX Cleaner in System Settings > Privacy & Security > Full Disk Access, then reopen the app.")
         alert.addButton(withTitle: KXText("前往设置", "Open Settings"))
         alert.addButton(withTitle: KXText("取消", "Cancel"))
-        let handler: (NSApplication.ModalResponse) -> Void = { result in
+        let handler: @MainActor (NSApplication.ModalResponse) -> Void = { result in
             if result == .alertFirstButtonReturn { KXFullDiskAccessManager.openFullDiskAuthPrefreence() }
         }
         if let window { alert.beginSheetModal(for: window, completionHandler: handler) } else { handler(alert.runModal()) }

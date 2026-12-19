@@ -3,7 +3,7 @@
 import AppKit
 
 /// UI constants of OwlConstant.h.
-enum OWLUI {
+@MainActor enum OWLUI {
     static let windowWidth: CGFloat = 600
     static let windowHeight: CGFloat = 372
     static let windowTitleHeight: CGFloat = 40

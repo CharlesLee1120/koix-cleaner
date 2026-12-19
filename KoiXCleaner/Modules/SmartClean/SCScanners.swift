@@ -565,13 +565,15 @@ final class SCCacheEnumerator {
 
 // MARK: - KXScanCategory
 
-protocol SCScanCategoryDelegate: AnyObject {
+/// Called on background queues, so conformers must be `Sendable`.
+protocol SCScanCategoryDelegate: AnyObject, Sendable {
     func startScanCategory(_ categoryID: String?)
     func scanProgressInfo(_ value: Float, scanPath path: String?, resultItem item: SCResultItem?, actionItem: SCActionItem?)
     func scanCategoryDidEnd(_ categoryID: String?)
 }
 
-final class SCScanCategory: SCScanDelegate {
+/// `@unchecked Sendable`: progress and result state is only touched on `actionDelegateQueue`; `isStopScan` is a plain cancel flag (as in the original).
+final class SCScanCategory: SCScanDelegate, @unchecked Sendable {
     weak var delegate: SCScanCategoryDelegate?
     var m_filerDict: [String: SCFilterItem] = [:]
 

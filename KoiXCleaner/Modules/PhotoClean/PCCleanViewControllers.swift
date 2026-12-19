@@ -57,7 +57,9 @@ final class PCPhotoCleanViewController: PCBaseViewController {
 
     private func startProgressTimer(_ interval: TimeInterval) {
         stopProgressTimer()
-        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.timerProgressUpdate() }
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.timerProgressUpdate() }
+        }
         RunLoop.current.add(timer, forMode: .common)
         progressTimer = timer
         timer.fire()

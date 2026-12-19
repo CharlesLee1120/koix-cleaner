@@ -3,12 +3,12 @@
 import AppKit
 
 /// Port of Owl2WlAppItem: allow-list row model with its expanded state.
-final class OWLWlAppItem: OWLAppItem {
+final class OWLWlAppItem: OWLAppItem, @unchecked Sendable {
     var isExpand = false
 }
 
 /// Port of Owl2SelectAppItem: app-list row model with its checkbox state.
-final class OWLSelectAppItem: OWLAppItem {
+final class OWLSelectAppItem: OWLAppItem, @unchecked Sendable {
     var isSelected = false
 }
 

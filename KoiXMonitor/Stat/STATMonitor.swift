@@ -107,8 +107,9 @@ final class STATMonitorFunction {
 /// Port of McStatMonitor: collects stats every 2 s on a serial queue and posts them on
 /// NotificationCenter.default (STATNotification.*), only for the items shown in the status bar
 /// (trayType, KXStatusType bits) or when the tray page is open. Network is always collected.
-final class STATMonitor {
-    nonisolated(unsafe) static let shared = STATMonitor()
+/// `@unchecked Sendable`: sampling runs on its own serial queue and results are posted as notifications.
+final class STATMonitor: @unchecked Sendable {
+    static let shared = STATMonitor()
 
     private let refreshInterval: TimeInterval = 2
     private let loopQueue = DispatchQueue(label: "org.koix.cleaner.monitor.loopgetdataqueue")
@@ -215,7 +216,8 @@ final class STATMonitor {
 
     func getDiskInfoDict() -> [String: Any] {
         if let diskDict = loopQueue.sync(execute: { self.diskDict }) { return diskDict }
-        let result = function.diskStateInfo() ?? [:]
+        // A fresh value copy, stored once on the loop queue.
+        nonisolated(unsafe) let result = function.diskStateInfo() ?? [:]
         loopQueue.async { self.diskDict = result }
         return result
     }

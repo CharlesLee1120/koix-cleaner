@@ -44,7 +44,9 @@ enum SCFileAttributesTool {
     private static let timeoutQueue = DispatchQueue(label: "org.koix.cleaner.smartclean.fileSize")
 
     private static func fastFolderSize(_ path: String, isStopped: ((String) -> Bool)?, diskMode: Bool) -> UInt64 {
-        final class Flag { var value = false }
+        // A one-way timeout flag: set once by the timer queue, polled by the scan (a stale read
+        // only costs one more file).
+        final class Flag: @unchecked Sendable { var value = false }
         let timeoutFlag = Flag()
         if !isContainedInTimeoutWhitelist(path) {
             timeoutQueue.asyncAfter(deadline: .now() + timeout) { timeoutFlag.value = true }

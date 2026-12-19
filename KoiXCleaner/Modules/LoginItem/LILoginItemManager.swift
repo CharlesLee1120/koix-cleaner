@@ -206,8 +206,9 @@ final class LILocalAppHelper {
 
 /// Port of KXLoginItemManager; the delegate methods of KXLoginItemManageViewController are folded in
 /// (system launchd items go through McCoreFunction / KXPrivileged).
-final class LILoginItemManager {
-    nonisolated(unsafe) static let shared = LILoginItemManager()
+/// Stateless apart from constants, so it is safe to call from any queue.
+final class LILoginItemManager: Sendable {
+    static let shared = LILoginItemManager()
 
     /// FinalShell's bundle ID is just "st".
     private static let finalShellBundleId = "st"

@@ -60,7 +60,7 @@ final class PCScanViewController: PCBaseViewController {
         KXToolUI.status(in: view, title: KXLocalized("相似照片", "Similar Photos"))
         timerCount = 0
         let timer = Timer(timeInterval: Self.collectionPathsProgressTimeInterval, repeats: true) { [weak self] _ in
-            self?.timerAction()
+            MainActor.assumeIsolated { self?.timerAction() }
         }
         RunLoop.current.add(timer, forMode: .common)
         collectionPathsProgressTimer = timer

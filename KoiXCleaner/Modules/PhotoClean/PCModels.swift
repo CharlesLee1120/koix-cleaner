@@ -32,7 +32,8 @@ func PCIsSystemPhotoPath(_ path: String) -> Bool {
 // MARK: - KXPhotoItem
 
 /// Port of KXPhotoItem.
-final class PCPhotoItem {
+/// `@unchecked Sendable`: created by the scan and handed between the main thread and the work queue one owner at a time; not compiler-checked.
+final class PCPhotoItem: @unchecked Sendable {
     var path = ""
     var isSelected = false {
         didSet { isSelectedDidChangeBlock?(self) }
@@ -89,10 +90,10 @@ final class PCPhotoItem {
                 ]
                 if let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
                     let image = NSImage(cgImage: thumbnail, size: NSSize(width: 160, height: 160))
-                    OperationQueue.main.addOperation { self?.previewImage = image }
+                    OperationQueue.main.addOperation { [weak self] in self?.previewImage = image }
                 }
             } else {
-                OperationQueue.main.addOperation { self?.previewImage = NSImage(named: "smallDeletedTag") }
+                OperationQueue.main.addOperation { [weak self] in self?.previewImage = NSImage(named: "smallDeletedTag") }
             }
         }
     }

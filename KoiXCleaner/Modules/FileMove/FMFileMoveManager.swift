@@ -30,8 +30,9 @@ extension FMFileMoveManagerDelegate {
 }
 
 /// Port of KXFileMoveManger: scans the chat apps' media folders and moves the selected ones.
-final class FMFileMoveManager: FMWeChatScanDelegate, FMWorkWeChatScanDelegate, FMQQScanDelegate {
-    nonisolated(unsafe) static let shareInstance = FMFileMoveManager()
+/// `@unchecked Sendable`: scans and moves run on the serial `queue`; the scanner list is guarded by `scanLock`.
+final class FMFileMoveManager: FMWeChatScanDelegate, FMWorkWeChatScanDelegate, FMQQScanDelegate, @unchecked Sendable {
+    static let shareInstance = FMFileMoveManager()
 
     private static let kbLevel = 1_000_000.0
     private static let mbLevel = 1_000_000_000.0

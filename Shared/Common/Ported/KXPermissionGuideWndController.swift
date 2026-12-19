@@ -68,7 +68,7 @@ class KXPermissionGuideWndController: NSWindowController {
 
         if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
         closeObserver = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
-            NSApp.stopModal()
+            MainActor.assumeIsolated { NSApp.stopModal() }
         }
 
         let vc = KXPermissionGuideViewController()

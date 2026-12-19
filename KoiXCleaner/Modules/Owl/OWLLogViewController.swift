@@ -180,7 +180,7 @@ final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NST
         let view = OWLLogCellView(frame: NSRect(x: 0, y: 0, width: tableColumn?.width ?? frame.width, height: 32))
         view.identifier = NSUserInterfaceItemIdentifier("owlLogCellView")
 
-        let setIcon: (NSImage?) -> Void = { [weak view] icon in
+        let setIcon: @Sendable (NSImage?) -> Void = { [weak view] icon in
             DispatchQueue.main.async { view?.iconImageView.image = icon ?? NSImage(named: "owl_default_icon") }
         }
         if let iconPath = dict[OWLKey.appIconPath] as? String {

@@ -108,7 +108,8 @@ enum PVCategoryType: Int {
 }
 
 /// Port of BasePrivacyData. The original observed `state` with KVO; here `didSet` does the same.
-class PVBasePrivacyData: NSObject {
+/// `@unchecked Sendable`: the privacy scan builds this tree on a background queue and hands it to the main thread when done; not compiler-checked.
+class PVBasePrivacyData: NSObject, @unchecked Sendable {
     var totalSubNum = 0
     var selectedSubItemNum = 0
     /// nil and empty differ, as in the original (nil = leaf).
@@ -186,9 +187,9 @@ class PVBasePrivacyData: NSObject {
     }
 }
 
-final class PVPrivacyData: PVBasePrivacyData {}
+final class PVPrivacyData: PVBasePrivacyData, @unchecked Sendable {}
 
-final class PVPrivacyAppData: PVBasePrivacyData {
+final class PVPrivacyAppData: PVBasePrivacyData, @unchecked Sendable {
     var appType: PVAppType = .safari
     var appName = ""
     /// 数据来源的路径
@@ -197,7 +198,7 @@ final class PVPrivacyAppData: PVBasePrivacyData {
     var showAccount: String?
 }
 
-final class PVPrivacyCategoryData: PVBasePrivacyData {
+final class PVPrivacyCategoryData: PVBasePrivacyData, @unchecked Sendable {
     var categoryType: PVCategoryType = .cookie
     var categoryName = ""
     var tips = ""
@@ -210,7 +211,7 @@ final class PVPrivacyCategoryData: PVBasePrivacyData {
     }
 }
 
-class PVPrivacyItemData: PVBasePrivacyData {
+class PVPrivacyItemData: PVBasePrivacyData, @unchecked Sendable {
     var itemName: String?
 
     convenience init(name: String?, count: Int) {
@@ -220,17 +221,18 @@ class PVPrivacyItemData: PVBasePrivacyData {
     }
 }
 
-final class PVPrivacyFileItemData: PVPrivacyItemData {
+final class PVPrivacyFileItemData: PVPrivacyItemData, @unchecked Sendable {
     var path: String?
     var isDirectory = false
 }
 
-final class PVPrivacyPlistItemData: PVPrivacyItemData {
+final class PVPrivacyPlistItemData: PVPrivacyItemData, @unchecked Sendable {
     var path: String?
 }
 
 /// Port of BrowserApp.
-final class PVBrowserApp {
+/// `@unchecked Sendable`: read-only browser description passed to the scan queue; not compiler-checked.
+final class PVBrowserApp: @unchecked Sendable {
     var appType: PVAppType = .safari
     var appName = ""
     var bundleIdentifier = ""

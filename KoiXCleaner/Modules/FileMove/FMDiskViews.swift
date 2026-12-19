@@ -11,14 +11,14 @@ private let fmSelectedBorder = NSColor(hex: 0xFFD500, alpha: 1)
 private let fmSelectedFill = NSColor(hex: 0xFFD500, alpha: 0.1)
 private let fmSelectedText = NSColor(hex: 0xFFAA00, alpha: 1)
 
-private func fmStyleMask(_ mask: NSView, border: NSColor, width: CGFloat, fill: NSColor) {
+@MainActor private func fmStyleMask(_ mask: NSView, border: NSColor, width: CGFloat, fill: NSColor) {
     mask.wantsLayer = true
     mask.layer?.borderColor = border.cgColor
     mask.layer?.borderWidth = width
     mask.layer?.backgroundColor = fill.cgColor
 }
 
-private func fmCardLabel(_ text: String, size: CGFloat, color: NSColor) -> NSTextField {
+@MainActor private func fmCardLabel(_ text: String, size: CGFloat, color: NSColor) -> NSTextField {
     let label = NSTextField()
     label.stringValue = text
     label.isBordered = false

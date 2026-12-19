@@ -7,7 +7,7 @@ import AppKit
 final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MONLiteCleanerDelegate,
     NSOutlineViewDelegate, NSOutlineViewDataSource {
     private enum RefreshMode { case notify, kill, show }
-    private static let maxCountItem = 20
+    private nonisolated static let maxCountItem = 20
 
     weak var tabController: MONTabController?
 
@@ -36,7 +36,8 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     private var actionMemCleaning = false
     private var memoryItems: [MONMemoryItem] = []
     private var listView: AcceptSubViewClickOutlineView!
-    private var memoryObserver: NSObjectProtocol?
+    // Also read by the nonisolated deinit, after the last reference is gone.
+    private nonisolated(unsafe) var memoryObserver: NSObjectProtocol?
 
     // MARK: lifecycle
 
@@ -81,7 +82,7 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
     }
 
     deinit {
-        stopMonitor()
+        if let memoryObserver { NotificationCenter.default.removeObserver(memoryObserver) }
         memReleaseTimer?.invalidate()
     }
 
@@ -358,7 +359,9 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
 
     private func startMemReleaseAnimation() {
         cancelMemReleaseAnimation()
-        let timer = Timer(timeInterval: 0.02, repeats: true) { [weak self] _ in self?.showMemReleaseAnimation() }
+        let timer = Timer(timeInterval: 0.02, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.showMemReleaseAnimation() }
+        }
         RunLoop.main.add(timer, forMode: .common)
         memReleaseTimer = timer
     }
@@ -507,7 +510,8 @@ final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MO
                 }
                 if head.count >= Self.maxCountItem { break }
             }
-            let items: [MONMemoryItem] = head.map { data in
+            // Built here and handed to the main queue; not touched on this queue afterwards.
+            nonisolated(unsafe) let items: [MONMemoryItem] = head.map { data in
                 let app = NSRunningApplication(processIdentifier: data.pid)
                 let item = MONMemoryItem()
                 item.icon = app?.icon ?? data.pExecutePath.map { NSWorkspace.shared.icon(forFile: $0) }

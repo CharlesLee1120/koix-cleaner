@@ -4,7 +4,8 @@ import AppKit
 
 /// Port of PrivacyDataManager: finds installed browsers, scans them on a background queue and
 /// cleans the selected data, reporting through `PVScanDelegate`.
-final class PVPrivacyDataManager {
+/// `@unchecked Sendable`: scans and cleans run on a background queue and report back on the main queue (as in the original); not compiler-checked.
+final class PVPrivacyDataManager: @unchecked Sendable {
     weak var delegate: PVScanDelegate?
 
     private let privilegedLock = NSLock()

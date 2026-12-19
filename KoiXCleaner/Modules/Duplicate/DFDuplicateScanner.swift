@@ -25,7 +25,8 @@ protocol DFDuplicateFilesDelegate: AnyObject {
 }
 
 /// Port of KXFileItem.
-final class DFFileItem {
+/// `@unchecked Sendable`: file records are created on the scan queue and only read after hand-off; not compiler-checked.
+final class DFFileItem: @unchecked Sendable {
     var fileSize: UInt64 = 0
     var isDir = false
     var filePath = ""
@@ -38,7 +39,8 @@ final class DFFileItem {
 }
 
 /// Port of KXFileScanManagerDelegate.
-protocol DFFileScanManagerDelegate: AnyObject {
+/// Called on background queues, so conformers must be `Sendable`.
+protocol DFFileScanManagerDelegate: AnyObject, Sendable {
     /// Returns true when the scan should stop.
     func scanFileItemProgress(_ item: DFFileItem?, progress value: CGFloat, scanPath path: String?) -> Bool
     func scanFileItemDidEnd(_ userCancel: Bool)
@@ -239,7 +241,8 @@ final class DFFileScanManager {
 }
 
 /// Port of KXDuplicateFiles: finds duplicates among the items the scan manager reports.
-final class DFDuplicateFiles: DFFileScanManagerDelegate {
+/// `@unchecked Sendable`: driven from one scan queue; the parallel MD5 step holds `md5Lock`.
+final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
     private static let defaultFilterSize: UInt64 = 200 * 1024
     private static let chunkSize = 1024 * 1024
 

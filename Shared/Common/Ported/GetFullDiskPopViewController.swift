@@ -32,8 +32,8 @@ class GetFullDiskPopViewController: KXBaseViewController {
 
     /// The buttons target this object (not the controller), like the original's class-method
     /// targets, so they keep working if the controller is released while the window stays.
-    private final class ButtonHandler: NSObject {
-        nonisolated(unsafe) static let shared = ButtonHandler()
+    @MainActor private final class ButtonHandler: NSObject {
+        static let shared = ButtonHandler()
 
         @objc func startToSetup(_ sender: NSButton) {
             if GetFullDiskPopViewController.isSettingSuccess {

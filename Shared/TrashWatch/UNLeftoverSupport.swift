@@ -635,7 +635,8 @@ enum UNTrashInstalledMatch {
 
 // MARK: - KXCoreFunction LoginItemManager (LSSharedFileList session login items)
 
-final class UNLoginItem {
+/// `@unchecked Sendable`: read-only login item description passed between queues; not compiler-checked.
+final class UNLoginItem: @unchecked Sendable {
     var displayName = ""
     /// Real app path of the login item.
     var bundlePath = ""

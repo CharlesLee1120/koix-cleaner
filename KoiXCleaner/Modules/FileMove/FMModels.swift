@@ -18,7 +18,7 @@ let FMColorBlue = NSColor(hex: 0x057CFF)
 let FMFileMoveDidStartNotification = Notification.Name("kx_file_move_did_start_notification")
 
 /// kx_backgroundColor()
-func FMBackgroundColor() -> NSColor {
+@MainActor func FMBackgroundColor() -> NSColor {
     KXAppThemeHelper.isDarkMode() ? NSColor(hex: 0x242633) : .white
 }
 

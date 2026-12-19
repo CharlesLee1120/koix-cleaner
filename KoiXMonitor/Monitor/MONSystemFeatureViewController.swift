@@ -98,7 +98,9 @@ final class MONSystemFeatureViewController: NSViewController {
     }
 
     deinit {
-        stopObservingHistories()
+        // AppKit releases the controller on the main thread; elsewhere the histories only hold
+        // closures with a weak reference, so leaving them is harmless.
+        if Thread.isMainThread { MainActor.assumeIsolated { stopObservingHistories() } }
         monitorObservers.forEach { NotificationCenter.default.removeObserver($0) }
     }
 

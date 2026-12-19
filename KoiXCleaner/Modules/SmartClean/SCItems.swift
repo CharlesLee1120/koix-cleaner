@@ -61,7 +61,8 @@ protocol SCScanDelegate: AnyObject {
 
 // MARK: - KXBaseItem
 
-class SCBaseItem: NSObject {
+/// `@unchecked Sendable`: the scanner fills the item tree on its serial action queue and the UI reads it on the main thread (as in the original); not compiler-checked.
+class SCBaseItem: NSObject, @unchecked Sendable {
     /// Guards the mutable collections of the item (scan threads append, main thread reads).
     let itemLock = NSRecursiveLock()
     var progressValue: Float = 0
@@ -187,7 +188,7 @@ private func SCSortBySizeDescending(_ items: inout [SCResultItem]) {
 
 // MARK: - KXCategorySubItem
 
-final class SCCategorySubItem: SCBaseItem {
+final class SCCategorySubItem: SCBaseItem, @unchecked Sendable {
     private var actionItems: [SCActionItem] = []
     private var resultItems: [SCResultItem] = []
 
@@ -343,7 +344,7 @@ final class SCCategorySubItem: SCBaseItem {
 
 // MARK: - KXCategoryItem
 
-final class SCCategoryItem: SCBaseItem {
+final class SCCategoryItem: SCBaseItem, @unchecked Sendable {
     private var subItems: [SCCategorySubItem] = []
     private var resultItems: [SCResultItem] = []
 
@@ -501,7 +502,7 @@ final class SCActionPathItem {
 
 // MARK: - KXActionItem
 
-final class SCActionItem: SCBaseItem {
+final class SCActionItem: SCBaseItem, @unchecked Sendable {
     private var resultSet: Set<SCResultItem> = []
     private var resultItems: [SCResultItem] = []
     private var pathItems: [SCActionPathItem] = []
@@ -629,7 +630,7 @@ final class SCActionItem: SCBaseItem {
 
 // MARK: - KXResultItem
 
-final class SCResultItem: SCBaseItem {
+final class SCResultItem: SCBaseItem, @unchecked Sendable {
     private var pathSet: Set<String> = []
     private var subItems: [SCResultItem]?
     private var fileSize: UInt64 = 0

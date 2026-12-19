@@ -6,7 +6,7 @@ import AppKit
 // (the prototype cells of KXFileMoveMainVC.xib) and KXFileMoveRowView.
 
 /// Non-editable label like the xib text fields.
-func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAlignment = .left,
+@MainActor func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAlignment = .left,
              lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let label = NSTextField(labelWithString: text)
     label.font = font
@@ -18,7 +18,7 @@ func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAli
 }
 
 /// Title color label (named color "title_color").
-func FMTitleLabel(_ text: String, size: CGFloat, alignment: NSTextAlignment = .left,
+@MainActor func FMTitleLabel(_ text: String, size: CGFloat, alignment: NSTextAlignment = .left,
                   lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let label = FMLabel(text, font: .systemFont(ofSize: size), color: nil, alignment: alignment, lineBreak: lineBreak)
     KXAppThemeHelper.setTitleColorForTextField(label)

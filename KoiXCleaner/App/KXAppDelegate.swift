@@ -261,7 +261,7 @@ enum KXMonitorLauncher {
 }
 
 /// Programmatic port of MainMenu.xib.
-enum KXMainMenu {
+@MainActor enum KXMainMenu {
     static func build(target: KXAppDelegate) -> NSMenu {
         let main = NSMenu(title: "Main Menu")
         let appName = KXConstants.appName

@@ -139,7 +139,7 @@ final class LIViewController: KXBaseViewController {
             self.browser.items = []
             self.browser.primary.isEnabled = false
             self.browser.summary.stringValue = KXLocalized("正在应用…", "Applying…")
-            DispatchQueue.global(qos: .userInitiated).async {
+            DispatchQueue.global(qos: .userInitiated).async { [changes] in
                 var systemChanges: [(item: LIAppLaunchItem, enable: Bool)] = []
                 for item in changes {
                     guard let model = item.model as? LIBaseLoginItem else { continue }

@@ -3,10 +3,11 @@
 import AppKit
 
 /// Port of HardwareBaseModel.
-class HWHardwareBaseModel: NSObject {}
+/// `@unchecked Sendable`: built on a background queue and handed to the main thread when done; not compiler-checked.
+class HWHardwareBaseModel: NSObject, @unchecked Sendable {}
 
 /// Port of HardwareInfoModel: up to three name/value pairs shown on one row.
-final class HWHardwareInfoModel: HWHardwareBaseModel {
+final class HWHardwareInfoModel: HWHardwareBaseModel, @unchecked Sendable {
     var name1: String?
     var value1: String?
     var name2: String?
@@ -30,7 +31,7 @@ enum HWHardwareType: Int {
 }
 
 /// Port of HardwareModel: one category row (disk, processor, ...) with its info rows.
-final class HWHardwareModel: HWHardwareBaseModel {
+final class HWHardwareModel: HWHardwareBaseModel, @unchecked Sendable {
     var hardwareType: HWHardwareType = .disk
     var iconName: String?
     var categoryName: String?
@@ -58,8 +59,9 @@ final class HWHardwareModel: HWHardwareBaseModel {
 }
 
 /// Port of HardwareDataCenter.
-final class HWDataCenter {
-    nonisolated(unsafe) static let shared = HWDataCenter()
+/// `@unchecked Sendable`: each model is filled on a background queue and handed to the main thread when done.
+final class HWDataCenter: @unchecked Sendable {
+    static let shared = HWDataCenter()
 
     private var machineModel = HWMachineModel()
     private var displayModel = HWDisplayModel()
@@ -70,7 +72,7 @@ final class HWDataCenter {
     private func L(_ key: String) -> String { KXL(key, "Hardware") }
 
     /// Collects every model concurrently, then builds the rows (infoArr) and header (infoDic: name/value).
-    func getAllHardwareInfo(_ infoBlock: @escaping ([HWHardwareModel], [String: String]) -> Void) {
+    func getAllHardwareInfo(_ infoBlock: @escaping @Sendable ([HWHardwareModel], [String: String]) -> Void) {
         let machineModel = HWMachineModel()
         let displayModel = HWDisplayModel()
         let memoryModel = HWMemoryModel()
@@ -256,7 +258,7 @@ final class HWDataCenter {
     @discardableResult func getMemoryInfo() -> Bool { memoryModel.getHardWareInfo() }
 
     /// Re-reads the battery on a background queue.
-    func getBatteryInfo(_ infoBlock: @escaping (Bool, HWHardwareModel) -> Void) {
+    func getBatteryInfo(_ infoBlock: @escaping @Sendable (Bool, HWHardwareModel) -> Void) {
         DispatchQueue.global().async { [self] in
             let model = HWBatteryModel()
             let ret = model.getHardWareInfo()

@@ -46,7 +46,7 @@ final class PREFWindowController: NSWindowController, NSWindowDelegate {
 // MARK: - Shared helpers
 
 /// Port of the `-buildLabel:font:color:` / `-createLabel:font:color:` helpers.
-func PREFLabel(_ title: String, _ font: NSFont, _ color: NSColor) -> NSTextField {
+@MainActor func PREFLabel(_ title: String, _ font: NSFont, _ color: NSColor) -> NSTextField {
     let label = NSTextField()
     label.stringValue = title
     label.font = font

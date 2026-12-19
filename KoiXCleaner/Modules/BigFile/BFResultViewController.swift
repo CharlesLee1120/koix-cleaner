@@ -280,6 +280,8 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     private func privateReloadDataView(_ type: KXFileTypeEnum, orderType: BFResultOrder) {
         loading = true
         BFLargeOldManager.sharedManager().resultWithFilter(type, order: orderType) { [weak self] array, allArray in
+            // A fresh display list built for this call; only the main queue uses it from here on.
+            nonisolated(unsafe) let array = array
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.resultArray = array

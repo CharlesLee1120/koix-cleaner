@@ -62,14 +62,17 @@ final class MONMemoryCellView: NSTableCellView {
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: MONConst.killProcessAtMonitor, object: nil, queue: .main) { [weak self] _ in
-                self?.showCloseInfo(false, event: nil)
+                MainActor.assumeIsolated { self?.showCloseInfo(false, event: nil) }
             },
             center.addObserver(forName: MONConst.closeInfoBubbleDidShow, object: nil, queue: .main) { [weak self] note in
-                guard let self, note.object as? MONMemoryCellView !== self else { return }
-                self.showCloseInfo(false, event: nil)
+                let sender = (note.object as? MONMemoryCellView).map(ObjectIdentifier.init)
+                MainActor.assumeIsolated {
+                    guard let self, sender != ObjectIdentifier(self) else { return }
+                    self.showCloseInfo(false, event: nil)
+                }
             },
             center.addObserver(forName: MONConst.cleanViewWillDisappear, object: nil, queue: .main) { [weak self] _ in
-                self?.showCloseInfo(false, event: nil)
+                MainActor.assumeIsolated { self?.showCloseInfo(false, event: nil) }
             },
         ]
     }

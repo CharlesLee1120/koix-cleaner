@@ -10,7 +10,8 @@ import QuickLookThumbnailing
 class KXFilePreviewView: NSView {
     private var previewView: QLPreviewView?
     private var thumbnailImageView: NSImageView?
-    private let previewCache = NSCache<NSString, NSImage>()
+    // NSCache is thread-safe; the thumbnail callback fills it off the main thread.
+    private nonisolated(unsafe) let previewCache = NSCache<NSString, NSImage>()
     private let thumbnailQueue: OperationQueue = {
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 2

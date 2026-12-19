@@ -181,7 +181,9 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         startView.isHidden = true
         scanView.isHidden = false
         stopScanTimer()
-        let t = Timer(timeInterval: 1.0 / 25, repeats: true) { [weak self] _ in self?.startLoadView() }
+        let t = Timer(timeInterval: 1.0 / 25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.startLoadView() }
+        }
         RunLoop.current.add(t, forMode: .common)
         timer = t
         t.fire()
@@ -201,7 +203,9 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
     private func startFinishAni() {
         scanViewsIsHidden(true)
         finishTimer?.invalidate()
-        let t = Timer(timeInterval: 1.0 / 25, repeats: true) { [weak self] _ in self?.refreshAnimateState() }
+        let t = Timer(timeInterval: 1.0 / 25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshAnimateState() }
+        }
         RunLoop.current.add(t, forMode: .common)
         finishTimer = t
         t.fire()

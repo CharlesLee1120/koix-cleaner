@@ -63,7 +63,7 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     private func setupStatInfoObservers() {
         statObservers.forEach { NotificationCenter.default.removeObserver($0) }
         let center = NotificationCenter.default
-        func observe(_ name: Notification.Name, _ block: @escaping ([String: Any]) -> Void) -> NSObjectProtocol {
+        func observe(_ name: Notification.Name, _ block: @escaping @Sendable ([String: Any]) -> Void) -> NSObjectProtocol {
             center.addObserver(forName: name, object: nil, queue: nil) { note in
                 guard let info = note.object as? [String: Any] else { return }
                 block(info)

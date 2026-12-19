@@ -80,7 +80,9 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     private func startTimer() {
         cancelTimerIfNeeded()
         startTime = CFAbsoluteTimeGetCurrent()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in self?.showProcess() }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.showProcess() }
+        }
     }
 
     private func cancelTimerIfNeeded() {
@@ -148,11 +150,9 @@ final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     }
 
     nonisolated func scanEnd(_ privacyData: PVPrivacyData?) {
-        // The scanner is done with the result; from here on only the main thread uses it.
-        nonisolated(unsafe) let result = privacyData
         DispatchQueue.main.async {
             self.process = 1.0
-            self.resultData = result
+            self.resultData = privacyData
         }
     }
 

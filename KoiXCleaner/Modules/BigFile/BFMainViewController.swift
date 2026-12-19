@@ -7,14 +7,16 @@ import AppKit
 final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegate {
     private let table = "BigFile"
 
-    private var isStopScan = false
-    private var scanEnd = false
+    // Shared with the scan thread through the nonisolated scanner callbacks (as in the original).
+    private nonisolated(unsafe) var isStopScan = false
+    private nonisolated(unsafe) var scanEnd = false
     private var startScanTime: CFAbsoluteTime = 0
     private var loopCount = 0
     private var scanProgressTimer: Timer?
     private var scanPathTimer: Timer?
     private var scanPath: String?
-    private var largeOldScanner: BFLargeOldScanner?
+    // Set before the scan starts; read by largeOldFileSearchEnd on the scan thread.
+    private nonisolated(unsafe) var largeOldScanner: BFLargeOldScanner?
 
     private var startView: NSView!
     private var scanView: NSView!

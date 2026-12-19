@@ -8,7 +8,7 @@ import AppKit
 @MainActor
 final class SCSmartCleanController: NSObject {
     /// Called on the main queue whenever `SCCleanerDataCenter.shared.status` changes.
-    var dashboardDidChange: (() -> Void)?
+    var dashboardDidChange: (@MainActor @Sendable () -> Void)?
     /// Selected bytes whenever review check boxes change.
     var selectionChanged: ((UInt64) -> Void)?
     /// Window for sheets and the permission windows.
@@ -196,8 +196,7 @@ final class SCSmartCleanController: NSObject {
 
     // Posted from SCCleanManager's background parse, so this must not assume the main actor.
     @objc nonisolated private func cleanItemParseEnd(_ notification: Notification) {
-        // Fresh copies made for this notification; only the main queue uses them from here on.
-        nonisolated(unsafe) let array = notification.object as? [SCCategoryItem]
+        let array = notification.object as? [SCCategoryItem]
         DispatchQueue.main.async {
             guard let array, !array.isEmpty else { return }
             self.categoryArray = array
@@ -373,7 +372,7 @@ extension SCSmartCleanController: SCCleanManagerDelegate {
             else if category.categoryID == "3" { intSize = category.resultFileSize() }
         }
         let record = (totalSize, scanFileNums, Int(scanTime))
-        DispatchQueue.global().async {
+        DispatchQueue.global().async { [sysSize, appSize, intSize] in
             center.addCleanRecord(totalSize: record.0, sysSize: sysSize, appSize: appSize, intSize: intSize,
                                   cleanType: .scan, fileNum: record.1, oprateTime: record.2)
         }

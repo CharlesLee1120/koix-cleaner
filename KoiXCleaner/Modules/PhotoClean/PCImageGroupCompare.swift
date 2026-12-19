@@ -262,7 +262,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         let sortedKeys = datePicPathDic.keys.sorted { $0.compare($1, options: .numeric) == .orderedAscending }
 
         DispatchQueue.global().async { [weak self] in
-            DispatchQueue.concurrentPerform(iterations: sortedKeys.count) { index in
+            DispatchQueue.concurrentPerform(iterations: sortedKeys.count) { [weak self] index in
                 guard let self, !self.isCancel else { return }
                 let pathByOrderArray = (datePicPathDic[sortedKeys[index]] ?? [])
                     .sorted { $0.compare($1, options: .numeric) == .orderedAscending }

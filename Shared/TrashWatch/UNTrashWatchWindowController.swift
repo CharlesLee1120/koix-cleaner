@@ -14,7 +14,7 @@ private enum UNTWColor {
     static let title = NSColor(hex: 0x616c72)  // intlTitleColor
 }
 
-private func UNTWLabel(_ frame: NSRect, size: CGFloat, color: NSColor, wraps: Bool) -> NSTextField {
+@MainActor private func UNTWLabel(_ frame: NSRect, size: CGFloat, color: NSColor, wraps: Bool) -> NSTextField {
     let label = wraps ? NSTextField(wrappingLabelWithString: "") : NSTextField(labelWithString: "")
     label.frame = frame
     label.font = .systemFont(ofSize: size)
@@ -225,7 +225,9 @@ final class UNTrashWatchWindowController: NSWindowController, UNTrashSelectedDel
 
     private func successSetup() {
         changeView(successView)
-        closeTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in self?.closeAll() }
+        closeTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.closeAll() }
+        }
     }
 
     @objc private func successOKClick(_ sender: Any?) { closeAll() }

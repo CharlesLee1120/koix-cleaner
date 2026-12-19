@@ -124,9 +124,10 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
     private let cleanCompleteTips = NSTextField(labelWithString: "")
     private let completeBtn = KXRectangleButton(frame: NSRect(x: 267, y: 13, width: 60, height: 24))
 
-    private var isCanceled = false
-    private var deleteCount = 0
-    private var totalCount = 0
+    // Shared with the clean worker; the counts are guarded by countLock.
+    private nonisolated(unsafe) var isCanceled = false
+    private nonisolated(unsafe) var deleteCount = 0
+    private nonisolated(unsafe) var totalCount = 0
     private let countLock = NSLock()
     private var timer: Timer?
     private var closeWork: DispatchWorkItem?
@@ -343,14 +344,14 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         }
     }
 
-    private func setCounts(delete: Int, total: Int) {
+    private nonisolated func setCounts(delete: Int, total: Int) {
         countLock.lock()
         deleteCount = delete
         totalCount = total
         countLock.unlock()
     }
 
-    private func incrementDeleteCount() {
+    private nonisolated func incrementDeleteCount() {
         countLock.lock()
         deleteCount += 1
         countLock.unlock()
@@ -358,7 +359,9 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
 
     private func startTimer() {
         timer?.invalidate()
-        let timer = Timer(timeInterval: 0.3, repeats: true) { [weak self] _ in self?.updateProgress() }
+        let timer = Timer(timeInterval: 0.3, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateProgress() }
+        }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }

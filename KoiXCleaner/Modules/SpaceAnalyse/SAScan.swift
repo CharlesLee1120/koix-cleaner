@@ -7,7 +7,7 @@ import Darwin
 
 enum SAThemeManager {
     /// Port of `+cureentTheme`: YES (dark) / NO (light).
-    static func cureentTheme() -> Bool {
+    @MainActor static func cureentTheme() -> Bool {
         NSApp.effectiveAppearance.kxIsDark
     }
 

@@ -613,7 +613,7 @@ final class SCRemoveManager: @unchecked Sendable {
         return true
     }
 
-    private func confirmHomeCleanForBlockedPaths(_ blockedPaths: [String], totalSize: UInt64) -> Bool {
+    @MainActor private func confirmHomeCleanForBlockedPaths(_ blockedPaths: [String], totalSize: UInt64) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = KXL("以下路径不在清理名单内，确认要删除吗？", "Cleaner")

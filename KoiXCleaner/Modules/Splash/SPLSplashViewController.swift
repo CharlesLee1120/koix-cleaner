@@ -122,8 +122,10 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
         disableTransitionButton()
         pageControl.currentPage = 1
         transition(from: menubarViewController, to: mainAppViewController, options: .slideForward) { [weak self] in
-            self?.curSplashType = .mainApp
-            self?.enableTransitionButton()
+            MainActor.assumeIsolated {
+                self?.curSplashType = .mainApp
+                self?.enableTransitionButton()
+            }
         }
     }
 
@@ -131,8 +133,10 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
         disableTransitionButton()
         pageControl.currentPage = 0
         transition(from: mainAppViewController, to: menubarViewController, options: .slideBackward) { [weak self] in
-            self?.curSplashType = .menubar
-            self?.enableTransitionButton()
+            MainActor.assumeIsolated {
+                self?.curSplashType = .menubar
+                self?.enableTransitionButton()
+            }
         }
     }
 
@@ -263,10 +267,12 @@ final class SPLSplashMenuBarViewController: NSViewController {
             context.duration = duration
             fadeOut.animator().alphaValue = 0
         }, completionHandler: {
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = duration
-                fadeIn.animator().alphaValue = 1
-            })
+            MainActor.assumeIsolated {
+                NSAnimationContext.runAnimationGroup({ context in
+                    context.duration = duration
+                    fadeIn.animator().alphaValue = 1
+                })
+            }
         })
     }
 }

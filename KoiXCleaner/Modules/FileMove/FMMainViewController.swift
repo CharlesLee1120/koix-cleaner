@@ -50,15 +50,16 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
     private var diskSelectSizeTextField: NSTextField!
     private var externalTip: NSTextField!
 
-    private var currentTotalSize: Int64 = 0
-    private var totalSize: Int64 = 0
+    // Updated by the scan callbacks on the manager's serial queue.
+    private nonisolated(unsafe) var currentTotalSize: Int64 = 0
+    private nonisolated(unsafe) var totalSize: Int64 = 0
     private var appArr: [FMAppCategoryItem] = []
     /// The three app rows, expanded on display.
     private var categoryItemArr: [FMAppCategoryItem] = []
     /// Milliseconds; throttles progress updates.
-    private var lastUpdateCellTime: Int64 = 0
+    private nonisolated(unsafe) var lastUpdateCellTime: Int64 = 0
 
-    private var manager: FMFileMoveManager { FMFileMoveManager.shareInstance }
+    private nonisolated var manager: FMFileMoveManager { FMFileMoveManager.shareInstance }
 
     override init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nil, bundle: nil)

@@ -16,7 +16,8 @@ enum BFResultOrder {
 }
 
 /// Port of KXLargeOldResultItem.
-final class BFLargeOldResultItem: NSObject {
+/// `@unchecked Sendable`: results are created by the scanner and handed to the main thread / the remove queue one owner at a time; not compiler-checked.
+final class BFLargeOldResultItem: NSObject, @unchecked Sendable {
     var filePath = ""
     var fileSize: UInt64 = 0
     var iconImage: NSImage?
@@ -45,7 +46,8 @@ final class BFLargeOldResultRoot: NSObject {
 }
 
 /// Port of KXLargeOldManager (singleton released by `destroyManager()` when the window closes).
-final class BFLargeOldManager {
+/// `@unchecked Sendable`: `resultArray` is guarded by `lock`; `isStop` is a plain cancel flag (as in the original).
+final class BFLargeOldManager: @unchecked Sendable {
     private nonisolated(unsafe) static var instance: BFLargeOldManager?
     private static let instanceLock = NSLock()
 
@@ -156,7 +158,7 @@ final class BFLargeOldManager {
     /// Port of `-resultWithFilter:order:block:`. The block receives (display array, all items)
     /// on a background queue. Display entries are `BFLargeOldResultRoot` (or items when ungrouped).
     func resultWithFilter(_ type: KXFileTypeEnum, order orderType: BFResultOrder,
-                          block: @escaping (_ array: [AnyObject], _ allArray: [BFLargeOldResultItem]) -> Void) {
+                          block: @escaping @Sendable (_ array: [AnyObject], _ allArray: [BFLargeOldResultItem]) -> Void) {
         let items = resultItemArray()
         DispatchQueue.global().async { [weak self] in
             guard let self else { return }

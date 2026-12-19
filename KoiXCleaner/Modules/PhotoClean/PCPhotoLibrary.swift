@@ -36,7 +36,7 @@ enum PCPhotoLibrary {
 
     /// Shows the system Photos permission prompt when the user hasn't decided yet.
     /// The completion runs on the main queue.
-    static func requestPhotoKitAccessIfNeeded(_ completion: @escaping (PHAuthorizationStatus) -> Void) {
+    static func requestPhotoKitAccessIfNeeded(_ completion: @escaping @MainActor @Sendable (PHAuthorizationStatus) -> Void) {
         let status = photoKitStatus
         guard status == .notDetermined else {
             KXMain { completion(status) }
@@ -93,7 +93,7 @@ enum PCPhotoLibrary {
 
     /// Port of -addPhotoToAlbumWith:: runs in the background and reports whether the
     /// album could be created (false means no permission) on the main queue.
-    static func addPhotoToAlbum(with fileNames: [String], completion: @escaping (Bool) -> Void) {
+    static func addPhotoToAlbum(with fileNames: [String], completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         DispatchQueue.global().async {
             var authorized = false
             if photoKitAuthorized, addWithPhotoKit(fileNames) {

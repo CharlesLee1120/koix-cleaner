@@ -108,7 +108,7 @@ enum KXColor: Int, CaseIterable {
 
 /// Port of KXUICommon `KXAppThemeHelper`. Named colors come from Shared/SharedAssets.xcassets
 /// (they carry their own dark variants); the hex fallback is the original pre-10.14 value.
-final class KXAppThemeHelper {
+@MainActor final class KXAppThemeHelper {
     private static func named(_ name: String, _ fallback: NSColor) -> NSColor {
         NSColor(named: name) ?? fallback
     }

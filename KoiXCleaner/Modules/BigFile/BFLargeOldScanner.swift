@@ -18,7 +18,8 @@ final class BFBigFileItem {
 }
 
 /// Port of KXBigFileScanManagerDelegate.
-protocol BFBigFileScanManagerDelegate: AnyObject {
+/// Called on background queues, so conformers must be `Sendable`.
+protocol BFBigFileScanManagerDelegate: AnyObject, Sendable {
     /// Returns true when the scan should stop.
     func scanFileItemProgress(_ item: BFBigFileItem?, progress value: CGFloat, scanPath path: String?) -> Bool
     func scanFileItemDidEnd(_ userCancel: Bool)
@@ -44,14 +45,15 @@ final class BFBigFileScanManager {
 
     func listPathContent(_ paths: [String], excludeArray extensions: [String], delegate: BFBigFileScanManagerDelegate?) {
         // Drop paths contained in another selected path.
-        var pathArray: [String] = []
+        var uniquePaths: [String] = []
         for path in paths {
             let contained = paths.contains { compare in
                 compare != path && compare.count < path.count
                     && (path as NSString).deletingLastPathComponent.hasPrefix(compare)
             }
-            if !contained { pathArray.append(path) }
+            if !contained { uniquePaths.append(path) }
         }
+        let pathArray = uniquePaths
         let excludeFolders = excludeArray
         DispatchQueue.global().async { [weak delegate] in
             var resultPathArray: [String] = []
@@ -176,7 +178,8 @@ final class BFLargeOldItem {
 }
 
 /// Port of KXLargeOldScanner.
-final class BFLargeOldScanner: BFBigFileScanManagerDelegate {
+/// `@unchecked Sendable`: called back from the scan queue; its state is a cancel flag and the results handed to the manager.
+final class BFLargeOldScanner: BFBigFileScanManagerDelegate, @unchecked Sendable {
     private static let defaultLargeSize: UInt64 = 50 * 1000 * 1000
 
     private weak var delegate: BFLargeOldScannerDelegate?

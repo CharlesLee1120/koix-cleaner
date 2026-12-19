@@ -15,7 +15,8 @@ enum DFSizeHelper {
 }
 
 /// Port of KXDuplicateFile (one copy).
-final class DFDuplicateFile: NSObject {
+/// `@unchecked Sendable`: created by the scanner and handed to the main thread / the remove queue one owner at a time; not compiler-checked.
+final class DFDuplicateFile: NSObject, @unchecked Sendable {
     var filePath = ""
     var modifyTime: TimeInterval = 0
     var createTime: TimeInterval = 0
@@ -53,7 +54,8 @@ protocol DFItemManagerDelegate: AnyObject {
 }
 
 /// Port of KXDuplicateItemManager: scan results, smart selection and removal to the Trash.
-final class DFItemManager {
+/// `@unchecked Sendable`: `resultItemArray` is guarded by `lock`; the clean flags are plain flags (as in the original).
+final class DFItemManager: @unchecked Sendable {
     weak var delegate: DFItemManagerDelegate?
     private(set) var isCleaning = false
     private var isCleaningCanceled = false
@@ -216,7 +218,8 @@ final class DFItemManager {
 
         let removeQueue = DispatchQueue(label: "remove.duplicate.item")
         let group = DispatchGroup()
-        var removeSize: UInt64 = 0
+        // Only touched on the serial removeQueue, then read in group.notify after it drains.
+        nonisolated(unsafe) var removeSize: UInt64 = 0
         let total = needRemoveArray.count
         for (index, needRemoveItem) in needRemoveArray.enumerated() {
             removeQueue.async(group: group) { [weak self] in
