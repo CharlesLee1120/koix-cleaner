@@ -64,12 +64,14 @@ class KXBaseWindowController: NSWindowController, NSWindowDelegate {
     func toolWindowWillClose() {}
 }
 
-/// Port of KXBaseViewController: white / 0x242633 background depending on appearance.
+/// Port of KXBaseViewController: white / 0x242633 background depending on appearance;
+/// clear inside the main window, which paints its own background behind tools.
 class KXBaseViewController: NSViewController {
     override func viewWillLayout() {
         super.viewWillLayout()
         view.wantsLayer = true
-        view.layer?.backgroundColor = (view.kxIsDark ? NSColor(hex: 0x242633) : NSColor.white).cgColor
+        let fill: NSColor = view.kxToolHost != nil ? .clear : view.kxIsDark ? NSColor(hex: 0x242633) : .white
+        view.layer?.backgroundColor = fill.cgColor
     }
 
     var isDarkMode: Bool { NSApp.effectiveAppearance.kxIsDark }

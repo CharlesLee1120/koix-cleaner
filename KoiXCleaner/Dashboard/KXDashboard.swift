@@ -82,6 +82,13 @@ final class KXDashboard: NSView {
     private var diskName: NSTextField!, diskSize: NSTextField!, legend: NSTextField!, section: NSTextField!
     private var action: KXButton!, back: KXButton!
     private var progress: NSProgressIndicator!
+    private var access: NSButton!
+    /// Everything of the overview page right of the sidebar; hidden while a tool is shown.
+    private var overview: [NSView] = []
+    /// The embedded tool on screen, if any.
+    private var shownTool: KXToolController?
+    /// Where embedded tools go: right of the sidebar, below the header.
+    private static let toolArea = NSRect(origin: NSPoint(x: 193, y: 52), size: KXToolPage.size)
     private var timer: Timer?
     private var page = 0
     private var usage: CGFloat = 0
@@ -197,6 +204,15 @@ final class KXDashboard: NSView {
             b.tile = colors[i]
             shortcuts.append(b)
         }
+        overview = [headline, caption, action, back, progress, diskName, diskSize, legend, section] + shortcuts
+        access = NSButton(title: KXText("访问受限 · 查看权限", "Limited access · Permissions"),
+                          target: self, action: #selector(showPermissions(_:)))
+        access.font = .systemFont(ofSize: 12)
+        access.isBordered = false
+        access.contentTintColor = .systemBlue
+        access.alignment = .right
+        access.frame = NSRect(x: 776, y: 15, width: 200, height: 25)
+        addSubview(access)
         let list = scanner.reviewList
         list.removeFromSuperview()
         list.translatesAutoresizingMaskIntoConstraints = true
@@ -220,6 +236,7 @@ final class KXDashboard: NSView {
             diskSize.stringValue = KXText("无法读取磁盘容量", "Capacity unavailable")
             legend.stringValue = ""
         }
+        updateAccess()
         needsDisplay = true
     }
 
@@ -235,6 +252,10 @@ final class KXDashboard: NSView {
             NSRect(x: 183, y: 0, width: 1, height: 618).fill()
             NSRect(x: 184, y: 52, width: 816, height: 1).fill()
             NSRect(x: 350, y: 19, width: 1, height: 16).fill()
+        }
+        // An embedded tool draws its own content below the header.
+        if shownTool != nil { return }
+        if !reviewing {
             KXDrawSymbol("internaldrive", .labelColor, NSRect(x: 214, y: 318, width: 19, height: 19))
             NSColor.labelColor.withAlphaComponent(0.085).setFill()
             KXRound(NSRect(x: 214, y: 347, width: 755, height: 10), 5).fill()
@@ -308,8 +329,21 @@ final class KXDashboard: NSView {
         let status = center.status
         let busy = status == .scanProgress || status == .cleanProgress
         reviewing = status == .scanResult && page == 0
+        let tool = page != 0 && KXToolRouter.embedded.contains(pages[page].tool)
+            ? KXToolRouter.shared.embeddedController(for: pages[page].tool) : nil
         subviews.forEach { $0.isHidden = reviewing }
+        overview.forEach { $0.isHidden = reviewing || tool != nil }
         scanner.reviewList.isHidden = !reviewing
+        present(tool)
+        updateAccess()
+        needsDisplay = true
+        for b in navigation {
+            b.state = b.tag == page ? .on : .off
+            b.isEnabled = !busy
+            b.needsDisplay = true
+        }
+        heading.stringValue = pages[page].title
+        guard tool == nil else { return }
         progress.isHidden = !busy
         back.isHidden = !reviewing
         headline.isHidden = false
@@ -321,12 +355,6 @@ final class KXDashboard: NSView {
         back.frame = NSRect(x: 627, y: 77, width: 137, height: 42)
         action.isEnabled = true
         action.hovered = false
-        needsDisplay = true
-        for b in navigation {
-            b.state = b.tag == page ? .on : .off
-            b.isEnabled = !busy
-            b.needsDisplay = true
-        }
         let links = page != 0 ? [0, 1, 2, 3] : [1, 2, pages.count > 5 ? 5 : 3]
         var index = 0
         for n in links where n != page && index < shortcuts.count {
@@ -339,7 +367,6 @@ final class KXDashboard: NSView {
             b.detail = pages[n].caption
             b.needsDisplay = true
         }
-        heading.stringValue = pages[page].title
         headline.stringValue = pages[page].headline
         caption.stringValue = pages[page].caption
         action.title = page != 0 ? KXText("打开工具", "Open tool") : KXText("开始扫描", "Start scan")
@@ -366,6 +393,41 @@ final class KXDashboard: NSView {
             action.title = KXText("返回概览", "Back")
             action.symbol = "arrow.left"
         }
+    }
+
+    /// Puts `tool` (or none) in the content area, keeping the other tools' state.
+    private func present(_ tool: KXToolController?) {
+        if let tool, tool.view.superview !== self {
+            tool.view.frame = Self.toolArea
+            addSubview(tool.view, positioned: .below, relativeTo: access)
+        }
+        for case let host as KXToolHostView in subviews { host.isHidden = host !== tool?.view }
+        if let tool, tool !== shownTool { tool.toolWillAppear() }
+        shownTool = tool
+    }
+
+    /// Shows the page of an embedded tool (from the status bar or the monitor).
+    func showTool(_ name: String) {
+        let status = SCCleanerDataCenter.shared.status
+        guard status != .scanProgress && status != .cleanProgress,
+              let index = pages.firstIndex(where: { $0.tool == name }) else { return }
+        page = index
+        renderPage()
+    }
+
+    /// "Limited access" link in the header for tools that need Full Disk Access.
+    private func updateAccess() {
+        let tool = pages[page].tool
+        access.isHidden = reviewing || page == 0 || !KXToolRouter.needsFullDiskAccess.contains(tool)
+            || KXFullDiskAccessManager.isAuthorized
+    }
+
+    @objc private func showPermissions(_ sender: NSButton) {
+        updateAccess()
+        guard !access.isHidden else { return }
+        KXFullDiskAccess.request(from: window,
+                                 message: KXText("当前仅能访问部分文件。要扫描受保护的位置，请开启完全磁盘访问权限。",
+                                                 "Only accessible files are shown. Allow Full Disk Access to scan protected folders."))
     }
 
     @objc private func openFileMove(_ sender: Any?) {

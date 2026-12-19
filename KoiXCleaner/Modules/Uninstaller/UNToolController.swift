@@ -4,53 +4,48 @@ import AppKit
 
 func UNString(_ key: String) -> String { KXL(key, "Uninstaller") }
 
-/// Port of McUninstallWindowController: hosts the app list (940×610) and the uninstall details (780×482).
-final class UNWindowController: KXBaseWindowController {
-    private var listViewController: UNListViewController?
+/// Port of McUninstallWindowController: the Uninstaller tool, shown in the main window.
+/// Swaps the app list and the uninstall details inside the tool.
+final class UNToolController: KXToolController {
+    private let listViewController = UNListViewController()
     private var detailViewController: UNDetailViewController?
+    private var shown = false
 
-    init() {
-        let window = KXBaseWindowController.makeToolWindow(size: NSSize(width: 940, height: 610))
-        super.init(window: window)
-        let list = UNListViewController()
-        listViewController = list
-        window.contentViewController = list
-        window.setContentSize(NSSize(width: 940, height: 610))
-        window.center()
+    override init() {
+        super.init()
+        place(listViewController.view)
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override func toolWindowWillClose() {
-        UNLocalAppListManager.shared.stopScaning = true
+    /// Picks up apps installed or removed while the tool was not shown.
+    override func toolWillAppear() {
+        if shown { listViewController.rescanIfIdle() }
+        shown = true
     }
 
     /// Shows the list and selects the app at `path` once it is listed.
     func showApp(atPath path: String) {
         showUninstallListView()
-        listViewController?.select(appAtPath: path)
+        listViewController.select(appAtPath: path)
     }
 
     // MARK: UninstallWindowProtocol
 
     func showUninstallListView() {
-        if listViewController == nil { listViewController = UNListViewController() }
-        guard let window, let list = listViewController else { return }
-        if window.contentViewController !== list { window.contentViewController = list }
-        window.setContentSize(NSSize(width: 940, height: 610))
+        detailViewController?.view.removeFromSuperview()
+        place(listViewController.view)
     }
 
     func showUninstallDetailView(soft: UNLocalApp) {
-        if detailViewController == nil { detailViewController = UNDetailViewController() }
-        guard let window, let detail = detailViewController else { return }
-        window.contentViewController = detail
-        window.setContentSize(NSSize(width: 780, height: 482))
+        let detail = detailViewController ?? UNDetailViewController()
+        detailViewController = detail
+        listViewController.view.removeFromSuperview()
+        place(detail.view)
         detail.soft = soft
     }
 
     func uninstallSoft(_ soft: UNLocalApp) {
         showUninstallListView()
-        listViewController?.uninstallSoft(soft)
+        listViewController.uninstallSoft(soft)
     }
 }
 
@@ -68,8 +63,9 @@ final class UNListViewController: KXBaseViewController {
     private static let hasOpenUninstallTrashCheckWindow = "has_open_uninstall_trash_check_window"
 
     override func loadView() {
-        browser = KXToolBrowser(title: KXLocalized("应用卸载", "Uninstaller"),
-                                segments: [KXLocalized("名称", "Name"), KXLocalized("大小", "Size"), KXLocalized("上次使用", "Last used")])
+        browser = KXToolBrowser(title: nil,
+                                segments: [KXLocalized("名称", "Name"), KXLocalized("大小", "Size"), KXLocalized("上次使用", "Last used")],
+                                size: KXToolPage.size)
         view = browser
     }
 
@@ -96,6 +92,12 @@ final class UNListViewController: KXBaseViewController {
         guard (note.object as AnyObject?) === view.window, let path = lastCustomUninstallerAppPath,
               !FileManager.default.fileExists(atPath: path) else { return }
         lastCustomUninstallerAppPath = nil
+        scan(nil)
+    }
+
+    /// Rescans unless a scan or an uninstall is running.
+    func rescanIfIdle() {
+        guard !isUninstalling, browser.refresh.isEnabled else { return }
         scan(nil)
     }
 
@@ -308,7 +310,7 @@ final class UNListViewController: KXBaseViewController {
         if let uninstaller = UNUninstallerDetector.shared.detectUninstaller(for: software) {
             showCustomUninstallerAlert(software, uninstallerPath: uninstaller)
         } else {
-            (view.window?.windowController as? UNWindowController)?.showUninstallDetailView(soft: software)
+            (view.kxToolController as? UNToolController)?.showUninstallDetailView(soft: software)
         }
     }
 
@@ -330,7 +332,7 @@ final class UNListViewController: KXBaseViewController {
                 NSWorkspace.shared.open(URL(fileURLWithPath: uninstallerPath))
             }
         case .alertSecondButtonReturn:
-            (view.window?.windowController as? UNWindowController)?.showUninstallDetailView(soft: software)
+            (view.kxToolController as? UNToolController)?.showUninstallDetailView(soft: software)
         default:
             break
         }

@@ -126,12 +126,14 @@ enum KXToolUI {
     /// Start page shared by the scanning tools: title, hero banner with headline,
     /// description and primary button, then a "scan scope"/"locations" panel.
     /// `scopes` rows are [symbolName, title, detail].
-    static func launch(in view: NSView, title: String, headline: String, description detail: String,
+    /// A nil `title` lays the page out for the main window (no title row).
+    static func launch(in view: NSView, title: String?, headline: String, description detail: String,
                        button: NSButton, picker: NSView?, scopes: [[String]]) {
-        let w = view.bounds.width, h = view.bounds.height, hero = h - 245
-        self.title(title, in: view)
-        banner(in: view, top: 49, height: hero, starX: w * 0.75)
-        let y = h - 49 - hero / 2
+        let top = title == nil ? KXToolPage.top : 49
+        let w = view.bounds.width, h = view.bounds.height, hero = h - top - 196
+        if let title { self.title(title, in: view) }
+        banner(in: view, top: top, height: hero, starX: w * 0.75)
+        let y = h - top - hero / 2
         KXLabel(view, NSRect(x: 50, y: y + 26, width: w * 0.55, height: 40), headline, 27, true)
         let sub = KXLabel(view, NSRect(x: 51, y: y - 16, width: w * 0.54, height: 40), detail, 14, false)
         sub.maximumNumberOfLines = 2
@@ -174,9 +176,11 @@ enum KXToolUI {
 
     /// Progress / result pages: title plus a banner filling the window, and the
     /// star artwork swapped into any large image view; rectangle buttons get the blue style.
-    static func status(in view: NSView, title: String) {
-        self.title(title, in: view)
-        banner(in: view, top: 50, height: view.bounds.height - 72, starX: 0)
+    /// A nil `title` lays the page out for the main window (no title row).
+    static func status(in view: NSView, title: String?) {
+        let top = title == nil ? KXToolPage.top : KXToolPage.windowTop
+        if let title { self.title(title, in: view) }
+        banner(in: view, top: top, height: view.bounds.height - top - 22, starX: 0)
         for child in view.subviews {
             if let image = child as? NSImageView, child.frame.width >= 110 {
                 image.image = NSImage(named: "KXStar")
@@ -238,8 +242,8 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
     /// When set, rows show an on/off switch instead of a value label.
     var switchChanged: ((KXToolItem) -> Void)?
 
-    private let table = NSTableView(frame: NSRect(x: 0, y: 0, width: 556, height: 314))
-    private let inspector = NSView(frame: NSRect(x: 556, y: 0, width: 344, height: 314))
+    private let table = NSTableView(frame: .zero)
+    private let inspector = NSView(frame: .zero)
     private var empty: NSTextField!
 
     var items: [KXToolItem] = [] {
@@ -251,43 +255,57 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
         return row >= 0 && row < items.count ? items[row] : nil
     }
 
-    init(title: String, segments: [String]) {
+    /// The tool window layout (940 × 610 with a title row), or with a nil `title` the
+    /// main window's content area: no title row, Refresh next to the search field.
+    init(title: String?, segments: [String], size: NSSize = NSSize(width: 940, height: 610)) {
         let dummy = NSView()
+        let w = size.width, h = size.height
+        let top: CGFloat = title == nil ? KXToolPage.top : 53
+        let base = h - top - 111
         headline = KXLabel(dummy, .zero, nil, 25, true)
         caption = KXLabel(dummy, .zero, nil, 14, false)
         summary = KXLabel(dummy, .zero, nil, 14, true)
-        primary = KXRectangleButton(frame: NSRect(x: 744, y: 17, width: 176, height: 41))
+        primary = KXRectangleButton(frame: NSRect(x: w - 196, y: 17, width: 176, height: 41))
         refresh = NSButton(title: KXText("刷新", "Refresh"), target: nil, action: nil)
         filter = NSSegmentedControl(labels: segments, trackingMode: .selectOne, target: nil, action: nil)
-        search = NSSearchField(frame: NSRect(x: 699, y: 402, width: 220, height: 29))
-        super.init(frame: NSRect(x: 0, y: 0, width: 940, height: 610))
+        search = NSSearchField(frame: NSRect(x: w - 241, y: base - 44, width: 220, height: 29))
+        super.init(frame: NSRect(origin: .zero, size: size))
         [headline, caption, summary].forEach { $0.removeFromSuperview() }
 
-        KXToolUI.title(title, in: self)
-        refresh.frame = NSRect(x: 839, y: 571, width: 83, height: 30)
+        if let title {
+            KXToolUI.title(title, in: self)
+            refresh.frame = NSRect(x: w - 101, y: h - 39, width: 83, height: 30)
+        } else {
+            refresh.frame = NSRect(x: search.frame.minX - 91, y: base - 45, width: 83, height: 30)
+        }
         refresh.bezelStyle = .rounded
         addSubview(refresh)
-        KXToolUI.banner(in: self, top: 53, height: 111, starX: 779)
-        headline.frame = NSRect(x: 45, y: 499, width: 643, height: 37)
+        KXToolUI.banner(in: self, top: top, height: 111, starX: w - 161)
+        headline.frame = NSRect(x: 45, y: base + 53, width: w - 297, height: 37)
         headline.stringValue = KXText("正在读取…", "Loading…")
         addSubview(headline)
-        caption.frame = NSRect(x: 46, y: 469, width: 657, height: 24)
+        caption.frame = NSRect(x: 46, y: base + 23, width: w - 283, height: 24)
         addSubview(caption)
         filter.target = self
         filter.action = #selector(filterAction(_:))
         filter.selectedSegment = 0
-        filter.frame = NSRect(x: 20, y: 400, width: 320, height: 33)
+        filter.frame = NSRect(x: 20, y: base - 46, width: 320, height: 33)
         addSubview(filter)
         search.placeholderString = KXText("搜索", "Search")
         search.delegate = self
         addSubview(search)
 
-        let box = NSView(frame: NSRect(x: 20, y: 74, width: 900, height: 314))
+        let boxHeight = base - 132
+        let box = NSView(frame: NSRect(x: 20, y: 74, width: w - 40, height: boxHeight))
         KXToolUI.panel(box)
         addSubview(box)
+        let inspectorWidth: CGFloat = box.frame.width >= 900 ? 344 : 300
+        let tableWidth = box.frame.width - inspectorWidth
+        table.frame = NSRect(x: 0, y: 0, width: tableWidth, height: boxHeight)
+        inspector.frame = NSRect(x: tableWidth, y: 0, width: inspectorWidth, height: boxHeight)
         table.style = .fullWidth
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("item"))
-        column.width = 556
+        column.width = tableWidth
         column.resizingMask = .autoresizingMask
         table.addTableColumn(column)
         table.headerView = nil
@@ -297,7 +315,7 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
         table.delegate = self
         table.dataSource = self
         table.selectionHighlightStyle = .regular
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 556, height: 314))
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: tableWidth, height: boxHeight))
         scroll.hasVerticalScroller = true
         scroll.drawsBackground = false
         scroll.documentView = table
@@ -305,11 +323,12 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
         inspector.wantsLayer = true
         inspector.layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.065).cgColor
         box.addSubview(inspector)
-        empty = KXLabel(box, NSRect(x: 26, y: 140, width: 492, height: 24), KXText("暂无匹配项目", "No matching items"), 14, false)
+        empty = KXLabel(box, NSRect(x: 26, y: boxHeight / 2 - 17, width: tableWidth - 52, height: 24),
+                        KXText("暂无匹配项目", "No matching items"), 14, false)
         empty.isHidden = true
         empty.alignment = .center
 
-        summary.frame = NSRect(x: 24, y: 25, width: 690, height: 25)
+        summary.frame = NSRect(x: 24, y: 25, width: w - 250, height: 25)
         addSubview(summary)
         KXToolUI.style(primary)
         primary.isEnabled = false
@@ -353,21 +372,28 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
         let item = selected
         selectionChanged?(item)
         guard let item else { return }
-        let icon = NSImageView(frame: NSRect(x: 138, y: 224, width: 68, height: 68))
+        // Laid out from the top; rows tighten when the panel is shorter than the window's 314 pt.
+        let w = inspector.bounds.width, h = inspector.bounds.height
+        let compact = h < 314
+        let iconSize: CGFloat = compact ? 60 : 68
+        let iconY = h - (compact ? 84 : 90)
+        let icon = NSImageView(frame: NSRect(x: (w - iconSize) / 2, y: iconY, width: iconSize, height: iconSize))
         icon.image = item.image
         icon.imageScaling = .scaleProportionallyUpOrDown
         inspector.addSubview(icon)
-        KXLabel(inspector, NSRect(x: 15, y: 189, width: 314, height: 26), item.name, 17, true).alignment = .center
+        let nameY = iconY - 35
+        KXLabel(inspector, NSRect(x: 15, y: nameY, width: w - 30, height: 26), item.name, 17, true).alignment = .center
+        let valueX = (w * 0.43).rounded()
         for (i, fact) in item.facts.prefix(4).enumerated() where fact.count >= 2 {
-            let y = 153 - CGFloat(i) * 34
-            KXLabel(inspector, NSRect(x: 21, y: y, width: 128, height: 22), fact[0], 13, false)
-            let value = KXLabel(inspector, NSRect(x: 148, y: y, width: 174, height: 22), fact[1], 13, true)
+            let y = nameY - 36 - CGFloat(i) * (compact ? 30 : 34)
+            KXLabel(inspector, NSRect(x: 21, y: y, width: valueX - 21, height: 22), fact[0], 13, false)
+            let value = KXLabel(inspector, NSRect(x: valueX, y: y, width: w - valueX - 22, height: 22), fact[1], 13, true)
             value.alignment = .right
             value.toolTip = value.stringValue
         }
         if !item.path.isEmpty {
             let reveal = NSButton(title: (item.path as NSString).abbreviatingWithTildeInPath, target: self, action: #selector(reveal(_:)))
-            reveal.frame = NSRect(x: 16, y: 12, width: 312, height: 28)
+            reveal.frame = NSRect(x: 16, y: 12, width: w - 32, height: 28)
             reveal.isBordered = false
             reveal.font = .systemFont(ofSize: 12)
             reveal.contentTintColor = .systemBlue
@@ -384,14 +410,15 @@ final class KXToolBrowser: NSView, NSTableViewDelegate, NSTableViewDataSource, N
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let item = items[row]
-        let width = tableColumn?.width ?? 556
+        let width = tableColumn?.width ?? tableView.bounds.width
         let cell = NSView(frame: NSRect(x: 0, y: 0, width: width, height: 58))
         let icon = NSImageView(frame: NSRect(x: 15, y: 11, width: 36, height: 36))
         icon.image = item.image
         icon.imageScaling = .scaleProportionallyUpOrDown
         cell.addSubview(icon)
-        KXLabel(cell, NSRect(x: 64, y: 29, width: 351, height: 21), item.name, 14, true)
-        KXLabel(cell, NSRect(x: 64, y: 8, width: 351, height: 19), item.detail, 12, false)
+        let textWidth = min(351, width - 64 - (switchChanged != nil ? 80 : 124))
+        KXLabel(cell, NSRect(x: 64, y: 29, width: textWidth, height: 21), item.name, 14, true)
+        KXLabel(cell, NSRect(x: 64, y: 8, width: textWidth, height: 19), item.detail, 12, false)
         if switchChanged != nil {
             let toggle = NSSwitch(frame: NSRect(x: width - 68, y: 16, width: 46, height: 26))
             toggle.state = item.on ? .on : .off

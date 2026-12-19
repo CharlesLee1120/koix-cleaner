@@ -39,6 +39,11 @@ final class KXMainWindowController: NSWindowController, NSWindowDelegate {
         dashboard.refreshDisk()
     }
 
+    /// A tool in the window (e.g. Duplicates moving files to the Trash) may ask first.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        KXToolRouter.shared.liveEmbeddedControllers.allSatisfy { $0.toolShouldClose() }
+    }
+
     func windowWillClose(_ notification: Notification) {
         let isDockOn = KXSharedDefaults.bool(Self.dockOnOffStateKey)
         if !isDockOn { NSApp.terminate(self) }

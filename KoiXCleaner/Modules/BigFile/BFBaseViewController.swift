@@ -2,17 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// White / 0x242633
-/// background and a hook called when the window closes.
+/// White / 0x242633 background (clear in the main window).
 class BFBaseViewController: KXBaseViewController {
-    /// Port of `-windowWillClose:`.
-    func windowWillClose() {}
-
     func setTitleColorForTextField(_ textField: NSTextField) {
         textField.textColor = NSColor(named: "title_color") ?? NSColor(hex: 0x515151)
     }
 
-    var bfWindowController: BFWindowController? { view.window?.windowController as? BFWindowController }
+    var bfTool: BFToolController? { view.kxToolController as? BFToolController }
 }
 
 /// Label configured like the xib text fields (non editable, no border/background).

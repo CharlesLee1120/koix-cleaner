@@ -33,7 +33,7 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
     private let dragShadowLayer = CAShapeLayer()
 
     override func loadView() {
-        let view = DFDropView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        let view = DFDropView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         view.wantsLayer = true
         view.layer?.backgroundColor = NSColor.white.cgColor
         view.dropTarget = self
@@ -53,7 +53,7 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
         startScanBtn.isEnabled = false
         startScanBtn.target = self
         startScanBtn.action = #selector(startScan)
-        KXToolUI.launch(in: view, title: KXLocalized("重复文件", "Duplicate Files"),
+        KXToolUI.launch(in: view, title: nil,
                         headline: KXLocalized("找出内容相同的文件", "Find duplicate files"),
                         description: KXLocalized("添加要比对的文件夹，扫描后可智能选择多余的副本。",
                                                  "Compare folders and automatically select extra copies after scanning."),
@@ -136,8 +136,8 @@ final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelecto
         if choosePaths.isEmpty { return }
         let scanController = DFScanViewController()
         scanController.pathArray = choosePaths
-        scanController.itemManager = dfWindowController?.itemManager
-        dfWindowController?.setContentController(scanController)
+        scanController.itemManager = dfTool?.itemManager
+        dfTool?.setContentController(scanController)
     }
 
     // MARK: DFFolderSelectorDelegate

@@ -41,8 +41,13 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
     private var outlineConstraints: [NSLayoutConstraint] = []
     private var previewViewConstraints: [NSLayoutConstraint] = []
 
+    /// Top of the header banner (35 in the tool window, below its title row).
+    private static let headerTop = KXToolPage.top
+    /// Margin of the list and preview, matching the header banner.
+    private static let inset: CGFloat = 20
+
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
     }
 
     override func viewDidLoad() {
@@ -70,8 +75,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         for child in host.subviews where child is NSImageView && child.frame.minY > host.bounds.height - 115 {
             child.isHidden = true
         }
-        KXToolUI.title(KXLocalized("重复文件", "Duplicate Files"), in: host)
-        KXToolUI.banner(in: host, top: 35, height: 73, starX: 58)
+        KXToolUI.banner(in: host, top: Self.headerTop, height: 73, starX: 58)
         KXToolUI.style(cleanBtn)
         KXToolUI.panel(outlineScrollView)
         iconImageView.isHidden = true
@@ -109,10 +113,10 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             iconImageView.widthAnchor.constraint(equalToConstant: 66),
             iconImageView.heightAnchor.constraint(equalToConstant: 66),
             iconImageView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 44),
-            iconImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 35),
+            iconImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.headerTop),
         ])
         pin(titleTextField, [
-            titleTextField.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -415),
+            titleTextField.bottomAnchor.constraint(equalTo: view.topAnchor, constant: Self.headerTop + 32),
             titleTextField.leftAnchor.constraint(equalTo: iconImageView.rightAnchor, constant: 20),
         ])
         pin(descTextField, [
@@ -127,7 +131,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         ])
         pin(cleanBtn, [
             cleanBtn.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -31),
-            cleanBtn.topAnchor.constraint(equalTo: view.topAnchor, constant: 41),
+            cleanBtn.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.headerTop + 6),
             cleanBtn.widthAnchor.constraint(equalToConstant: 148),
             cleanBtn.heightAnchor.constraint(equalToConstant: 48),
         ])
@@ -138,7 +142,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
             topLineView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 38),
             topLineView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -32),
             topLineView.heightAnchor.constraint(equalToConstant: 1),
-            topLineView.topAnchor.constraint(equalTo: view.topAnchor, constant: 108),
+            topLineView.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.headerTop + 73),
         ])
 
         categoryArray = [
@@ -263,9 +267,9 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
 
         pin(previewContainer, [
             previewContainer.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 354),
-            previewContainer.rightAnchor.constraint(equalTo: view.rightAnchor),
+            previewContainer.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.inset),
             previewContainer.topAnchor.constraint(equalTo: bottomLineView.topAnchor),
-            previewContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            previewContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Self.inset),
         ])
         pin(previewFileNameLabel, in: previewContainer, [
             previewFileNameLabel.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -121),
@@ -294,10 +298,10 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         alertLabel.stringValue = KXL("KXDuplicateResultViewController_setupAlertView_alertLabel_1", table)
         alertLabel.font = NSFontHelper.getLightSystemFont(12)
         pin(noDataAlertView, [
-            noDataAlertView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            noDataAlertView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Self.inset),
             noDataAlertView.heightAnchor.constraint(equalToConstant: 310),
-            noDataAlertView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            noDataAlertView.leftAnchor.constraint(equalTo: view.leftAnchor),
+            noDataAlertView.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -2 * Self.inset),
+            noDataAlertView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.inset),
         ])
         pin(alertImageView, in: noDataAlertView, [
             alertImageView.widthAnchor.constraint(equalToConstant: 144),
@@ -536,8 +540,8 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
     }
 
     @objc private func clickBackBtn() {
-        dfWindowController?.itemManager.removeAllResult()
-        dfWindowController?.setContentController(DFSelectFoldersViewController())
+        dfTool?.itemManager.removeAllResult()
+        dfTool?.setContentController(DFSelectFoldersViewController())
     }
 
     @objc private func clickCleanBtn() {
@@ -562,11 +566,11 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
     }
 
     private func innerClean() {
-        guard let windowController = dfWindowController else { return }
+        guard let tool = dfTool else { return }
         let cleanProgressController = DFCleanViewController()
-        windowController.setContentController(cleanProgressController)
-        windowController.itemManager.delegate = cleanProgressController
-        windowController.itemManager.removeDuplicateItem(resultArray)
+        tool.setContentController(cleanProgressController)
+        tool.itemManager.delegate = cleanProgressController
+        tool.itemManager.removeDuplicateItem(resultArray)
     }
 
     @objc private func clickCategoryButton(_ sender: NSButton) {
@@ -587,9 +591,10 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         NSLayoutConstraint.deactivate(outlineConstraints)
         outlineConstraints = [
             outlineScrollView.topAnchor.constraint(equalTo: bottomLineView.bottomAnchor),
-            outlineScrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            outlineScrollView.leftAnchor.constraint(equalTo: view.leftAnchor),
-            outlineScrollView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: showPreview ? -433 : 0),
+            outlineScrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Self.inset),
+            outlineScrollView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: Self.inset),
+            showPreview ? outlineScrollView.rightAnchor.constraint(equalTo: previewContainer.leftAnchor, constant: -7)
+                        : outlineScrollView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -Self.inset),
         ]
         NSLayoutConstraint.activate(outlineConstraints)
         privateReloadOutlineViewData()

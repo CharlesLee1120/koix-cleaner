@@ -32,16 +32,16 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
     private var cancelBtn: KXBorderButton!
 
     override func loadView() {
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
-        view.autoresizingMask = [.maxXMargin, .minYMargin]
+        let view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         self.view = view
         buildStartView()
         buildScanView()
         buildNoResultView()
     }
 
-    private func makePage() -> NSView {
-        let page = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+    /// The start page fills the tool; the scan pages are laid out for the 780 × 482 window and fitted later.
+    private func makePage(_ size: NSSize = NSSize(width: 780, height: 482)) -> NSView {
+        let page = NSView(frame: NSRect(origin: .zero, size: size))
         page.autoresizingMask = [.maxXMargin, .minYMargin]
         return page
     }
@@ -60,7 +60,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
     }
 
     private func buildStartView() {
-        startView = makePage()
+        startView = makePage(KXToolPage.size)
         view.addSubview(startView)
         // mainVIewTitleLabel / mainViewDescLabel are hidden by the KoiX start page.
         mainViewBtn = makeRectangleButton(NSRect(x: 72, y: 201, width: 148, height: 48),
@@ -143,16 +143,17 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
         view.addSubview(noResultView)
         showStartView()
 
-        let title = KXLocalized("大文件", "Large Files")
-        KXToolUI.launch(in: startView, title: title, headline: KXLocalized("找出占空间的大文件", "Find large files"),
+        KXToolUI.launch(in: startView, title: nil, headline: KXLocalized("找出占空间的大文件", "Find large files"),
                         description: KXLocalized("按大小或类型筛选，预览后再选择要清理的文件。",
                                                  "Filter by size or type and preview files before removing them."),
                         button: mainViewBtn, picker: nil, scopes: [
                             ["folder", KXLocalized("用户文件夹", "Home folder"), NSHomeDirectory()],
                             ["doc", KXLocalized("文件大小", "File size"), KXLocalized("50 MB 以上", "50 MB and larger")],
                         ])
-        KXToolUI.status(in: scanView, title: title)
-        KXToolUI.status(in: noResultView, title: title)
+        KXToolUI.status(in: scanView, title: nil)
+        KXToolUI.status(in: noResultView, title: nil)
+        KXToolPage.fitCentered(scanView)
+        KXToolPage.fitCentered(noResultView)
     }
 
     func showStartView() {
@@ -263,7 +264,7 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
             if array.isEmpty {
                 self.showNoResultView()
             } else {
-                self.bfWindowController?.showResultView()
+                self.bfTool?.showResultView()
             }
         }
     }
@@ -276,13 +277,5 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
             if let path { self.scanPath = path }
         }
         return isStopScan
-    }
-
-    // MARK: window event
-
-    override func windowWillClose() {
-        largeOldScanner?.stopScan()
-        isStopScan = true
-        invalidateTimers()
     }
 }

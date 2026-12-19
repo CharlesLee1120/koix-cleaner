@@ -2,21 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXLoginItemManageWindowController (940×610).
-final class LIWindowController: KXBaseWindowController {
-    init() {
-        let window = KXBaseWindowController.makeToolWindow(size: NSSize(width: 940, height: 610))
-        super.init(window: window)
-        window.contentViewController = LIViewController()
-        window.titleVisibility = .hidden
-        window.setContentSize(NSSize(width: 940, height: 610))
-        window.center()
+/// Port of KXLoginItemManageWindowController: the Login Items tool, shown in the main window.
+final class LIToolController: KXToolController {
+    private let page = LIViewController()
+    private var shown = false
+
+    override init() {
+        super.init()
+        place(page.view)
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override func toolWindowWillClose() {
-        window?.contentViewController = nil
+    /// Re-read the items when coming back, unless changes are waiting to be applied.
+    override func toolWillAppear() {
+        if shown { page.reloadIfIdle() }
+        shown = true
     }
 }
 
@@ -28,8 +27,9 @@ final class LIViewController: KXBaseViewController {
     private let manager = LILoginItemManager.shared
 
     override func loadView() {
-        browser = KXToolBrowser(title: KXLocalized("启动项管理", "Login Items"),
-                                segments: [KXLocalized("全部", "All"), KXLocalized("登录项", "Login"), KXLocalized("后台服务", "Services")])
+        browser = KXToolBrowser(title: nil,
+                                segments: [KXLocalized("全部", "All"), KXLocalized("登录项", "Login"), KXLocalized("后台服务", "Services")],
+                                size: KXToolPage.size)
         view = browser
     }
 
@@ -43,6 +43,11 @@ final class LIViewController: KXBaseViewController {
         browser.refresh.target = self
         browser.refresh.action = #selector(refresh(_:))
         refresh(nil)
+    }
+
+    /// Reloads unless items are loading or have unapplied changes.
+    func reloadIfIdle() {
+        if browser.refresh.isEnabled { refresh(nil) }
     }
 
     @objc private func refresh(_ sender: Any?) {

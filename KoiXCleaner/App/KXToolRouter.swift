@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Keeps one controller per tool alive until its window closes.
+/// Opens the tools. Those in `embedded` are shown in the main window and live as long as the
+/// app; the others get a window, whose controller is kept until the window closes.
 @MainActor
 final class KXToolRouter: KXWindowDelegate {
     static let shared = KXToolRouter()
@@ -18,25 +19,46 @@ final class KXToolRouter: KXWindowDelegate {
     static let koixCleanerLab = "koix_cleaner_lab"
     static let moreFunction = "more_function"
 
+    /// Tools shown in the main window instead of a window of their own.
+    static let embedded: Set<String> = [bigFile, duplicate, uninstall, loginItem]
+
+    /// Tools whose results depend on Full Disk Access.
+    static let needsFullDiskAccess: Set<String> = [spaceAnalyse, bigFile, duplicate, photo, uninstall, loginItem]
+    private static let accessButtonTag = 87291
+
     private var controllers: [String: KXBaseWindowController] = [:]
+    private var embeddedControllers: [String: KXToolController] = [:]
 
     private func makeController(_ name: String) -> KXBaseWindowController? {
         switch name {
-        case Self.bigFile: return BFWindowController()
-        case Self.duplicate: return DFWindowController()
         case Self.photo: return PCWindowController()
         case Self.spaceAnalyse: return SAWindowController()
-        case Self.uninstall: return UNWindowController()
-        case Self.loginItem: return LIWindowController()
         case Self.privacy: return PVWindowController()
         case Self.fileMove: return FMWindowController()
         default: return nil
         }
     }
 
-    /// Tools whose results depend on Full Disk Access.
-    private static let needsFullDiskAccess: Set<String> = [spaceAnalyse, bigFile, duplicate, photo, uninstall, loginItem]
-    private static let accessButtonTag = 87291
+    private func makeEmbeddedController(_ name: String) -> KXToolController? {
+        switch name {
+        case Self.bigFile: return BFToolController()
+        case Self.duplicate: return DFToolController()
+        case Self.uninstall: return UNToolController()
+        case Self.loginItem: return LIToolController()
+        default: return nil
+        }
+    }
+
+    /// The main window's controller for an embedded tool, created the first time it is shown.
+    func embeddedController(for name: String) -> KXToolController? {
+        if let existing = embeddedControllers[name] { return existing }
+        guard let created = makeEmbeddedController(name) else { return nil }
+        embeddedControllers[name] = created
+        return created
+    }
+
+    /// Embedded tools created so far.
+    var liveEmbeddedControllers: [KXToolController] { Array(embeddedControllers.values) }
 
     func controller(for name: String) -> KXBaseWindowController? {
         if let existing = controllers[name] { return existing }
@@ -54,6 +76,14 @@ final class KXToolRouter: KXWindowDelegate {
         }
         if name == Self.koixCleanerLab {
             NSWorkspace.shared.open(KXConstants.homepageURL)
+            return
+        }
+        if Self.embedded.contains(name) {
+            let main = KXMainWindowController.shared
+            main.showWindow(nil)
+            main.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            main.dashboard.showTool(name)
             return
         }
         let source = NSApp.keyWindow

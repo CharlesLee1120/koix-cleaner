@@ -6,8 +6,6 @@ import AppKit
 /// type filters, check boxes and an optional preview pane.
 final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, BFRowViewDelegate {
     private let table = "BigFile"
-    private static let outlineWidthMin: CGFloat = 360
-    private static let outlineWidthMax: CGFloat = 780
     private static let filterColorNoSel = 0x94979b
 
     private var resultAllArray: [BFLargeOldResultItem] = []
@@ -45,10 +43,10 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     // MARK: view
 
     override func loadView() {
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
-        view.autoresizingMask = [.maxXMargin, .minYMargin]
+        let view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         self.view = view
-        resultView = NSView(frame: view.bounds)
+        // Laid out for the 780 × 482 window, then fitted to the tool in viewDidLoad.
+        resultView = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
         resultView.autoresizingMask = [.maxXMargin, .minYMargin]
         view.addSubview(resultView)
         let fixed: NSView.AutoresizingMask = [.maxXMargin, .minYMargin]
@@ -241,11 +239,40 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         for child in host.subviews where child is NSImageView && child.frame.minY > host.bounds.height - 115 {
             child.isHidden = true
         }
-        KXToolUI.title(KXLocalized("大文件", "Large Files"), in: host)
         KXToolUI.banner(in: host, top: 35, height: 73, starX: 58)
         KXToolUI.style(cleanBtn)
         KXToolUI.panel(outlineScrollView)
+        fitToTool()
     }
+
+    /// The header keeps to the top (the Clean button and preview switch to the right) and the
+    /// list and preview take the extra room.
+    private func fitToTool() {
+        cleanBtn.autoresizingMask = [.minXMargin, .minYMargin]
+        [topLineView, titleView, bottomLineView].forEach { $0.autoresizingMask = [.width, .minYMargin] }
+        previewDescText.autoresizingMask = [.minXMargin, .minYMargin]
+        previewBtn.autoresizingMask = [.minXMargin, .minYMargin]
+        outlineScrollView.autoresizingMask = [.width, .height]
+        previewFrame.autoresizingMask = [.minXMargin, .height]
+        previewLineView.autoresizingMask = [.height]
+        previewContainer.autoresizingMask = [.height]
+        for child in previewFrame.subviews where child !== previewLineView && child !== previewContainer {
+            child.autoresizingMask = [.maxXMargin]
+        }
+        noFileView.autoresizingMask = [.width, .height]
+        noFileView.subviews.forEach { $0.autoresizingMask = [.minXMargin, .maxXMargin, .minYMargin, .maxYMargin] }
+        KXToolPage.fit(resultView, raise: 35 - KXToolPage.top)
+        // Inset the list and preview to line up with the header banner.
+        let width = resultView.bounds.width
+        for list in [outlineScrollView!, noFileView!] {
+            list.frame = NSRect(x: Self.inset, y: Self.inset, width: width - 2 * Self.inset, height: list.frame.maxY - Self.inset)
+        }
+        previewFrame.frame = NSRect(x: previewFrame.frame.minX, y: Self.inset,
+                                    width: previewFrame.frame.width, height: previewFrame.frame.maxY - Self.inset)
+    }
+
+    /// Margin of the list and preview, matching the header banner.
+    private static let inset: CGFloat = 20
 
     /// Port of `-setupViews`: back button right of the total size text.
     private func setupViews() {
@@ -437,13 +464,13 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     // MARK: user action
 
     @objc private func backAction(_ sender: Any?) {
-        bfWindowController?.showMainView()
+        bfTool?.showMainView()
     }
 
     @objc private func cleanAction(_ sender: Any?) {
         let needRemoveArray = BFLargeOldManager.sharedManager().needRemoveItem()
         if needRemoveArray.isEmpty || loading { return }
-        bfWindowController?.showCleanView()
+        bfTool?.showCleanView()
     }
 
     @objc private func chooseSubItemAction(_ sender: NSView) {
@@ -464,7 +491,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
             // `previewing` must change before the frame so the row views place the triangle right.
             previewing = true
             var frame = outlineScrollView.frame
-            frame.size.width = Self.outlineWidthMin
+            frame.size.width = previewFrame.frame.minX - Self.inset
             outlineScrollView.frame = frame
             // Select the first visible file row; expand the first group when none is visible.
             let range = outlineView.rows(in: outlineView.visibleRect)
@@ -486,7 +513,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         } else {
             previewing = false
             var frame = outlineScrollView.frame
-            frame.size.width = Self.outlineWidthMax
+            frame.size.width = resultView.bounds.width - 2 * Self.inset
             outlineScrollView.frame = frame
             previewFrame.isHidden = true
             filePreviewView.clearPreview()

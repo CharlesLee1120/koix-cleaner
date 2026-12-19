@@ -2,10 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Shared layout of the duplicate progress / status pages (780 × 482, Masonry in the original).
+/// Shared layout of the duplicate progress / status pages (Masonry in the original). The offsets
+/// from the page bottom were measured in the 780 × 482 window; they are lifted so the content
+/// stays centred in the taller tool area.
 @MainActor private func DFPin(_ view: NSView, in host: NSView, _ constraints: [NSLayoutConstraint]) {
     view.translatesAutoresizingMaskIntoConstraints = false
     if view.superview == nil { host.addSubview(view) }
+    for constraint in constraints {
+        if constraint.secondItem === host && constraint.secondAttribute == .bottom { constraint.constant -= KXToolPage.lift }
+        if constraint.firstItem === host && constraint.firstAttribute == .bottom { constraint.constant += KXToolPage.lift }
+    }
     NSLayoutConstraint.activate(constraints)
 }
 
@@ -30,14 +36,14 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     private var scanProgressDotTextField: NSTextField!
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         setProgressViews()
         setupTextViews()
-        KXToolUI.status(in: view, title: KXLocalized("重复文件", "Duplicate Files"))
+        KXToolUI.status(in: view, title: nil)
         startScan()
         scanStartTime = CFAbsoluteTimeGetCurrent()
     }
@@ -104,11 +110,6 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
         scanProgressView.value = 0
     }
 
-    /// Called when the window closes.
-    func stopScan() {
-        interrupt = true
-    }
-
     @objc private func cancelButtonClick() {
         interrupt = true
     }
@@ -160,7 +161,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     nonisolated func duplicateFileSearchEnd() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            if let manager = self.dfWindowController?.itemManager {
+            if let manager = self.dfTool?.itemManager {
                 self.resultArray = manager.duplicateArrayWithType(.all)
             }
             self.toResultViewController()
@@ -168,15 +169,15 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     }
 
     private func toResultViewController() {
-        guard let windowController = dfWindowController else { return }
+        guard let tool = dfTool else { return }
         if resultArray.isEmpty {
             let controller = DFNotFoundViewController()
             controller.isScanCancel = interrupt
-            windowController.setContentController(controller)
+            tool.setContentController(controller)
         } else {
             let controller = DFScanResultViewController()
             controller.resultArray = resultArray
-            windowController.setContentController(controller)
+            tool.setContentController(controller)
         }
     }
 
@@ -189,7 +190,7 @@ final class DFNotFoundViewController: DFBaseViewController {
     private let descLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         title = ""
     }
 
@@ -231,7 +232,7 @@ final class DFNotFoundViewController: DFBaseViewController {
     }
 
     @objc private func turnToSelectFileController() {
-        dfWindowController?.showBaseViewController()
+        dfTool?.showBaseViewController()
     }
 }
 
@@ -243,7 +244,7 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     private var cleanProgressTextField: NSTextField!
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
     }
 
     override func viewDidLoad() {
@@ -302,7 +303,7 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     }
 
     @objc private func cancelButtonClick() {
-        dfWindowController?.itemManager.cancelCleaning()
+        dfTool?.itemManager.cancelCleaning()
     }
 
     // MARK: DFItemManagerDelegate
@@ -323,7 +324,7 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
             guard let self else { return }
             let controller = DFCleanResultViewController()
             controller.cleanSize = Double(cleanSize)
-            self.dfWindowController?.setContentController(controller)
+            self.dfTool?.setContentController(controller)
         }
     }
 }
@@ -337,7 +338,7 @@ final class DFCleanResultViewController: DFBaseViewController {
     private var cleanSubTitleLabel: NSTextField!
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
+        view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         title = ""
     }
 
@@ -396,6 +397,6 @@ final class DFCleanResultViewController: DFBaseViewController {
     }
 
     @objc private func turnToSelectFileController() {
-        dfWindowController?.showBaseViewController()
+        dfTool?.showBaseViewController()
     }
 }

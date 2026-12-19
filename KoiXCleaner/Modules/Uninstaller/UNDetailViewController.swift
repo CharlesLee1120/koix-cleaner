@@ -283,10 +283,15 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
         selectAll.stringValue = UNString("McUninstallDetailViewController_initViewText_selectAll_2")
         cancelBtn.title = UNString("McUninstallDetailViewController_initViewText_cancelBtn_3")
         okBtn.title = UNString("McUninstallDetailViewController_initViewText_okBtn_4")
-        KXToolUI.title(KXLocalized("卸载详情", "Uninstall details"), in: view)
         KXToolUI.banner(in: view, top: 44, height: 88, starX: 0)
         KXToolUI.panel(scrollView)
         KXToolUI.style(okBtn)
+        // Built for the 780 × 482 window: centre it across the tool and let the file list take the extra height.
+        let top: NSView.AutoresizingMask = [.minXMargin, .maxXMargin, .minYMargin]
+        [appIcon, appName, lastUsed, totalSize, topLine].forEach { $0.autoresizingMask = top }
+        scrollView.autoresizingMask = [.minXMargin, .maxXMargin, .height]
+        [bottomLine, checkAll, selectAll, cancelBtn, okBtn].forEach { $0.autoresizingMask = [.minXMargin, .maxXMargin] }
+        KXToolPage.fit(view, raise: 44 - KXToolPage.top)
 
         appName.textColor = KXAppThemeHelper.getTitleColor()
         lastUsed.textColor = NSColor(hex: 0x94979B)
@@ -309,12 +314,12 @@ final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSourc
     }
 
     @objc private func cancelClicked(_ sender: Any?) {
-        (view.window?.windowController as? UNWindowController)?.showUninstallListView()
+        (view.kxToolController as? UNToolController)?.showUninstallListView()
     }
 
     @objc private func okClicked(_ sender: Any?) {
         guard let soft else { return }
-        (view.window?.windowController as? UNWindowController)?.uninstallSoft(soft)
+        (view.kxToolController as? UNToolController)?.uninstallSoft(soft)
     }
 
     // MARK: NSOutlineView

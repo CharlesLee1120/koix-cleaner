@@ -18,13 +18,14 @@ final class BFRemoveViewController: BFBaseViewController {
     private var doneBtn: KXRectangleButton!
 
     override func loadView() {
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 482))
-        view.autoresizingMask = [.maxXMargin, .minYMargin]
+        let view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))
         self.view = view
+        // Both pages are laid out for the 780 × 482 window and centred in the tool in viewDidLoad.
+        let native = NSRect(x: 0, y: 0, width: 780, height: 482)
         let fixed: NSView.AutoresizingMask = [.maxXMargin, .minYMargin]
         let titleColor = NSColor(calibratedWhite: 0.2, alpha: 1)
 
-        cleaningView = NSView(frame: view.bounds)
+        cleaningView = NSView(frame: native)
         cleaningView.autoresizingMask = fixed
         view.addSubview(cleaningView)
         let cleaningImage = NSImageView(frame: NSRect(x: 300, y: 200, width: 180, height: 180))
@@ -42,7 +43,7 @@ final class BFRemoveViewController: BFBaseViewController {
         scanProgressView.autoresizingMask = fixed
         cleaningView.addSubview(scanProgressView)
 
-        doneView = NSView(frame: view.bounds)
+        doneView = NSView(frame: native)
         doneView.autoresizingMask = fixed
         let doneImage = NSImageView(frame: NSRect(x: 300, y: 211, width: 180, height: 180))
         doneImage.image = NSImage(named: "big_file_result_icon")
@@ -78,6 +79,8 @@ final class BFRemoveViewController: BFBaseViewController {
         pathText.font = NSFontHelper.getLightSystemFont(12)
         removedDescText.font = NSFontHelper.getLightSystemFont(14)
         removedDescText.textColor = NSColor(hex: 0x94979b)
+        KXToolPage.fitCentered(cleaningView)
+        KXToolPage.fitCentered(doneView)
     }
 
     private func setProgressViewStyle() {
@@ -133,10 +136,6 @@ final class BFRemoveViewController: BFBaseViewController {
     }
 
     @objc private func doneAction(_ sender: Any?) {
-        bfWindowController?.showMainView()
-    }
-
-    override func windowWillClose() {
-        BFLargeOldManager.sharedManager().stopRemove()
+        bfTool?.showMainView()
     }
 }
