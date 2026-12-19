@@ -4,10 +4,8 @@
 
 [English](README.md) | 简体中文
 
-KoiX Cleaner 的 Swift 重写版。功能与界面与 Objective-C 版本（[koix-cleaner](https://github.com/CharlesLee1120/koix-cleaner)）保持一致。
+KoiX Cleaner 的 Swift 重写版。
 
-- 应用名称：KoiX Cleaner
-- Bundle ID：`org.koix.cleaner`（状态栏：`org.koix.cleaner.monitor`）
 - 最低系统：macOS 13
 - 语言：Swift 6（语言模式 6，严格并发检查）+ AppKit，无第三方依赖
 

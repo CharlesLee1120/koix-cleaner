@@ -4,10 +4,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
-A Swift rewrite of KoiX Cleaner. Features and UI match the Objective-C version ([koix-cleaner](https://github.com/CharlesLee1120/koix-cleaner)).
+A Swift rewrite of KoiX Cleaner.
 
-- App name: KoiX Cleaner
-- Bundle ID: `org.koix.cleaner` (menu bar app: `org.koix.cleaner.monitor`)
 - Minimum OS: macOS 13
 - Language: Swift 6 (language mode 6, strict concurrency checking) + AppKit, no third-party dependencies
 
