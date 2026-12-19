@@ -39,7 +39,7 @@ Or open `KoiXCleaner.xcodeproj` in Xcode and run it.
 Languages: Simplified Chinese (`zh-Hans`), Traditional Chinese for Taiwan (`zh-Hant`) and English (`en`). The app language can be chosen in Preferences and otherwise follows the system. How lookups and fallbacks work is described at the top of `Shared/KXLanguage.swift`.
 
 - String tables: `<target>/Resources/<lang>.lproj/<Module>.strings`, read with `KXL(key, table)`. `en.lproj` is the most complete set; many `zh-Hans` entries are missing on purpose because the key is the Simplified Chinese text.
-- Inline text: `KXText("中文", "English")`. Languages other than Simplified Chinese and English translate it in `Shared/Resources/<lang>.lproj/Inline.strings`, keyed by the Chinese text. For `zh-Hant` that file only holds corrections; everything else is converted from Simplified Chinese automatically (`Shared/KXHant.swift`).
+- Inline text: `KXText("中文", "English")`. Languages other than Simplified Chinese and English translate it in `Shared/Resources/<lang>.lproj/Inline.strings`, keyed by the Chinese text. For `zh-Hant` that file only holds corrections; everything else is converted from Simplified Chinese automatically (`Shared/KXHant.swift`). When the same Chinese text needs different translations (the English differs), give the call a `context:`, e.g. `KXText("关闭", "Disable", context: "停用启动项")`; the table key becomes `关闭|停用启动项`, and the text shown is unchanged.
 
 To add a language:
 1. Add its code to `KXLanguage.supported`, to the language menu in `PREFGeneralViewController` and to `knownRegions` in the Xcode project.

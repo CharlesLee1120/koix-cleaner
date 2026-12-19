@@ -3,8 +3,10 @@
 //
 // Extracts the inline `KXText("中文", "English")` / `KXLocalized(...)` pairs from the
 // Swift sources and maintains a language's `Inline.strings` table, the one
-// `KXText` looks up (keyed by the Simplified Chinese text) for languages other
-// than Simplified Chinese and English. See Shared/KXLanguage.swift.
+// `KXText` looks up for languages other than Simplified Chinese and English.
+// The table key is the Simplified Chinese text, or "中文|context" for a call with
+// `context: "…"` (used where the same Chinese text needs different translations).
+// See Shared/KXLanguage.swift.
 //
 // Usage (from anywhere; paths are relative to the repository):
 //   swift Scripts/inline-strings.swift update <lang>   create or update Shared/Resources/<lang>.lproj/Inline.strings
@@ -43,7 +45,8 @@ struct Location: CustomStringConvertible {
 }
 
 struct Pair {
-    let zh: String
+    /// The Inline.strings key: the Chinese text, plus "|context" when the call has one.
+    let key: String
     var en: String
     var locations: [Location]
 }
@@ -53,23 +56,23 @@ struct Extraction {
     var index: [String: Int] = [:]
     /// Calls whose arguments are not plain string literals: they cannot have a table entry.
     var dynamicCalls: [Location] = []
-    /// Same Chinese text with different English text; one translation serves all of them.
-    var conflicts: [(zh: String, en: [String], locations: [Location])] = []
+    /// Same key with different English text; one translation serves all of them.
+    var conflicts: [(key: String, en: [String], locations: [Location])] = []
 
-    mutating func add(zh: String, en: String, at location: Location) {
-        if let i = index[zh] {
-            if pairs[i].en != en, !conflicts.contains(where: { $0.zh == zh && $0.en.contains(en) }) {
-                if let c = conflicts.firstIndex(where: { $0.zh == zh }) {
+    mutating func add(key: String, en: String, at location: Location) {
+        if let i = index[key] {
+            if pairs[i].en != en, !conflicts.contains(where: { $0.key == key && $0.en.contains(en) }) {
+                if let c = conflicts.firstIndex(where: { $0.key == key }) {
                     conflicts[c].en.append(en)
                     conflicts[c].locations.append(location)
                 } else {
-                    conflicts.append((zh, [pairs[i].en, en], [pairs[i].locations[0], location]))
+                    conflicts.append((key, [pairs[i].en, en], [pairs[i].locations[0], location]))
                 }
             }
             pairs[i].locations.append(location)
         } else {
-            index[zh] = pairs.count
-            pairs.append(Pair(zh: zh, en: en, locations: [location]))
+            index[key] = pairs.count
+            pairs.append(Pair(key: key, en: en, locations: [location]))
         }
     }
 }
@@ -248,12 +251,35 @@ func extract(from text: String, file: String, line: Int = 1, into extraction: in
             continue
         }
         s.advance()
-        guard let en = s.readLiteralArgument(), s.peek() == ")" else {
+        guard let en = s.readLiteralArgument() else {
+            extraction.dynamicCalls.append(location)
+            continue
+        }
+        var key = zh
+        if s.peek() == "," {
+            // Optional `context: "…"`.
+            s.advance()
+            s.skipTrivia()
+            var label = ""
+            while let w = s.peek(), w.isLetter { label.append(w); s.advance() }
+            s.skipTrivia()
+            guard label == "context", s.peek() == ":" else {
+                extraction.dynamicCalls.append(location)
+                continue
+            }
+            s.advance()
+            guard let context = s.readLiteralArgument() else {
+                extraction.dynamicCalls.append(location)
+                continue
+            }
+            key = "\(zh)|\(context)"
+        }
+        guard s.peek() == ")" else {
             extraction.dynamicCalls.append(location)
             continue
         }
         s.advance()
-        extraction.add(zh: zh, en: en, at: location)
+        extraction.add(key: key, en: en, at: location)
     }
 }
 
@@ -306,7 +332,8 @@ func comment(_ s: String) -> String {
 
 func render(lang: String, entries: [(pair: Pair, value: String)], overridesOnly: Bool) -> String {
     var out = """
-    /* Inline strings for \(lang): translations of KXText("中文", "English") calls, keyed by the Chinese text.
+    /* Inline strings for \(lang): translations of KXText("中文", "English") calls, keyed by the Chinese text
+       ("中文|context" for calls with a context).
        Maintained by Scripts/inline-strings.swift: run `swift Scripts/inline-strings.swift update \(lang)`
        after adding or changing KXText calls.\n
     """
@@ -316,7 +343,7 @@ func render(lang: String, entries: [(pair: Pair, value: String)], overridesOnly:
     for (pair, value) in entries {
         let places = pair.locations.prefix(3).map(\.description).joined(separator: ", ")
             + (pair.locations.count > 3 ? ", +\(pair.locations.count - 3)" : "")
-        out += "\n/* \(comment(places))\n   en: \(comment(pair.en)) */\n\(quoted(pair.zh)) = \(quoted(value));\n"
+        out += "\n/* \(comment(places))\n   en: \(comment(pair.en)) */\n\(quoted(pair.key)) = \(quoted(value));\n"
     }
     return out
 }
@@ -333,16 +360,16 @@ func reportWarnings(_ x: Extraction) {
         print("warning: \(loc): KXText argument is not a plain string literal (interpolation or a variable); it cannot be translated through Inline.strings. Use String(format: KXText(\"… %@\", \"… %@\"), value) instead.")
     }
     for c in x.conflicts {
-        print("warning: \(quoted(c.zh)) has different English texts (\(c.en.map(quoted).joined(separator: " / "))) at \(c.locations.map(\.description).joined(separator: ", ")); one translation is used for all of them.")
+        print("warning: \(quoted(c.key)) has different English texts (\(c.en.map(quoted).joined(separator: " / "))) at \(c.locations.map(\.description).joined(separator: ", ")); one translation is used for all of them. Add `context: \"…\"` to the calls that need their own translation.")
     }
 }
 
 func run(command: String, lang: String?) {
     let x = extractAll()
     if command == "list" {
-        print("zh\ten\tlocations")
+        print("key\ten\tlocations")
         for p in x.pairs {
-            print([p.zh, p.en, p.locations.map(\.description).joined(separator: ", ")]
+            print([p.key, p.en, p.locations.map(\.description).joined(separator: ", ")]
                 .map { $0.replacingOccurrences(of: "\t", with: "\\t").replacingOccurrences(of: "\n", with: "\\n") }
                 .joined(separator: "\t"))
         }
@@ -357,11 +384,11 @@ func run(command: String, lang: String?) {
     let overridesOnly = lang == "zh-Hant"
     let url = inlineTableURL(lang)
     let existing = readTable(url)
-    let codeKeys = Set(x.pairs.map(\.zh))
+    let codeKeys = Set(x.pairs.map(\.key))
     let obsolete = existing.keys.filter { !codeKeys.contains($0) }.sorted()
-    let missing = overridesOnly ? [] : x.pairs.filter { existing[$0.zh] == nil }
+    let missing = overridesOnly ? [] : x.pairs.filter { existing[$0.key] == nil }
     let entries: [(pair: Pair, value: String)] = x.pairs.compactMap { pair in
-        if let value = existing[pair.zh] { return (pair, value) }
+        if let value = existing[pair.key] { return (pair, value) }
         return overridesOnly ? nil : (pair, pair.en)
     }
     let untranslated = overridesOnly ? 0 : entries.filter { $0.value == $0.pair.en }.count
@@ -369,7 +396,7 @@ func run(command: String, lang: String?) {
     reportWarnings(x)
     for key in obsolete { print("obsolete: \(quoted(key)) is no longer used by any KXText call") }
     if command == "check" {
-        for p in missing { print("missing: \(quoted(p.zh)) (\(p.locations[0]))") }
+        for p in missing { print("missing: \(quoted(p.key)) (\(p.locations[0]))") }
     }
     let summary = overridesOnly
         ? "\(lang): \(entries.count) corrections, \(obsolete.count) obsolete"

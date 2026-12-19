@@ -28,7 +28,7 @@ final class LIViewController: KXBaseViewController {
 
     override func loadView() {
         browser = KXToolBrowser(title: nil,
-                                segments: [KXLocalized("全部", "All"), KXLocalized("登录项", "Login"), KXLocalized("后台服务", "Services")],
+                                segments: [KXLocalized("全部", "All"), KXLocalized("登录项", "Login", context: "筛选"), KXLocalized("后台服务", "Services", context: "筛选")],
                                 size: KXToolPage.size)
         view = browser
     }
@@ -135,7 +135,7 @@ final class LIViewController: KXBaseViewController {
         for item in entries {
             guard let model = item.model as? LIBaseLoginItem, model.isEnable != item.on else { continue }
             changes.append(item)
-            labels.append("\(item.on ? KXLocalized("开启", "Enable") : KXLocalized("关闭", "Disable"))  \(item.name) · \(item.detail)")
+            labels.append("\(item.on ? KXLocalized("开启", "Enable") : KXLocalized("关闭", "Disable", context: "停用启动项"))  \(item.name) · \(item.detail)")
         }
         KXToolUI.confirm(in: view.window, action: KXLocalized("应用启动项更改？", "Apply login item changes?"),
                          detail: labels.joined(separator: "\n")) { [weak self] in

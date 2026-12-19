@@ -39,7 +39,7 @@ xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Deb
 支持简体中文（`zh-Hans`）、繁体中文（台湾，`zh-Hant`）和英文（`en`）。可在偏好设置中选择，未选择时跟随系统。查找与回退规则写在 `Shared/KXLanguage.swift` 开头的注释里。
 
 - 字符串表：`<target>/Resources/<lang>.lproj/<模块>.strings`，通过 `KXL(key, table)` 读取。`en.lproj` 是最完整的一套；`zh-Hans` 很多条目是有意省略的，因为 key 本身就是简体原文。
-- 内联文本：`KXText("中文", "English")`。简体和英文以外的语言在 `Shared/Resources/<lang>.lproj/Inline.strings` 中翻译，key 为其中的中文。`zh-Hant` 的这张表只放修正，其余由简体自动转换（`Shared/KXHant.swift`）。
+- 内联文本：`KXText("中文", "English")`。简体和英文以外的语言在 `Shared/Resources/<lang>.lproj/Inline.strings` 中翻译，key 为其中的中文。`zh-Hant` 的这张表只放修正，其余由简体自动转换（`Shared/KXHant.swift`）。同一段中文需要不同译文时（英文不同），给调用加上 `context:`，例如 `KXText("关闭", "Disable", context: "停用启动项")`，表里的 key 变成 `关闭|停用启动项`，显示的文字不变。
 
 新增一种语言：
 1. 在 `KXLanguage.supported`、`PREFGeneralViewController` 的语言菜单和 Xcode 工程的 `knownRegions` 中加上语言代码。

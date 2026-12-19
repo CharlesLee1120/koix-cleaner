@@ -130,12 +130,17 @@ private extension Bundle {
 /// Text written inline as Simplified Chinese and English.
 /// Other languages look up `zh` in their `Inline` table; without an entry,
 /// Traditional Chinese converts `zh` and every other language uses `en`.
-func KXText(_ zh: String, _ en: String) -> String {
+///
+/// `context` tells apart uses of the same Chinese text that need different
+/// translations (the English differs): the table key becomes "zh|context".
+/// It never changes the Chinese or English text shown.
+func KXText(_ zh: String, _ en: String, context: String? = nil) -> String {
     switch KXLanguage.current {
     case KXLanguage.simplifiedChinese: return zh
     case KXLanguage.english: return en
     case let language:
-        if let value = KXLanguage.bundle.kxString(zh, "Inline") { return value }
+        let key = context.map { "\(zh)|\($0)" } ?? zh
+        if let value = KXLanguage.bundle.kxString(key, "Inline") { return value }
         return language == KXLanguage.traditionalChinese ? KXHant.convert(zh) : en
     }
 }

@@ -121,7 +121,7 @@ final class KXDashboard: NSView {
             KXPage(title: KXText("相似照片", "Similar Photos"), symbol: "photo.on.rectangle", tool: KXToolRouter.photo,
                    headline: KXText("整理相似照片", "Organize similar photos"),
                    caption: KXText("按画面相似度分组，挑选要保留的照片", "Group similar photos and choose the ones to keep.")),
-            KXPage(title: KXText("空间分析", "Disk Usage"), symbol: "chart.pie", tool: KXToolRouter.spaceAnalyse,
+            KXPage(title: KXText("空间分析", "Disk Usage", context: "侧栏"), symbol: "chart.pie", tool: KXToolRouter.spaceAnalyse,
                    headline: KXText("查看磁盘占用", "Explore disk usage"),
                    caption: KXText("按文件夹查看空间分布", "Explore storage by folder.")),
             KXPage(title: KXText("应用卸载", "Uninstaller"), symbol: "square.grid.2x2", tool: KXToolRouter.uninstall,
@@ -182,7 +182,7 @@ final class KXDashboard: NSView {
             y += 39
         }
         let move = button(.navigation, NSRect(x: 10, y: y, width: 164, height: 37), #selector(openFileMove(_:)))
-        move.title = KXText("文件搬家", "Move Files")
+        move.title = KXText("文件搬家", "Move Files", context: "侧栏")
         move.symbol = "folder.badge.plus"
         move.tag = NSNotFound
         navigation.append(move)
