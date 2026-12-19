@@ -60,7 +60,7 @@ class FMFileMoveBaseCell: NSTableCellView {
     func setCellData(_ item: FMBaseItem) {
         iconView.imageScaling = .scaleAxesIndependently
         titleLabel.stringValue = item.title
-        var sizeStr = KXZh("很干净")
+        var sizeStr = KXText("很干净", "No files")
         sizeLabel.textColor = NSColor(hex: 0x33D39D)
         if item.fileSize != 0 {
             sizeStr = FMFileMoveManager.shareInstance.sizeNumChangeToStr(item.fileSize)
