@@ -21,12 +21,22 @@ A Swift rewrite of KoiX Cleaner.
 9. File Mover: moves chat app files to an external disk.
 10. Smart Alerts (menu bar): notifies you when disk space runs low, memory pressure is high, the CPU runs hot, or a large file is downloaded.
 11. Menu Bar: live memory, disk, CPU temperature, fan, network speed and more.
+12. In-app update: checks GitHub Releases once a day (can be turned off in Preferences) or from the "Check for Updates" menu, then downloads, verifies and installs the new version and reopens the app.
 
 ## Build
 ```bash
 xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Debug build
 ```
 Or open `KoiXCleaner.xcodeproj` in Xcode and run it.
+
+## Releasing
+In-app update reads the latest GitHub release of this repository (drafts and pre-releases are ignored):
+
+1. Raise `MARKETING_VERSION` (both targets) and build the Release configuration.
+2. Zip the app with `KoiX Cleaner.app` at the top level of the archive, e.g. `ditto -c -k --keepParent "KoiX Cleaner.app" KoiX-Cleaner-<version>.zip`.
+3. Publish a release tagged `v<version>` with that zip attached. The release description is shown as the release notes.
+
+Before installing, the app checks the SHA-256 GitHub reports for the zip, the bundle identifier, that the version is newer, and the code signature. Builds are ad-hoc signed, so macOS treats each version as a new app and asks again for permissions such as Full Disk Access after an update.
 
 ## Layout
 - `KoiXCleaner/`: the main app (`App/` launch and menus, `Dashboard/` main window, `Modules/` feature modules, `Resources/` resources).

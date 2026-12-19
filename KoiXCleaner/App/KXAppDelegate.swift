@@ -20,6 +20,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         // Always watch the Trash; the
         // helper shows the prompt when it is running, otherwise the main app does.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { UNTrashWatch.shared.start() }
+        UPDUpdater.shared.startAutomaticChecks()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
@@ -166,7 +167,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func checkUpdate(_ sender: Any?) {
-        NSWorkspace.shared.open(KXConstants.homepageURL.appendingPathComponent("releases"))
+        UPDUpdater.shared.checkNow()
     }
 
     @objc func openTray(_ sender: Any?) {

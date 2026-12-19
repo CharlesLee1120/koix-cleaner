@@ -8,6 +8,12 @@ enum KXConstants {
     static let helperBundleID = "org.koix.cleaner.helper"
     static let homepageURL = URL(string: "https://github.com/CharlesLee1120/koix-cleaner")!
     static let feedbackURL = URL(string: "https://github.com/CharlesLee1120/koix-cleaner/issues")!
+    /// Release list in the browser, the fallback when the app cannot update itself.
+    static let releasesURL = URL(string: "https://github.com/CharlesLee1120/koix-cleaner/releases")!
+    /// GitHub API: the latest published release (drafts and pre-releases are never returned).
+    static let latestReleaseAPIURL = URL(string: "https://api.github.com/repos/CharlesLee1120/koix-cleaner/releases/latest")!
+    /// Update archives are only ever downloaded from below this address.
+    static let releaseDownloadPrefix = "https://github.com/CharlesLee1120/koix-cleaner/releases/download/"
 
     /// Distributed notifications shared by the main app and the status bar helper.
     enum Notification {
@@ -39,6 +45,12 @@ enum KXPrefKey {
     static let isInitPreferenceConfiguration = "is_init_prefrence_configureration"
     static let isInitPreferenceTrashCheck = "is_init_prefrence_trash_check"
     static let showFullVersionSplashGuide = "koix_cleaner_show_full_version_splash_guide_bool"
+    /// Check for updates once a day (on unless switched off).
+    static let updateAutoCheck = "update_auto_check"
+    /// Time of the last automatic check, seconds since 1970.
+    static let updateLastCheck = "update_last_check"
+    /// Version the user chose to skip; automatic checks stay quiet about it.
+    static let updateSkippedVersion = "update_skipped_version"
 }
 
 /// The STATUS_TYPE_* bit flags.

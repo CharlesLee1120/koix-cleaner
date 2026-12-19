@@ -21,12 +21,22 @@ KoiX Cleaner 的 Swift 重写版。
 9. 文件搬家：把聊天软件的文件迁移到外置磁盘。
 10. 智能提醒（状态栏）：磁盘空间不足、内存压力过高、CPU 温度过高或下载了大文件时发通知提醒。
 11. 状态栏：实时显示内存、磁盘、CPU 温度、风扇、网速等。
+12. 应用内更新：每天向 GitHub Releases 查询一次新版本（可在偏好设置中关闭），也可从菜单「版本更新」手动检查；下载、校验并安装后自动重新打开。
 
 ## 构建
 ```bash
 xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Debug build
 ```
 也可以直接用 Xcode 打开 `KoiXCleaner.xcodeproj` 运行。
+
+## 发布
+应用内更新读取本仓库在 GitHub 上最新的 release（草稿和预发布版本会被忽略）：
+
+1. 提高两个 target 的 `MARKETING_VERSION`，用 Release 配置构建。
+2. 把应用打成 zip，`KoiX Cleaner.app` 位于压缩包顶层，例如 `ditto -c -k --keepParent "KoiX Cleaner.app" KoiX-Cleaner-<版本号>.zip`。
+3. 发布一个标签为 `v<版本号>` 的 release 并附上这个 zip。release 的说明会作为更新内容显示。
+
+安装前，应用会核对 GitHub 给出的 zip 的 SHA-256、bundle identifier、版本号是否更新，以及代码签名。目前是临时签名（ad-hoc），macOS 会把每个版本当作新应用，更新后需要重新授予「完全磁盘访问权限」等权限。
 
 ## 目录
 - `KoiXCleaner/`：主程序（`App/` 启动与菜单，`Dashboard/` 主界面，`Modules/` 各功能模块，`Resources/` 资源）。

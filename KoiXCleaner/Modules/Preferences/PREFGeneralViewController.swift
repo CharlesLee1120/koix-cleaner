@@ -50,6 +50,7 @@ final class PREFGeneralViewController: PREFPageViewController {
         page.addSection(KXText("外观与语言", "Appearance & Language"), group: PREFGroup(rows: [themeRow(), languageRow()]))
         page.addSection(KXText("废纸篓", "Trash"), group: PREFGroup(rows: [uninstallRow(), trashReminderRow()]))
         page.addSection(KXText("主窗口", "Main Window"), group: PREFGroup(rows: [dockRow()]), footer: dockFooter())
+        page.addSection(KXText("软件更新", "Software Update"), group: PREFGroup(rows: [autoUpdateRow()]))
         updateUninstallSwitchState()
         initPopUpButton()
         updateTrashSizeCheckRadioBtn()
@@ -181,6 +182,17 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     private func checkFullDiskAuthorizationStatus() -> Bool {
         KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
+    }
+
+    private func autoUpdateRow() -> NSView {
+        let autoSwitch = PREFSwitch()
+        autoSwitch.updateSwitchState(KXSharedDefaults.bool(KXPrefKey.updateAutoCheck, default: true))
+        autoSwitch.onValueChanged = { KXSharedDefaults.set($0.isOn, KXPrefKey.updateAutoCheck) }
+        return PREFRow(title: KXText("自动检查更新", "Check for updates automatically"),
+                       detail: KXText("每天向 GitHub 查询一次最新版本，发现新版本时提示。不会自动下载或安装。",
+                                      "Asks GitHub for the latest version once a day and tells you when there is one. "
+                                          + "Nothing is downloaded or installed on its own."),
+                       accessory: autoSwitch)
     }
 
     private var isHelperRunning: Bool { KXHelperLauncher.isRunning }
