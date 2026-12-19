@@ -5,17 +5,14 @@ import AppKit
 // Keeps the scan result, groups it by size range
 // (or kind / access time), and moves the selected files to the Trash.
 
-/// Port of KXAccessTimeEnum.
 enum BFAccessTime: Int {
     case any = 0, week, twoWeek, month, twoMonth, threeMonth, sixMonth, year, twoYear
 }
 
-/// Port of KXResultOrderEnum.
 enum BFResultOrder {
     case size, accessTime, fileName, kind, filePath
 }
 
-/// Port of KXLargeOldResultItem.
 /// `@unchecked Sendable`: results are created by the scanner and handed to the main thread / the remove queue one owner at a time; not compiler-checked.
 final class BFLargeOldResultItem: NSObject, @unchecked Sendable {
     var filePath = ""
@@ -26,7 +23,6 @@ final class BFLargeOldResultItem: NSObject, @unchecked Sendable {
     var fileType: KXFileTypeEnum = .other
 }
 
-/// Port of KXLargeOldResultRoot.
 final class BFLargeOldResultRoot: NSObject {
     var minSize: UInt64 = 0
     var maxSize: UInt64 = 0
@@ -45,8 +41,7 @@ final class BFLargeOldResultRoot: NSObject {
     }
 }
 
-/// Port of KXLargeOldManager (singleton released by `destroyManager()` when the window closes).
-/// `@unchecked Sendable`: `resultArray` is guarded by `lock`; `isStop` is a plain cancel flag (as in the original).
+/// `@unchecked Sendable`: `resultArray` is guarded by `lock`; `isStop` is a plain cancel flag.
 final class BFLargeOldManager: @unchecked Sendable {
     private nonisolated(unsafe) static var instance: BFLargeOldManager?
     private static let instanceLock = NSLock()
@@ -155,7 +150,7 @@ final class BFLargeOldManager: @unchecked Sendable {
         return ret
     }
 
-    /// Port of `-resultWithFilter:order:block:`. The block receives (display array, all items)
+    /// The block receives (display array, all items)
     /// on a background queue. Display entries are `BFLargeOldResultRoot` (or items when ungrouped).
     func resultWithFilter(_ type: KXFileTypeEnum, order orderType: BFResultOrder,
                           block: @escaping @Sendable (_ array: [AnyObject], _ allArray: [BFLargeOldResultItem]) -> Void) {
@@ -255,8 +250,7 @@ final class BFLargeOldManager: @unchecked Sendable {
         lock.lock(); resultArray.removeAll(); lock.unlock()
     }
 
-    /// Port of `-removeResultItem:toTrash:block:`. Always moves to the Trash (the original's
-    /// Finder AppleScript path); `block` runs on the main queue with (progress, path).
+    /// Always moves to the Trash; `block` runs on the main queue with (progress, path).
     /// Blocks until every file has been handled.
     @discardableResult
     /// `block` is called on the main queue.

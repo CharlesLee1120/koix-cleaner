@@ -3,11 +3,10 @@
 import AppKit
 import CoreServices
 
-/// Port of AppTrashDel + the monitor's TrashCheckMonitor / trashCheck(): watches ~/.Trash and,
+/// Watches ~/.Trash and,
 /// when an app is dropped there, offers to remove its leftovers (UNTrashWatchWindowController).
 ///
-/// The original installed a launchd agent watching ~/.Trash that woke the monitor; here an
-/// FSEvents stream does the same while the process runs. Like the original, the Trash is always
+/// An FSEvents stream watches ~/.Trash while the process runs. The Trash is always
 /// tracked once started and `KXPrefKey.enableTrashWatch` decides whether the prompt appears, so
 /// toggling the preference takes effect immediately.
 ///
@@ -66,7 +65,7 @@ final class UNTrashWatch: @unchecked Sendable {
     private static let logLock = NSLock()
 
     /// Records apps KoiX Cleaner itself moves to the Trash (uninstalled bundles) as already seen,
-    /// so they don't trigger the leftover prompt. The original deleted them instead of trashing them.
+    /// so they don't trigger the leftover prompt.
     static func markAsHandled(trashNames names: [String]) {
         let apps = names.filter { $0.hasSuffix(".app") }
         guard !apps.isEmpty else { return }
@@ -105,11 +104,11 @@ final class UNTrashWatch: @unchecked Sendable {
         return result
     }
 
-    /// Port of the monitor's trashCheck().
+    /// Called when ~/.Trash changes: offers to clean up after newly trashed apps.
     private func trashChanged() {
         let apps = newTrashApps()
         guard KXSharedDefaults.bool(KXPrefKey.enableTrashWatch), !apps.isEmpty else { return }
-        // Only one process prompts: the status bar monitor when it runs, as in the original.
+        // Only one process prompts: the status bar monitor when it runs.
         if Bundle.main.bundleIdentifier != KXConstants.monitorBundleID,
            !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty {
             return

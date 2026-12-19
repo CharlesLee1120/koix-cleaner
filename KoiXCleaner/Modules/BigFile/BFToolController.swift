@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of McBigFileWndController: the Large Files tool, shown in the main window. The main /
-/// result / remove pages live side by side in the tool and are switched by hiding, like the original.
+/// The Large Files tool, shown in the main window. The main /
+/// result / remove pages live side by side in the tool and are switched by hiding.
 final class BFToolController: KXToolController {
     private let mainVC = BFMainViewController()
     private let resultVC = BFResultViewController()

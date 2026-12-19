@@ -17,7 +17,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         showMainWindowByState()
         loadNotifications()
         handleLaunchArguments()
-        // Port of [AppTrashDel enableTrashWatch:YES]: always watch the Trash; the
+        // Always watch the Trash; the
         // monitor shows the prompt when it is running, otherwise the main app does.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { UNTrashWatch.shared.start() }
     }
@@ -56,7 +56,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Port of getMonitorCoinfig: default config is logo + show on open + show at login + enabled.
+    /// Default config is logo + show on open + show at login + enabled.
     @discardableResult
     static func monitorConfig() -> Int {
         var type: Int
@@ -127,7 +127,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// The monitor's privacy cards send userInfo["action"] (video / audio / screen / automatic /
-    /// oneClick) and userInfo["on"]; the original flipped the switch in-process.
+    /// oneClick) and userInfo["on"]; the matching switch is flipped in the Owl window.
     @objc private func showOwlWindow(_ notification: Notification) {
         NSApp.activate(ignoringOtherApps: true)
         let owl = OWLWindowController.shared
@@ -146,9 +146,9 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Status bar junk card
-    // The original monitor ran a lite cleaner in-process. Here the monitor asks the main app:
-    // a scan request is answered with the last review result; a clean request never deletes
-    // silently — it opens the dashboard (starting a scan if idle) so the user reviews first.
+    // The monitor asks the main app: a scan request is answered with the last review result;
+    // a clean request never deletes silently — it opens the dashboard (starting a scan if idle)
+    // so the user reviews first.
 
     @objc private func liteScanRequest() {
         let center = SCCleanerDataCenter.shared
@@ -260,7 +260,6 @@ enum KXMonitorLauncher {
     }
 }
 
-/// Programmatic port of MainMenu.xib.
 @MainActor enum KXMainMenu {
     static func build(target: KXAppDelegate) -> NSMenu {
         let main = NSMenu(title: "Main Menu")

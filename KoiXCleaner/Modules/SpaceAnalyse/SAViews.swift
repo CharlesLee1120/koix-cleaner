@@ -5,17 +5,17 @@ import QuartzCore
 
 private let SATable = "SpaceAnalyse"
 
-/// Port of KXImageView: an image view that ignores the mouse.
+/// An image view that ignores the mouse.
 final class SAImageView: NSImageView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Port of KXTextField: a text field that ignores the mouse.
+/// A text field that ignores the mouse.
 final class SATextField: NSTextField {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Port of KXSpaceButton: plain button with a light hover background.
+/// Plain button with a light hover background.
 final class SASpaceButton: NSButton {
     private var trackingArea: NSTrackingArea?
     private var mouseEnter = false
@@ -50,7 +50,7 @@ final class SASpaceButton: NSButton {
     }
 }
 
-/// Port of KXSpacePathView: draws the item name (path components without "/").
+/// Draws the item name (path components without "/").
 final class SASpacePathView: NSView {
     var rightAlignment = true
     private var pathArray: [NSMutableAttributedString] = []
@@ -137,7 +137,6 @@ final class SASpacePathView: NSView {
     }
 }
 
-/// Port of KXSpaceTableRowView (+ KXSpaceTableRowView.xib), 52 points high.
 final class SASpaceTableRowView: NSTableRowView {
     static let identifier = NSUserInterfaceItemIdentifier("KXSpaceTableRowIdentifier")
 
@@ -187,7 +186,6 @@ final class SASpaceTableRowView: NSTableRowView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Same layout as the xib constraints.
     override func layout() {
         super.layout()
         let w = bounds.width, h = bounds.height
@@ -683,7 +681,7 @@ final class SASpaceBubbleViewController: NSViewController {
         _ = view
         self.item = item
         if item.isDirectory {
-            // The original never showed these again after a file; one bubble now serves the whole map.
+            // One bubble serves the whole map, so these are shown again after a file hid them.
             box.isHidden = false
             subLabel.isHidden = false
             let childNum = item.childItems.count

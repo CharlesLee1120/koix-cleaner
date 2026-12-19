@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyStartViewController (KoiX launch page).
 final class PVStartViewController: KXBaseViewController {
     override func loadView() {
         view = NSView(frame: NSRect(origin: .zero, size: KXToolPage.size))

@@ -46,7 +46,7 @@ extension NSMutableAttributedString {
     }
 }
 
-/// Port of +[NSTextAttachment mqqAttachmentWithImage:size:font:]: image vertically centered on the text.
+/// Image vertically centered on the text.
 func FMAttachment(image: NSImage, size: CGSize, font: NSFont) -> NSTextAttachment {
     let y = font.descender + 0.5 * (font.lineHeight - size.height)
     let attachment = NSTextAttachment()
@@ -90,7 +90,6 @@ enum FMFileCategoryItemType: Int {
 
 // MARK: - Items
 
-/// Port of KXBaseItem.
 class FMBaseItem: NSObject {
     /// KXAppCategoryItem holds KXFileCategoryItem, KXFileCategoryItem holds KXResultItem.
     var subItems: [FMBaseItem] = []
@@ -126,7 +125,6 @@ class FMBaseItem: NSObject {
     }
 }
 
-/// Port of KXAppCategoryItem.
 final class FMAppCategoryItem: FMBaseItem {
     var type: FMAppCategoryItemType
     var des = ""
@@ -195,7 +193,6 @@ final class FMAppCategoryItem: FMBaseItem {
     }
 }
 
-/// Port of KXFileCategoryItem.
 final class FMFileCategoryItem: FMBaseItem {
     var type: FMFileCategoryItemType
     var iconName = ""
@@ -249,7 +246,6 @@ final class FMFileCategoryItem: FMBaseItem {
     }
 }
 
-/// Port of KXResultItem.
 final class FMResultItem: FMBaseItem {
     /// Folder (or file) path; setting it computes the on-disk size.
     var path: String? {

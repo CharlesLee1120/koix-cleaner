@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of RowViewDelegate.
 @MainActor
 protocol BFRowViewDelegate: AnyObject {
     var isPreviewing: Bool { get }
 }
 
-/// Port of KXBigResultTableRowView: plain background, flat selection colour and the
+/// Plain background, flat selection colour and the
 /// disclosure triangle moved to the right edge.
 final class BFResultTableRowView: NSTableRowView {
     weak var rowViewDelegate: BFRowViewDelegate?
@@ -43,7 +42,6 @@ final class BFResultTableRowView: NSTableRowView {
     }
 }
 
-/// Port of KXRootCellView (size range header row, 60 pt).
 final class BFRootCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("KXRootCellView")
 
@@ -90,7 +88,7 @@ final class BFRootCellView: NSTableCellView {
     }
 }
 
-/// Port of KXSubItemCellView (one file row, 40 pt). Path bar and Finder button appear on hover.
+/// Path bar and Finder button appear on hover.
 final class BFSubItemCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("KXSubItemCellView")
 

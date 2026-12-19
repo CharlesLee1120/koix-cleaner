@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// User-space port of McCoreFunction processInfo:totalMemory: / killProcessByID:
+/// / killProcessByID:
 /// (the daemon's CmcGetProcessInfo + McProcessInfo pack/calcCpuUsage).
 /// Without root, memory / CPU time / thread count are only available for processes the
 /// user may inspect (their own); other processes are still listed with zero values,
@@ -28,12 +28,12 @@ enum STATProcess {
         return list
     }
 
-    /// Async on a background queue; completion runs on that queue (like the original block API).
+    /// Async on a background queue; completion runs on that queue.
     static func processInfo(completion: @escaping @Sendable ([STATProcessInfoData]) -> Void) {
         queue.async { completion(processInfo()) }
     }
 
-    /// Port of killProcessByID: SIGKILL, never the own process (the daemon refused to kill itself),
+    /// SIGKILL, never the own process (the daemon refused to kill itself),
     /// never pid 0 / launchd. Falls back to an administrator prompt only when the process belongs to
     /// another user (EPERM).
     @discardableResult
@@ -140,7 +140,6 @@ enum STATNetTop {
         return parse(String(decoding: data, as: UTF8.self))
     }
 
-    /// Port of parseNetTrafficWihtNetTopOutput ("ProcessName.PID bytes_in bytes_out").
     static func parse(_ output: String) -> [Int32: [String: Double]] {
         var result: [Int32: [String: Double]] = [:]
         for line in output.split(separator: "\n") {
@@ -159,10 +158,9 @@ enum STATNetTop {
     }
 }
 
-/// Port of KXNetworkSpeedCalculator. `nettop -l 1` takes about 5 s on current macOS, so unlike the
-/// original (which ran it inline on the stat loop) nettop runs on a background queue and
+/// `nettop -l 1` takes about 5 s on current macOS, so it runs on a background queue and
 /// `calculateNetworkSpeed()` returns the speeds computed from the two latest finished runs
-/// without blocking. The first calls return an empty dictionary, like the original's first call.
+/// without blocking. The first calls return an empty dictionary.
 /// `@unchecked Sendable`: all state is guarded by `lock`; sampling runs on `queue`.
 final class STATNetworkSpeedCalculator: @unchecked Sendable {
     static let shared = STATNetworkSpeedCalculator()

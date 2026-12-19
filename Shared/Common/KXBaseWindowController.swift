@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXWindowDelegate.
 @MainActor
 protocol KXWindowDelegate: AnyObject {
     func windowWillDismiss(_ identifier: String)
 }
 
-/// Port of KXBaseWindowController. Every tool window controller subclasses this.
+/// Every tool window controller subclasses this.
 ///
 /// Subclasses build their window in `init()` (no nibs), typically through
 /// `KXBaseWindowController.makeToolWindow(size:)`, and call `notifyDismiss()`
@@ -16,14 +15,14 @@ protocol KXWindowDelegate: AnyObject {
 class KXBaseWindowController: NSWindowController, NSWindowDelegate {
     weak var delegate: KXWindowDelegate?
 
-    /// Set by KXToolRouter to the original Objective-C class name (e.g. "McBigFileWndController").
+    /// Set by KXToolRouter to the tool's router key (e.g. "McBigFileWndController").
     var routerKey: String?
 
     /// Router key; defaults to `routerKey`, then the Swift class name.
     var toolIdentifier: String { routerKey ?? String(describing: type(of: self)) }
 
     /// Standard tool window: transparent titlebar, full size content, no zoom button,
-    /// movable by background, like the original tool nibs.
+    /// movable by background.
     static func makeToolWindow(size: NSSize, resizable: Bool = false) -> NSWindow {
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
         if resizable { style.insert(.resizable) }
@@ -47,7 +46,6 @@ class KXBaseWindowController: NSWindowController, NSWindowDelegate {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Port of -setWindowCenterPositon:.
     func setWindowCenterPosition(_ center: NSPoint) {
         guard let window else { return }
         let size = window.frame.size
@@ -64,7 +62,7 @@ class KXBaseWindowController: NSWindowController, NSWindowDelegate {
     func toolWindowWillClose() {}
 }
 
-/// Port of KXBaseViewController: white / 0x242633 background depending on appearance;
+/// White / 0x242633 background depending on appearance;
 /// clear inside the main window, which paints its own background behind tools.
 class KXBaseViewController: NSViewController {
     override func viewWillLayout() {

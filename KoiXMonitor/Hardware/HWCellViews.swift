@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of HardwareCellViewDelegate.
 @MainActor
 protocol HWHardwareCellViewDelegate: AnyObject {
     func hardwareCellViewDidSpaceButton()
 }
 
-/// Port of HardwareCellView: icon, category and up to three name/value pairs.
+/// Icon, category and up to three name/value pairs.
 class HWHardwareCellView: NSTableCellView {
     let iconImageView = NSImageView()
     let categoryTextField = HWHardwareCellView.makeField(color: KXAppThemeHelper.getThirdTextColor(), size: 14)
@@ -158,7 +157,7 @@ class HWHardwareCellView: NSTableCellView {
     }
 }
 
-/// Port of HardwareMoreCellView: an expanded info row (no icon/category).
+/// An expanded info row (no icon/category).
 final class HWHardwareMoreCellView: HWHardwareCellView {
     override func setupUI() {
         super.setupUI()
@@ -189,7 +188,7 @@ final class HWHardwareMoreCellView: HWHardwareCellView {
     }
 }
 
-/// Port of HardwareElectircCellView: the battery row with the charging icon.
+/// The battery row with the charging icon.
 final class HWHardwareElectricCellView: HWHardwareCellView {
     private let elecImageView = NSImageView()
     private var elecConstraints: [NSLayoutConstraint] = []
@@ -250,7 +249,7 @@ final class HWHardwareElectricCellView: HWHardwareCellView {
     }
 }
 
-/// Port of HardwareTableRowView: plain background, custom disclosure triangle at x = 670.
+/// Plain background, custom disclosure triangle at x = 670.
 final class HWHardwareTableRowView: NSTableRowView {
     private let selectedColor = KXAppThemeHelper.getMainBgColor()
 

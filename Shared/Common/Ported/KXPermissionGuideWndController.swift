@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXPermissionType`.
 enum KXPermissionType {
     /// Photos library access.
     case accessPhoto
@@ -15,7 +14,7 @@ typealias SettingButtonEvent = () -> Void
 /// "Done" click.
 typealias FinishButtonEvent = () -> Void
 
-/// Port of `KXPermissionGuideWndController`: 610×476 permission guide window (Photos,
+/// 610×476 permission guide window (Photos,
 /// Automation, Full Disk Access). Create, set events/titles, then call `loadWindow()` and show
 /// it (`showWindow(nil)` or `NSApp.runModal(for:)`; closing the window calls `NSApp.stopModal()`).
 class KXPermissionGuideWndController: NSWindowController {
@@ -90,7 +89,6 @@ class KXPermissionGuideWndController: NSWindowController {
     }
 }
 
-/// Port of `KXPermissionGuideViewController` (content of `KXPermissionGuideWndController`).
 class KXPermissionGuideViewController: KXBaseViewController {
     var tipsTitle = ""
     var descText = ""

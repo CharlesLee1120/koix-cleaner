@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `NSFontHelper`.
 final class NSFontHelper {
     static func getLightPingFangFont(_ fontsize: CGFloat) -> NSFont {
         NSFont(name: "PingFangSC-Light", size: fontsize) ?? getLightSystemFont(fontsize)
@@ -29,7 +28,6 @@ final class NSFontHelper {
     }
 }
 
-/// Port of `NSFont+LineHeight`.
 extension NSFont {
     var lineHeight: CGFloat {
         ceil(ascender + abs(descender) + leading)

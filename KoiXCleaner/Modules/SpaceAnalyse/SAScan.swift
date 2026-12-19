@@ -6,12 +6,11 @@ import Darwin
 // MARK: - KXThemeManager
 
 enum SAThemeManager {
-    /// Port of `+cureentTheme`: YES (dark) / NO (light).
+    /// YES (dark) / NO (light).
     @MainActor static func cureentTheme() -> Bool {
         NSApp.effectiveAppearance.kxIsDark
     }
 
-    /// Port of `+isHiddenItemForPath:`.
     static func isHiddenItemForPath(_ path: String) -> Bool {
         if (path as NSString).lastPathComponent.hasPrefix(".") { return true }
         let values = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isHiddenKey])
@@ -19,7 +18,7 @@ enum SAThemeManager {
     }
 }
 
-/// Port of the size text used across the module (1000-based, two decimals).
+/// The size text used across the module (1000-based, two decimals).
 func SAChangeSizeStr(_ text: Int64) -> String {
     if text < 1_000_000 {
         return String(format: "%0.2fKB", Float(Double(text) / 1000.0))
@@ -29,7 +28,7 @@ func SAChangeSizeStr(_ text: Int64) -> String {
     return String(format: "%0.2fGB", Float(Double(text) / 1_000_000_000.0))
 }
 
-/// Reveal `path` in Finder (port of `selectFile:inFileViewerRootedAtPath:`).
+/// Reveal `path` in Finder.
 func SARevealInFinder(_ path: String?) {
     guard let path, !path.isEmpty else { return }
     NSWorkspace.shared.selectFile(path, inFileViewerRootedAtPath: (path as NSString).deletingLastPathComponent)
@@ -51,7 +50,6 @@ enum SAICloud {
         return status == .current
     }
 
-    /// Port of `kx_safeFileSizeAtPath:` for iCloud items (no download is triggered).
     static func safeFileSize(_ path: String) -> Int64 {
         guard FileManager.default.fileExists(atPath: path) else { return 0 }
         if isICloudFile(path) {
@@ -118,7 +116,6 @@ final class SAFileScanTask {
     let dirItem: SAItem
     var skipICloudFiles = false
     var specialFileExtensions: Set<String> = []
-    /// Port of `fileScanTaskFinishOneFile:`.
     var finishOneFile: ((Int64) -> Void)?
 
     private let cancelLock = NSLock()
@@ -249,7 +246,7 @@ protocol SAFileScanManagerDelegate: AnyObject {
     func end()
 }
 
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class SAFileScanManager: @unchecked Sendable {
     weak var delegate: SAFileScanManagerDelegate?
     var topItem: SAItem?
@@ -430,7 +427,7 @@ final class SASpaceModel {
     var remindItems: [SAItem] = []
 }
 
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class SASpaceModelManager: @unchecked Sendable {
     static let shared = SASpaceModelManager()
     static let needCleanNotification = Notification.Name("org.koix.cleaner.spaceResultNeedClean")

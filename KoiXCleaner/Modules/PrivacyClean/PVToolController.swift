@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyWindowController: the Privacy tool, shown in the main window. Swaps the
+/// The Privacy tool, shown in the main window. Swaps the
 /// start, scan, result and clean-result pages inside the tool.
 final class PVToolController: KXToolController {
     private var current: NSViewController?

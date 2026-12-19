@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `SortOrderType`.
 enum SortOrderType: Int {
     case descending = 0
     case ascending
 }
 
-/// Port of `KXSortableButtonCell`: keeps the title readable when disabled and nudges the
+/// Keeps the title readable when disabled and nudges the
 /// sort arrow 6pt right of the title.
 class KXSortableButtonCell: NSButtonCell {
     override func drawTitle(_ title: NSAttributedString, withFrame frame: NSRect, in controlView: NSView) -> NSRect {
@@ -25,8 +24,8 @@ class KXSortableButtonCell: NSButtonCell {
     }
 }
 
-/// Port of `KXSortableButton`: list header button with an ascending / descending arrow.
-/// Programmatic instances get the nib configuration used by every original header
+/// List header button with an ascending / descending arrow.
+/// Programmatic instances get the standard header configuration
 /// (square, shadowless, image right, left aligned, system font).
 class KXSortableButton: NSButton {
     override class var cellClass: AnyClass? {

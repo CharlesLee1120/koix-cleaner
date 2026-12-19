@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXSoftwareHelp (dateDistance / getVersionOfBundlePath).
 enum UNSoftwareHelp {
     static func dateDistance(_ date: Date?) -> String {
         guard let date else { return UNString("KXSoftwareHelp_dateDistance_1553153166_2") }
@@ -21,7 +20,7 @@ enum UNSoftwareHelp {
     }
 }
 
-/// Port of KXVerticalTextFieldCell: vertically centered title.
+/// Vertically centered title.
 final class UNVerticalTextFieldCell: NSTextFieldCell {
     override func titleRect(forBounds rect: NSRect) -> NSRect {
         let height = attributedStringValue.size().height
@@ -36,7 +35,7 @@ final class UNVerticalTextFieldCell: NSTextFieldCell {
     }
 }
 
-/// Port of KXOutlineRowView: full-width cells, disclosure triangle on the right, hover highlight.
+/// Full-width cells, disclosure triangle on the right, hover highlight.
 final class UNOutlineRowView: NSTableRowView {
     private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
@@ -53,7 +52,7 @@ final class UNOutlineRowView: NSTableRowView {
         super.layout()
         for subview in subviews {
             if subview is NSButton {
-                // Right edge -25, vertically centered, 13×64 like the original constraints.
+                // Right edge -25, vertically centered, 13×64.
                 subview.frame = NSRect(x: bounds.width - 25 - 13, y: bounds.midY - 32, width: 13, height: 64)
             } else {
                 subview.frame = NSRect(x: 0, y: 0, width: 700, height: subview.frame.height)
@@ -72,7 +71,6 @@ final class UNOutlineRowView: NSTableRowView {
     }
 }
 
-/// Port of McDetailOutlineGroupCellView (700×46).
 final class UNDetailGroupCellView: NSTableCellView {
     let groupName = NSTextField(labelWithString: "")
     let checkButton = KXCheckboxButton(frame: NSRect(x: 0, y: 16, width: 14, height: 14))
@@ -97,7 +95,7 @@ final class UNDetailGroupCellView: NSTableCellView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 }
 
-/// Port of McDetailOutlineItemCellView (700×36): path bar and Finder button appear on hover.
+/// Path bar and Finder button appear on hover.
 final class UNDetailItemCellView: NSTableCellView {
     let checkButton = KXCheckboxButton(frame: NSRect(x: 30, y: 11, width: 14, height: 14))
     let icon = NSImageView(frame: NSRect(x: 60, y: 5, width: 20, height: 24))
@@ -148,7 +146,7 @@ final class UNDetailItemCellView: NSTableCellView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Recomputes the layout the original expressed with Masonry constraints.
+    /// Recomputes the frames of the row's subviews for `type`.
     func layoutFor(type: UNFileType) {
         let maxName: CGFloat = type == .bundle ? 160 : 200
         textFileName.sizeToFit()
@@ -158,7 +156,7 @@ final class UNDetailItemCellView: NSTableCellView {
         let right = bounds.width - 120
         if type == .bundle {
             let width = (textVersion.stringValue as NSString).size(withAttributes: [.font: textVersion.font ?? NSFont.systemFont(ofSize: 10)]).width + 10
-            // Baseline-aligned with the name in the original: the 18pt tag sits slightly below its center.
+            // The 18pt tag sits slightly below the name's center so it lines up with its baseline.
             textVersion.frame = NSRect(x: textFileName.frame.maxX + 20, y: textFileName.frame.midY - 10, width: width, height: 18)
             let x = textVersion.frame.maxX + 20
             pathBarView.frame = NSRect(x: x, y: textFileName.frame.midY - 10, width: max(right - x, 0), height: 20)
@@ -195,7 +193,7 @@ final class UNDetailItemCellView: NSTableCellView {
     }
 }
 
-/// Port of McUninstallDetailViewController (+ xib, 780×482): the files of one app, grouped by kind.
+/// The files of one app, grouped by kind.
 final class UNDetailViewController: KXBaseViewController, NSOutlineViewDataSource, NSOutlineViewDelegate {
     private let appIcon = NSImageView(frame: NSRect(x: 39, y: 363, width: 56, height: 56))
     private let appName = NSTextField(labelWithString: "")

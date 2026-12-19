@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class FMFileHelper: @unchecked Sendable {
     typealias MoveProgressHandler = @Sendable (Int64) -> Void
 
@@ -95,7 +95,6 @@ final class FMFileHelper: @unchecked Sendable {
 
     // MARK: - KXFileAttributesTool
 
-    /// Port of +[KXFileAttributesTool isHiddenItemForPath:].
     static func isHiddenItem(_ path: String) -> Bool {
         if (path as NSString).lastPathComponent.hasPrefix(".") { return true }
         var st = stat()
@@ -103,8 +102,7 @@ final class FMFileHelper: @unchecked Sendable {
         return (st.st_flags & UInt32(UF_HIDDEN)) != 0
     }
 
-    /// Port of +[KXFileAttributesTool caluactionSize:diskMode:]: Spotlight size for folders,
-    /// falling back to a (10 s bounded) enumeration; allocated blocks in disk mode.
+    /// Spotlight size for folders, falling back to a (10 s bounded) enumeration; allocated blocks in disk mode.
     static func calculateSize(_ path: String, diskMode: Bool) -> UInt64 {
         guard !path.isEmpty, FileManager.default.fileExists(atPath: path) else { return 0 }
         var st = stat()
@@ -151,7 +149,7 @@ final class FMFileHelper: @unchecked Sendable {
     // MARK: - Move
 
     /// Moves a file or folder, reporting the copied size about once a second.
-    /// As in the original, a DEBUG build copies instead of moving so tests can be repeated.
+    /// A DEBUG build copies instead of moving so tests can be repeated.
     @discardableResult
     func moveItem(atPath path: String, toPath: String, error outError: inout Error?,
                   moveProgressHandler: MoveProgressHandler?) -> Bool {

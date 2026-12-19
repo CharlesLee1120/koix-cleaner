@@ -3,15 +3,14 @@
 import AppKit
 import UserNotifications
 
-/// One notification button (port of the actionButton / otherButton / kx_actions trio).
+/// One notification button.
 struct OWLNotificationAction {
     let identifier: String
     let title: String
     let options: UNNotificationActionOptions
 }
 
-/// UNUserNotificationCenter front end for Owl (port of the parts of KXUserNotificationCenter
-/// that Owl2Manager+Notification uses).
+/// UNUserNotificationCenter front end for Owl.
 ///
 /// It becomes the center's delegate and forwards every non-Owl notification to the delegate
 /// that was installed before it, so other modules of the same process keep working. A host
@@ -22,11 +21,10 @@ struct OWLNotificationAction {
 final class OWLUserNotificationCenter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated static let shared = OWLUserNotificationCenter()
 
-    /// Called on the main queue once a notification was added and the app is authorized
-    /// (original `userNotificationCenter:didDeliverNotification:`).
+    /// Called on the main queue once a notification was added and the app is authorized.
     var didDeliver: ((_ identifier: String, _ userInfo: [AnyHashable: Any]) -> Void)?
     /// Called on the main queue when the user interacts with an Owl notification
-    /// (original `userNotificationCenter:didActivateNotification:`; userInfo carries ACTION_ID).
+    /// (userInfo carries ACTION_ID).
     var didActivate: ((_ identifier: String, _ userInfo: [AnyHashable: Any]) -> Void)?
 
     // Set on the main thread before this object becomes the delegate; read by the nonisolated callbacks.

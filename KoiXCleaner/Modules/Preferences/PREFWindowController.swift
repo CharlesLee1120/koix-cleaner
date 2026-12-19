@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PreferenceWindowController (non-App-Store branch: KXPreferenceTabViewController).
 final class PREFWindowController: NSWindowController, NSWindowDelegate {
     static let shared = PREFWindowController()
 
@@ -45,7 +44,7 @@ final class PREFWindowController: NSWindowController, NSWindowDelegate {
 
 // MARK: - Shared helpers
 
-/// Port of the `-buildLabel:font:color:` / `-createLabel:font:color:` helpers.
+/// The `-buildLabel:font:color:` / `-createLabel:font:color:` helpers.
 @MainActor func PREFLabel(_ title: String, _ font: NSFont, _ color: NSColor) -> NSTextField {
     let label = NSTextField()
     label.stringValue = title

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Shared layout of the duplicate progress / status pages (Masonry in the original). The offsets
+/// Shared layout of the duplicate progress / status pages. The offsets
 /// from the page bottom were measured in the 780 × 482 window; they are lifted so the content
 /// stays centred in the taller tool area.
 @MainActor private func DFPin(_ view: NSView, in host: NSView, _ constraints: [NSLayoutConstraint]) {
@@ -15,7 +15,7 @@ import AppKit
     NSLayoutConstraint.activate(constraints)
 }
 
-/// Port of KXDuplicateScanViewController: runs the scan and shows its progress.
+/// Runs the scan and shows its progress.
 final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate {
     private let table = "Duplicate"
     var pathArray: [String] = []
@@ -25,7 +25,7 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
 
     private var duplicateFilesScan: DFDuplicateFiles?
     private var resultArray: [DFDuplicateBatch] = []
-    // Cancel flag polled by the scan thread (as in the original).
+    // Cancel flag polled by the scan thread.
     private nonisolated(unsafe) var interrupt = false
     private var lastUpdateTime: CFAbsoluteTime = 0
     private var scanStartTime: CFAbsoluteTime = 0
@@ -184,7 +184,6 @@ final class DFScanViewController: DFBaseViewController, DFDuplicateFilesDelegate
     nonisolated func cancelScan() -> Bool { interrupt }
 }
 
-/// Port of KXDuplicateFileNotFoundViewController.
 final class DFNotFoundViewController: DFBaseViewController {
     var isScanCancel = false
     private let descLabel = KXViewHelper.createNormalLabel(32, fontColor: KXAppThemeHelper.getTitleColor())
@@ -236,7 +235,7 @@ final class DFNotFoundViewController: DFBaseViewController {
     }
 }
 
-/// Port of KXDuplicateCleanViewController: Trash progress.
+/// Trash progress.
 final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     private let table = "Duplicate"
     private let cleanProgressView = KXProgressView(frame: NSRect(x: 61, y: 192, width: 300, height: 5))
@@ -329,7 +328,6 @@ final class DFCleanViewController: DFBaseViewController, DFItemManagerDelegate {
     }
 }
 
-/// Port of KXDuplicateCleanResultViewController.
 final class DFCleanResultViewController: DFBaseViewController {
     private let table = "Duplicate"
     var cleanSize: Double = 0

@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of KXFileMoveResultViewController, KXFileMoveResultSuccessView, KXFileMoveResultFailure*Cell
-// and KXFileMoveResultFailureRowView.
+// File Move result page: the success view, the failure cells and row view, and the controller.
 
-/// Port of KXFileMoveResultSuccessView.
 final class FMResultSuccessView: NSView {
     private let circleView = NSImageView()
     private let spaceLabel = NSTextField(labelWithString: "1GB")
@@ -115,7 +113,6 @@ final class FMResultSuccessView: NSView {
     @objc private func showInFinderLabelOnClick(_ sender: Any?) { showInFinderLabelOnClickHandler?() }
 }
 
-/// Port of KXFileMoveResultFailureBaseCell.
 class FMResultFailureBaseCell: NSTableCellView {
     class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureBaseCell") }
     class var cellHeight: CGFloat { 32 }
@@ -198,7 +195,6 @@ class FMResultFailureBaseCell: NSTableCellView {
     func refreshDisplayState(_ hight: Bool) {}
 }
 
-/// Port of KXFileMoveResultFailureCategoryCell (app row).
 final class FMResultFailureCategoryCell: FMResultFailureBaseCell {
     override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureCategoryCell") }
     override class var cellHeight: CGFloat { 42 }
@@ -219,7 +215,6 @@ final class FMResultFailureCategoryCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of KXFileMoveResultFailureSubCategoryCell.
 final class FMResultFailureSubCategoryCell: FMResultFailureBaseCell {
     override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureSubCategoryCell") }
 
@@ -239,7 +234,6 @@ final class FMResultFailureSubCategoryCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of KXFileMoveResultFailureFileCell.
 final class FMResultFailureFileCell: FMResultFailureBaseCell {
     override class var cellID: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier("KXFileMoveResultFailureFileCell") }
 
@@ -312,7 +306,6 @@ final class FMResultFailureFileCell: FMResultFailureBaseCell {
     }
 }
 
-/// Port of KXFileMoveResultFailureRowView (disclosure triangle at x = 932).
 final class FMResultFailureRowView: FMOutlineRowView {
     override func layoutDisclosureButton(_ button: NSButton) {
         guard button.constraints.first(where: { $0.identifier == "fmDisclosure" }) == nil else { return }
@@ -336,7 +329,6 @@ final class FMResultFailureRowView: FMOutlineRowView {
     }
 }
 
-/// Port of KXFileMoveResultViewController.
 final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate, NSOutlineViewDataSource {
     private var successView: FMResultSuccessView?
     private var outlineView: NSOutlineView?
@@ -562,8 +554,8 @@ final class FMResultViewController: KXBaseViewController, NSOutlineViewDelegate,
         }
     }
 
-    /// "Back to Menu": the original relaunched /Applications/KoiX Cleaner.app; we are that app,
-    /// so bring its main window forward, then close this window.
+    /// "Back to Menu": brings the main window of this app forward,
+    /// then closes this window.
     @objc private func launchKoiXCleanerApp() {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.sendAction(Selector(("showMainWindow")), to: NSApp.delegate, from: self)

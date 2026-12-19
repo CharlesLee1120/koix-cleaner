@@ -7,7 +7,6 @@ import QuartzCore
 /// (userInfo: "offset": CGFloat, "width": CGFloat).
 let KXTrackRowDidChangedNotification = Notification.Name("KXTrackRowDidChangedNotification")
 
-/// Port of KXUICommon `KXBaseOutlineView`.
 class KXBaseOutlineView: NSOutlineView {
     /// Hides the disclosure triangle.
     var hideGroupMark = false
@@ -17,7 +16,7 @@ class KXBaseOutlineView: NSOutlineView {
     }
 }
 
-/// Port of `KXTrackOutlineView`: shows `overView` (e.g. a row action button) vertically
+/// Shows `overView` (e.g. a row action button) vertically
 /// centered on the hovered row, fading it in.
 class KXTrackOutlineView: KXBaseOutlineView {
     var overView: NSView? {
@@ -131,7 +130,7 @@ class KXTrackOutlineView: KXBaseOutlineView {
     }
 }
 
-/// Port of `KXTrackScrollView`: keeps the `KXTrackOutlineView` hover row in sync while scrolling.
+/// Keeps the `KXTrackOutlineView` hover row in sync while scrolling.
 class KXTrackScrollView: NSScrollView {
     override func scrollWheel(with event: NSEvent) {
         super.scrollWheel(with: event)
@@ -148,7 +147,6 @@ class KXTrackScrollView: NSScrollView {
 
 // MARK: - KXMoveOutlineView
 
-/// Port of `KXMoveOutlineViewDelegate`.
 @objc protocol KXMoveOutlineViewDelegate: AnyObject {
     func outlineViewMoveButton() -> NSButton?
     @objc optional func moveButtonPoint(_ row: Int) -> NSPoint
@@ -156,7 +154,7 @@ class KXTrackScrollView: NSScrollView {
     @objc optional func outlineViewWillShowMenu(_ row: Int)
 }
 
-/// Port of `KXMoveOutlineView`: shows the delegate's "move"/action button on the hovered row.
+/// Shows the delegate's "move"/action button on the hovered row.
 class KXMoveOutlineView: NSOutlineView {
     weak var moveOutlineViewDelegate: KXMoveOutlineViewDelegate?
     var needAnimation = true
@@ -231,8 +229,7 @@ class KXMoveOutlineView: NSOutlineView {
     }
 }
 
-/// Port of `KXMoveScrollView` (the original IBOutlet `outlineView` is a property here;
-/// defaults to the document view when it is a KXMoveOutlineView).
+/// Scroll view whose `outlineView` defaults to the document view when it is a KXMoveOutlineView.
 class KXMoveScrollView: NSScrollView {
     weak var outlineView: KXMoveOutlineView?
 

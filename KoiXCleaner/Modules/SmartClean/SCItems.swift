@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of libcleaner/KXXMLItem (KXBaseItem, KXCategoryItem, KXCategorySubItem,
-// KXActionItem, KXResultItem, KXFilterItem, KXCautionItem) and KXXMLItemDefine.h.
+// The cleaning rule item tree parsed from the XML (category, subcategory, action, result,
+// filter and caution items) and its XML keys.
 
 /// KXActionType: how an action collects its results.
 enum SCActionType: Int {
@@ -23,7 +23,7 @@ enum SCSandboxType: Int {
     case yes = 0, not, multi, notDetermine
 }
 
-/// XML keys (KXXMLItemDefine.h).
+/// XML keys.
 enum SCXMLKey {
     static let id = "id", column = "column", relation = "relation", value = "value", value1 = "value1"
     static let action = "action", sandbox = "sandbox", type = "type", file = "file"
@@ -49,7 +49,7 @@ enum SCXMLKey {
 
 let SCIconImageSize: CGFloat = 16
 
-/// Port of the KXScanDelegate protocol (implemented by SCScanCategory).
+/// Scan callbacks used by the items (implemented by SCScanCategory).
 protocol SCScanDelegate: AnyObject {
     func xmlFilterDict() -> [String: SCFilterItem]
     func needStopScan() -> Bool
@@ -61,7 +61,7 @@ protocol SCScanDelegate: AnyObject {
 
 // MARK: - KXBaseItem
 
-/// `@unchecked Sendable`: the scanner fills the item tree on its serial action queue and the UI reads it on the main thread (as in the original); not compiler-checked.
+/// `@unchecked Sendable`: the scanner fills the item tree on its serial action queue and the UI reads it on the main thread; not compiler-checked.
 class SCBaseItem: NSObject, @unchecked Sendable {
     /// Guards the mutable collections of the item (scan threads append, main thread reads).
     let itemLock = NSRecursiveLock()
@@ -77,7 +77,7 @@ class SCBaseItem: NSObject, @unchecked Sendable {
         return body()
     }
 
-    /// Port of -copyWithZone: of KXBaseItem (subclasses copy their own fields).
+    /// Copies the base fields (subclasses copy their own fields).
     func copyBase(into copy: SCBaseItem) {
         copy.progressValue = progressValue
         copy.state = state
@@ -141,7 +141,7 @@ class SCBaseItem: NSObject, @unchecked Sendable {
 
     func scanFileNums() -> Int { 0 }
 
-    /// Port of -setState: (cascades to the children unless mixed).
+    /// Check state; cascades to the children unless mixed.
     var state: NSControl.StateValue {
         get { m_stateValue }
         set {
@@ -236,7 +236,7 @@ final class SCCategorySubItem: SCBaseItem, @unchecked Sendable {
         set { locked { actionItems = newValue } }
     }
 
-    /// Port of -setRecommend: with its state side effects.
+    /// Setting it also updates the check state.
     var recommend: Bool {
         get { _recommend }
         set {
@@ -319,7 +319,7 @@ final class SCCategorySubItem: SCBaseItem, @unchecked Sendable {
 
     override func cascadeState(_ value: NSControl.StateValue) {
         if showAction {
-            // NOTE (original): a first-level click selects every action, not only recommended ones.
+            // NOTE: a first-level click selects every action, not only recommended ones.
             for action in m_actionItemArray { action.state = value == .off ? .off : .on }
         } else {
             for result in resultItemArray() { result.state = value }
@@ -542,7 +542,7 @@ final class SCActionItem: SCBaseItem, @unchecked Sendable {
         copy.cleanemptyfolder = cleanemptyfolder
         copy.cleanhiddenfile = cleanhiddenfile
         copy.title = title
-        // The original atom/path item copies returned self, so they stay shared.
+        // Atom/path items are not copied, so they stay shared.
         copy.atomItem = atomItem
         copy.pathItems = pathItemArray
         copy.cautionID = cautionID
@@ -707,8 +707,7 @@ final class SCResultItem: SCBaseItem, @unchecked Sendable {
         }
     }
 
-    /// The original asked the root daemon for the size; without a daemon the size is
-    /// computed with user privileges (unreadable folders report what is readable).
+    /// The size is computed with user privileges (unreadable folders report what is readable).
     func addResultWithPathByDeamonCalculateSize(_ rpath: String) {
         let added: Bool = locked {
             if pathSet.contains(rpath) { return false }

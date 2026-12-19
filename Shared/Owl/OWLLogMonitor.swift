@@ -3,7 +3,7 @@
 import AppKit
 import Darwin
 
-/// Port of OSLogEvent (LogMonitor.h): the fields Owl reads from a live log entry.
+/// The fields Owl reads from a live log entry.
 struct OWLLogEvent {
     var process: String?
     var processIdentifier: Int32
@@ -16,7 +16,7 @@ struct OWLLogEvent {
     var composedMessage: String?
 }
 
-/// Port of LogMonitor (Objective-See): streams the unified log through the private
+/// Streams the unified log through the private
 /// `OSLogEventLiveStream` class of LoggingSupport.framework. Works without root for
 /// administrator accounts (same requirement as `log stream`).
 final class OWLLogMonitor {
@@ -108,12 +108,11 @@ final class OWLLogMonitor {
     }
 }
 
-// MARK: - Process helpers (port of the utilities.m functions Owl uses)
+// MARK: - Process helpers
 
-/// `valueForStringItem`
 func OWLValue(_ item: String?) -> String { item ?? "unknown" }
 
-/// `getProcessPath`: proc_pidpath, then KERN_PROCARGS2.
+/// Process path: proc_pidpath, then KERN_PROCARGS2.
 func OWLProcessPath(_ pid: pid_t) -> String? {
     guard pid > 0 else { return nil }
     var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
@@ -134,7 +133,7 @@ func OWLProcessPath(_ pid: pid_t) -> String? {
     return path.isEmpty ? nil : path
 }
 
-/// `findAppBundle`: walks up from a binary until a bundle whose executable is that binary.
+/// Walks up from a binary until a bundle whose executable is that binary.
 func OWLFindAppBundle(_ binaryPath: String) -> Bundle? {
     let fm = FileManager.default
     guard fm.fileExists(atPath: binaryPath) else { return nil }
@@ -149,7 +148,7 @@ func OWLFindAppBundle(_ binaryPath: String) -> Bundle? {
     return nil
 }
 
-/// `getProcessName`: localized bundle name, else the binary name.
+/// Process name: localized bundle name, else the binary name.
 func OWLProcessName(_ path: String?) -> String? {
     guard let path else { return nil }
     if let bundle = OWLFindAppBundle(path) {
@@ -163,7 +162,6 @@ func OWLProcessName(_ path: String?) -> String? {
     return (path as NSString).lastPathComponent
 }
 
-/// `getParentProcessID`
 func OWLParentProcessID(_ pid: pid_t) -> pid_t {
     var info = kinfo_proc()
     var size = MemoryLayout<kinfo_proc>.stride
@@ -172,18 +170,15 @@ func OWLParentProcessID(_ pid: pid_t) -> pid_t {
     return info.kp_eproc.e_ppid
 }
 
-/// `GUIApplicationPidForBundleIdentifier`
 func OWLGUIApplicationPid(bundleIdentifier: String?) -> pid_t {
     guard let bundleIdentifier else { return 0 }
     return NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == bundleIdentifier }?.processIdentifier ?? 0
 }
 
-/// `GUIApplicationBundleIdentifierForPid`
 func OWLGUIApplicationBundleIdentifier(pid: pid_t) -> String? {
     NSWorkspace.shared.runningApplications.first { $0.processIdentifier == pid }?.bundleIdentifier
 }
 
-/// `getAppImage`
 func OWLAppImage(_ appItem: OWLAppItem?, identifier: String) -> NSImage? {
     guard let appItem, !identifier.isEmpty, appItem.identifier == identifier, let appPath = appItem.appPath else { return nil }
     return NSWorkspace.shared.icon(forFile: appPath)

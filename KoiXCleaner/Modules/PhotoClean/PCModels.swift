@@ -7,7 +7,6 @@ import SQLite3
 /// Strings table of the module.
 let PCTable = "PhotoClean"
 
-/// Port of DefineHeader.h dictionary keys (also the JSON keys of the result cache).
 enum PCKey {
     static let sourcePath = "SOURCE_PATH"
     static let children = "children"
@@ -20,18 +19,16 @@ enum PCKey {
 /// Shorthand for the module's strings table.
 func PCL(_ key: String) -> String { KXL(key, PCTable) }
 
-/// `~/Pictures` as the original built it (`[NSString getUserHomePath]/Pictures`).
+/// `~/Pictures`, built from `String.getUserHomePath()`.
 var PCPicturesPath: String { String.getUserHomePath() + "/Pictures" }
 
-/// True for files inside a Photos library under ~/Pictures (the original's
-/// `[path containsString:~/Pictures] && [path containsString:@"photoslibrary"]`).
+/// True for files inside a Photos library under ~/Pictures.
 func PCIsSystemPhotoPath(_ path: String) -> Bool {
     path.contains(PCPicturesPath) && path.contains("photoslibrary")
 }
 
 // MARK: - KXPhotoItem
 
-/// Port of KXPhotoItem.
 /// `@unchecked Sendable`: created by the scan and handed between the main thread and the work queue one owner at a time; not compiler-checked.
 final class PCPhotoItem: @unchecked Sendable {
     var path = ""
@@ -62,7 +59,7 @@ final class PCPhotoItem: @unchecked Sendable {
         previewLoadingQueue.cancelAllOperations()
     }
 
-    /// Port of -mutableCopyWithZone: (no change blocks).
+    /// Copy without the change blocks.
     func mutableCopy() -> PCPhotoItem {
         let item = PCPhotoItem()
         item.path = path
@@ -76,7 +73,7 @@ final class PCPhotoItem: @unchecked Sendable {
         return item
     }
 
-    /// Port of -requestPreviewImage: 160 px thumbnail, loaded one at a time.
+    /// 160 px thumbnail, loaded one at a time.
     func requestPreviewImage() {
         guard previewImage == nil else { return }
         let path = self.path
@@ -101,7 +98,6 @@ final class PCPhotoItem: @unchecked Sendable {
 
 // MARK: - KXSimilarPhotoGroup
 
-/// Port of KXSimilarPhotoGroup.
 final class PCSimilarPhotoGroup {
     var groupName: String?
     var items: [PCPhotoItem] = []
@@ -116,10 +112,10 @@ final class PCSimilarPhotoGroup {
         return queue
     }()
 
-    /// Port of -delSelectedPhotos, done for all groups in one background operation so the
-    /// files the user can't move cost a single administrator prompt. Selected files outside
-    /// the Photos library go to the Trash (the original's McCleanMoveTrashRoot); Photos
-    /// library items are only flagged, they are gathered in an album separately.
+    /// Deletes the selected photos of all groups in one background operation so the files the
+    /// user can't move cost a single administrator prompt. Selected files outside the Photos
+    /// library go to the Trash; Photos library items are only flagged, they are gathered in an
+    /// album separately.
     static func delSelectedPhotos(in groups: [PCSimilarPhotoGroup]) {
         let copyItems = groups.map { $0.items }
         deletingQueue.addOperation {
@@ -151,7 +147,7 @@ enum PCTrash {
     }
 
     /// Paths the user can't move: one batched administrator prompt that moves them into
-    /// the user's Trash (port of McCoreFunction cleanItemAtPath:McCleanMoveTrashRoot).
+    /// the user's Trash.
     static func moveToTrashAsAdmin(_ paths: [String]) {
         let existing = paths.filter { FileManager.default.fileExists(atPath: $0) }
         if !existing.isEmpty { KXPrivileged.moveItemsToTrash(existing) }
@@ -161,12 +157,10 @@ enum PCTrash {
 // MARK: - FileMangerHelper / KXPhotoFileScanManager
 
 enum PCFileManagerHelper {
-    /// Port of +isContainPhotoLibraryWithPathArray:.
     static func isContainPhotoLibrary(_ paths: [String]) -> Bool {
         paths.contains { $0.contains(".photoslibrary") }
     }
 
-    /// Port of +removeNestedSubPathsWithPathArray:.
     static func removeNestedSubPaths(_ paths: [String]) -> [String] {
         var unique: [String] = []
         for path in paths where !path.isEmpty && !unique.contains(path) { unique.append(path) }
@@ -185,7 +179,6 @@ enum PCFileManagerHelper {
         return result
     }
 
-    /// Port of KXPhotoFileScanManager +systemProtectPath.
     static var systemProtectPath: [String] {
         [("~/Library/" as NSString).expandingTildeInPath, "/Library", "/System", "/Applications", "/bin",
          "/cores", "/sbin", "/usr", "~/.Trash/", ("~/.Trash/" as NSString).expandingTildeInPath]
@@ -204,7 +197,7 @@ enum PCFileManagerHelper {
 
 // MARK: - KXSimilarPhotoDataCenter
 
-/// Port of KXSimilarPhotoDataCenter (FMDB → SQLite3): caches comparison results per
+/// Caches comparison results per
 /// minute group, keyed by the md5 of the group's paths.
 final class PCSimilarPhotoDataCenter {
     nonisolated(unsafe) static let shared = PCSimilarPhotoDataCenter()

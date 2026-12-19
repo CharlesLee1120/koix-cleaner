@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// UI constants of OwlConstant.h.
+/// UI constants of the Owl window.
 @MainActor enum OWLUI {
     static let windowWidth: CGFloat = 600
     static let windowHeight: CGFloat = 372
@@ -41,7 +41,6 @@ import AppKit
         return icon
     }()
 
-    /// Port of `+[NSAlert owl_showScreenPrivacyProtection]`.
     static func showScreenPrivacyProtectionAlert() {
         let alert = NSAlert()
         alert.alertStyle = .informational
@@ -71,7 +70,7 @@ import AppKit
     }
 }
 
-/// Port of OwlWindowController: the privacy protection main window (780 x 482).
+/// The privacy protection main window (780 x 482).
 final class OWLWindowController: NSWindowController, NSWindowDelegate {
     static let shared = OWLWindowController()
 
@@ -113,8 +112,7 @@ final class OWLWindowController: NSWindowController, NSWindowDelegate {
     func onClickAutomatic(_ state: Bool) { owlVC?.onClickAutomatic(state) }
 }
 
-/// Port of `-[OwlWindowController initViewController:]`: the child windows
-/// (log, allow list, app list, notification permission).
+/// The child windows (log, allow list, app list, notification permission).
 final class OWLChildWindowController: NSWindowController, NSWindowDelegate {
     var onClose: (() -> Void)?
 
@@ -158,7 +156,6 @@ final class OWLChildWindowController: NSWindowController, NSWindowDelegate {
 /// OwlContentView: a visual effect view background.
 private final class OWLContentView: NSVisualEffectView {}
 
-/// Port of OwlViewController.
 final class OWLViewController: KXBaseViewController, OWLDeviceProtectionSwitchDelegate {
     var wlWindowController: OWLChildWindowController?
     var logWindowController: OWLChildWindowController?
@@ -564,7 +561,7 @@ protocol OWLDeviceProtectionSwitchDelegate: AnyObject {
     func owl2DeviceProtectionSwitchValueDidChange(_ config: OWLDeviceProtectionSwitchConfig)
 }
 
-/// Port of Owl2DeviceProtectionSwitchView: icon, title / description and a switch in a rounded box.
+/// Icon, title / description and a switch in a rounded box.
 final class OWLDeviceProtectionSwitchView: NSView {
     weak var delegate: OWLDeviceProtectionSwitchDelegate?
     let config: OWLDeviceProtectionSwitchConfig

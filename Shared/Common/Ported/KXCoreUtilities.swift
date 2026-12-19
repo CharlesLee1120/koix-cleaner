@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of small KXCoreFunction utilities: KXFullDiskAccessManager, KXBookMark,
+// Small shared utilities: KXFullDiskAccessManager, KXBookMark,
 // MdlsToolsHelper, KXFileClassification, KXSafeMutableArray / KXSafeMutableDictionary.
 
 // MARK: - KXFullDiskAccessManager
@@ -186,8 +186,8 @@ final class KXFileClassification {
 
 // MARK: - KXSafeMutableArray / KXSafeMutableDictionary
 
-/// Lock-protected array (port of KXSafeMutableArray). `lock()`/`unlock()` are exposed for
-/// multi-step critical sections like the original NSLocking conformance (recursive lock).
+/// Lock-protected array. `lock()`/`unlock()` are exposed for
+/// multi-step critical sections through the NSLocking conformance (recursive lock).
 final class KXSafeMutableArray<Element>: NSLocking {
     private var storage: [Element]
     private let mutex = NSRecursiveLock()
@@ -242,7 +242,7 @@ extension KXSafeMutableArray where Element: AnyObject {
     func containsObjectIdentical(to element: Element) -> Bool { sync { storage.contains { $0 === element } } }
 }
 
-/// Lock-protected dictionary (port of KXSafeMutableDictionary).
+/// Lock-protected dictionary.
 final class KXSafeMutableDictionary<Key: Hashable, Value>: NSLocking {
     private var storage: [Key: Value] = [:]
     private let mutex = NSRecursiveLock()

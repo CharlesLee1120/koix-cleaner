@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of OwlSelectCellView (one app row with a checkbox).
 private final class OWLSelectCellView: NSView {
     let selectCheckBox = KXCheckboxButton(frame: .zero)
     let iconImageView = NSImageView()
@@ -54,7 +53,7 @@ private final class OWLSelectCellView: NSView {
     }
 }
 
-/// Port of OwlSelectViewController: pick installed apps to add to the allow list.
+/// Pick installed apps to add to the allow list.
 final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource {
     /// Called when the window closes itself (cancel / add).
     var onDismiss: (() -> Void)?
@@ -275,7 +274,7 @@ final class OWLSelectViewController: KXBaseViewController, NSTableViewDelegate, 
     }
 }
 
-/// Port of OwlNotificationPermissionViewController: how to enable KoiXMonitor notifications.
+/// How to enable KoiXMonitor notifications.
 final class OWLNotificationPermissionViewController: NSViewController {
     private let frame: NSRect
 

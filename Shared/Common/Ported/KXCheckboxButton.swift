@@ -48,7 +48,7 @@ class KXImageCheckbox: NSButton {
 
     func isMouseEnter() -> Bool { mouseEnter && NSEvent.mouseInView(self) }
 
-    /// Original overridden `-setNeedsDisplay`.
+    /// Marks the button for redraw and refreshes its image.
     func refreshImage() {
         needsDisplay = true
         let imgs = type(of: self).images
@@ -104,7 +104,7 @@ class KXImageCheckbox: NSButton {
         }
     }
 
-    /// Original `-mouseExited:` (also called with nil internally).
+    /// Handles the mouse leaving the button (also called with nil internally).
     func handleMouseExited(_ event: NSEvent?) {
         guard isEnabled else { return }
         mouseEnter = false
@@ -138,7 +138,6 @@ class KXImageCheckbox: NSButton {
     }
 }
 
-/// Port of KXUICommon `KXCheckboxButton` (the green round checkbox used in result lists).
 class KXCheckboxButton: KXImageCheckbox {
     private static let shared: Images = {
         let on = NSImage(named: "check_btn_on_normal")
@@ -198,7 +197,6 @@ class KXCheckboxButton: KXImageCheckbox {
     }
 }
 
-/// Port of KXUICommon `KXSquareCheckboxButton` (square checkbox with distinct hover/press images).
 class KXSquareCheckboxButton: KXImageCheckbox {
     private static let shared = Images(
         onNormal: NSImage(named: "selected_normal"), onDisable: NSImage(named: "selected_disable"),

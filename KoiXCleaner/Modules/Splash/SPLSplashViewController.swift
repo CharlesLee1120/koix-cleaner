@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXSplashViewController: hosts the two guide pages, arrows and the page dots.
+/// Hosts the two guide pages, arrows and the page dots.
 final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
     private enum SplashType: Int {
         case menubar = 0
@@ -40,7 +40,7 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
         menubarViewController = SPLSplashMenuBarViewController()
         addChild(menubarViewController)
         view.addSubview(menubarViewController.view)
-        // Transitions need frames, not constraints (see original note).
+        // Transitions need frames, not constraints.
         menubarViewController.view.frame = NSRect(x: 100, y: 50, width: 580, height: 432)
         curSplashType = .menubar
 
@@ -161,7 +161,7 @@ final class SPLSplashViewController: NSViewController, SPLPageControlDelegate {
     }
 }
 
-/// Port of KXSplashMenuBarViewController: status bar page with the cross-fading screenshots.
+/// Status bar page with the cross-fading screenshots.
 final class SPLSplashMenuBarViewController: NSViewController {
     private var cleanAndReleaseView: NSImageView!
     private var systemFunctionView: NSImageView!
@@ -277,7 +277,7 @@ final class SPLSplashMenuBarViewController: NSViewController {
     }
 }
 
-/// Port of KXSplashMainAppViewController: main app page with the "立即体验" button.
+/// Main app page with the "立即体验" button.
 final class SPLSplashMainAppViewController: NSViewController {
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 780, height: 432))

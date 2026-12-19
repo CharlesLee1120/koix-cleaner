@@ -10,7 +10,6 @@ private func owlAppName(_ bundle: Bundle) -> String? {
     return bundle.infoDictionary?["CFBundleExecutable"] as? String
 }
 
-/// Port of Owl2AppItem.
 /// `@unchecked Sendable`: created and updated on the main thread (the language observer uses the main queue); not compiler-checked.
 class OWLAppItem: @unchecked Sendable {
     private(set) var name: String?
@@ -180,7 +179,6 @@ func OWLInt(_ value: Any?) -> Int {
 private let kSuffixApp = ".app/"
 private let kSuffixAppex = ".appex/"
 
-/// Port of Owl2LogProcessItem (+KXConvenient).
 final class OWLLogProcessItem {
     let originalDic: [String: Any]
     let pid: NSNumber?
@@ -308,7 +306,7 @@ final class OWLLogProcessItem {
     }
 }
 
-/// Notification user-info keys (port of KXUserNotificationCenter constants).
+/// Notification user-info keys.
 enum OWLNotificationKey {
     static let notificationKey = "_notification_key"
     static let actionIdKey = "ACTION_ID"
@@ -328,7 +326,6 @@ enum OWLNotificationKey {
     static let preventButton = "kUNNotificationActionPreventButtonDidBlock"
 }
 
-/// Port of Owl2NotificationItem.
 final class OWLNotificationItem {
     let processItem: OWLLogProcessItem
     private(set) var notificationKey: String?

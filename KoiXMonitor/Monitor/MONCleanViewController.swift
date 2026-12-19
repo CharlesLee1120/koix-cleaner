@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXCleanViewController: the "清理释放" tab (junk quick clean, memory release and the
+/// The "清理释放" tab (junk quick clean, memory release and the
 /// top memory apps list). 340 x 340, non-flipped.
 final class MONCleanViewController: NSViewController, MONKillProcessDelegate, MONLiteCleanerDelegate,
     NSOutlineViewDelegate, NSOutlineViewDataSource {

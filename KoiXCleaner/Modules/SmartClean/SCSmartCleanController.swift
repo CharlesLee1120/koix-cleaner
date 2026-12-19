@@ -41,7 +41,7 @@ final class SCSmartCleanController: NSObject {
     private var isShowedFullAccessWhenFirstInstallation = false
     private var preScanAccessShown = false
     private var reviewAccessShown = false
-    /// Presenter of the first-launch Full Disk Access alert (the original presented it from the scan view).
+    /// Presenter of the first-launch Full Disk Access alert.
     private var alertPresenter: NSViewController?
 
     // KXCleanBigViewController state

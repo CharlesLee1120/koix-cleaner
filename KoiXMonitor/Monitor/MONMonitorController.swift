@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXMonitorController: owns the status item, feeds it with the stats and opens the popover.
+/// Owns the status item, feeds it with the stats and opens the popover.
 @MainActor
 final class MONMonitorController: NSObject, MONToolConfigureDelegate {
     private static let notchTipKey = "kKXMonitorControllerTip"
@@ -173,7 +173,7 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             item.button?.title = ""
             item.button?.toolTip = ""
-            // The original used a custom view for the status item (still supported).
+            // The status item uses a custom view (still supported).
             item.view = statusView
             statusItem = item
         }
@@ -272,7 +272,7 @@ final class MONMonitorController: NSObject, MONToolConfigureDelegate {
         }
     }
 
-    /// Original "StatusChangedNotification" (userInfo["type"]).
+    /// Handles the "StatusChangedNotification" distributed notification (userInfo["type"]).
     @objc nonisolated private func receivedLegacyStatusChanged(_ note: Notification) {
         let type = (note.userInfo?["type"] as? NSNumber)?.intValue
         DispatchQueue.main.async {

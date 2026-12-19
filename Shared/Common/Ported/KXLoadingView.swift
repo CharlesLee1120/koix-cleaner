@@ -3,7 +3,7 @@
 import AppKit
 import QuartzCore
 
-/// Port of KXUICommon `KXBigLoadingView`: 40-frame "loading_N" image animation at 25 fps.
+/// 40-frame "loading_N" image animation at 25 fps.
 /// Call `invalidate()` when done (the timer retains the view).
 class KXBigLoadingView: NSImageView {
     private static let maxFrameCount = 40
@@ -56,7 +56,7 @@ class KXBigLoadingView: NSImageView {
     }
 }
 
-/// Port of `KXLoadingView`: the small spinning "loading" image.
+/// The small spinning "loading" image.
 class KXLoadingView: NSView {
     private(set) var backLayer = CALayer()
 

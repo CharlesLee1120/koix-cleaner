@@ -4,7 +4,7 @@ import AppKit
 
 func UNString(_ key: String) -> String { KXL(key, "Uninstaller") }
 
-/// Port of McUninstallWindowController: the Uninstaller tool, shown in the main window.
+/// The Uninstaller tool, shown in the main window.
 /// Swaps the app list and the uninstall details inside the tool.
 final class UNToolController: KXToolController {
     private let listViewController = UNListViewController()
@@ -49,7 +49,6 @@ final class UNToolController: KXToolController {
     }
 }
 
-/// Port of McUninstallViewController (KoiX version built on KXToolBrowser).
 final class UNListViewController: KXBaseViewController {
     private var browser: KXToolBrowser!
     private var isUninstalling = false
@@ -389,7 +388,7 @@ final class UNListViewController: KXBaseViewController {
         }
     }
 
-    /// "Force quit": port of -killAppOfBundle: (SIGKILL only when the executable matches).
+    /// "Force quit" (SIGKILL only when the executable matches).
     private func quit(_ apps: [NSRunningApplication]) {
         for app in apps {
             if app.forceTerminate() { continue }

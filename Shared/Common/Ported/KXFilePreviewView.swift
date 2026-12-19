@@ -4,9 +4,9 @@ import AppKit
 import Quartz
 import QuickLookThumbnailing
 
-/// Port of KXUICommon `KXFilePreviewView`: Quick Look preview of a file.
+/// Quick Look preview of a file.
 /// Uses `QLPreviewView` (compact style; plays video) up to macOS 15 and a 300×300
-/// `QLThumbnailGenerator` thumbnail on macOS 26+, like the original.
+/// `QLThumbnailGenerator` thumbnail on macOS 26+.
 class KXFilePreviewView: NSView {
     private var previewView: QLPreviewView?
     private var thumbnailImageView: NSImageView?

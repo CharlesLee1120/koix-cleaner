@@ -33,7 +33,7 @@ enum KXConstants {
 enum KXPrefKey {
     /// Bit mask of `KXStatusType` (main app domain).
     static let showMonitorCfg = "kKoiXCleanerShowMonitorCfg"
-    /// Theme: 0 follow system, 1 light, 2 dark. Port of K_THEME_MODE_SETTED.
+    /// Theme: 0 follow system, 1 light, 2 dark.
     static let themeMode = "theme_mode_setted"
     static let dockOnOffState = "dock_on_off_state"
     static let enableTrashWatch = "enable_trash_watch"
@@ -43,7 +43,7 @@ enum KXPrefKey {
     static let showFullVersionSplashGuide = "koix_cleaner_show_full_version_splash_guide_bool"
 }
 
-/// Port of the STATUS_TYPE_* bit flags.
+/// The STATUS_TYPE_* bit flags.
 enum KXStatusType {
     static let logo = 1 << 0
     static let mem = 1 << 1

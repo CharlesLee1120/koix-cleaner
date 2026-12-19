@@ -4,19 +4,14 @@ import AppKit
 import CoreImage
 import CryptoKit
 
-// Ports of the KXCoreFunction categories still used by module code:
-// NSString+Extension, NSString+PathExtension, NSImage+Extension, NSTextField+Extension,
-// NSButton+Extension, NSColor+Extension (extras), NSEvent+Extension.
+// String, path, image, text field, button, color and event extensions used by module code.
 
-/// Port of `KXSafeSTR`.
 func KXSafeSTR(_ value: Any?) -> String {
     value as? String ?? ""
 }
 
-/// Port of `binary_multiple()` (disk mode: 1000).
 func binary_multiple() -> Int { 1000 }
 
-/// Port of `KXTruncatingMode`.
 enum KXTruncatingMode {
     case head
     case tail
@@ -28,7 +23,7 @@ enum KXTruncatingMode {
 extension String {
     private static func multiple(_ diskMode: Bool) -> Double { diskMode ? 1000 : 1024 }
 
-    /// "1.23 GB" (1000-based), port of `+stringFromDiskSize:`.
+    /// "1.23 GB" (1000-based).
     static func stringFromDiskSize(_ size: UInt64) -> String {
         stringFromDiskSize(size, delimiter: " ")
     }
@@ -42,7 +37,7 @@ extension String {
         stringFromSize(size, delimiter: " ", diskMode: diskMode, needUnit: false)
     }
 
-    /// Unit part only ("B", "KB", "MB", ...). Note the original uses `> 1000` here.
+    /// Unit part only ("B", "KB", "MB", ...). Note the threshold here is `> 1000`.
     static func unitStringFromSize(_ size: UInt64, diskMode: Bool) -> String {
         let units = ["B", "KB", "MB", "GB", "TB", "PB"]
         var idx = 0
@@ -114,7 +109,7 @@ extension String {
         return String(format: "%.1f%@%@", floatSize, delim, units[idx])
     }
 
-    /// "1.2 KB/s" (1024-based with 1000 thresholds, like the original).
+    /// "1.2 KB/s" (1024-based with 1000 thresholds).
     static func stringFromNetSpeed(_ value: CGFloat) -> String {
         netSpeed(value, spacing: " ")
     }
@@ -136,7 +131,6 @@ extension String {
         return String(format: "%.1f%@%@", v, spacing, unit)
     }
 
-    /// Port of `-isParentPath:` (self is the parent).
     func isParentPath(_ childPath: String) -> Bool {
         var parent = self
         var child = childPath
@@ -151,7 +145,6 @@ extension String {
         return true
     }
 
-    /// Port of `+getUserHomePath` ("/Users/<name>", even inside a sandbox).
     static func getUserHomePath() -> String {
         let homePath = FileManager.default.homeDirectoryForCurrentUser.path
         let parts = homePath.components(separatedBy: "/")
@@ -159,7 +152,6 @@ extension String {
         return "/Users/\(parts[2])"
     }
 
-    /// Port of `-truncatesString:length:`.
     func truncatesString(_ mode: KXTruncatingMode, length: Int) -> String {
         if length <= 0 { return "" }
         let ns = self as NSString
@@ -181,19 +173,17 @@ extension String {
         return ns.replacingCharacters(in: range, with: truncate)
     }
 
-    /// Port of `-versionString` (first `\d+(\.\d+)*` match).
     var versionString: String? {
         guard let r = range(of: "\\d+(\\.\\d+)*", options: .regularExpression) else { return nil }
         return String(self[r])
     }
 
-    /// Port of `-buildVersionString` (version inside parentheses).
     var buildVersionString: String? {
         guard let r = range(of: "(?<=\\().*(?=\\))", options: .regularExpression) else { return nil }
         return String(self[r]).versionString
     }
 
-    /// Port of `-compareVersion:`: true when self is higher than `otherVersion`.
+    /// True when self is higher than `otherVersion`.
     func compareVersion(_ otherVersion: String?) -> Bool {
         guard let otherVersion, self != otherVersion else { return false }
         let a = components(separatedBy: ".")
@@ -213,7 +203,6 @@ extension String {
         return true
     }
 
-    /// Port of `-findBundlePath`.
     func findBundlePath() -> String? {
         if isEmpty { return nil }
         if NSWorkspace.shared.isFilePackage(atPath: self) { return self }
@@ -222,12 +211,11 @@ extension String {
         return parent.findBundlePath()
     }
 
-    /// Port of `-md5String`.
     var md5String: String {
         Insecure.MD5.hash(data: Data(utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Port of NSString+PathExtension. No sandbox in KoiX, so this is `expandingTildeInPath`.
+    /// No sandbox in KoiX, so this is `expandingTildeInPath`.
     var stringByExpandingTildeInPathIgnoreSandbox: String {
         (self as NSString).expandingTildeInPath
     }
@@ -236,13 +224,11 @@ extension String {
 // MARK: - NSImage+Extension
 
 extension NSImage {
-    /// Port of `+imageNamed:withClass:`; every image lives in the app's catalogs.
     static func imageNamed(_ name: String, withClass cls: AnyClass? = nil) -> NSImage? {
         if let cls, let image = Bundle(for: cls).image(forResource: name) { return image }
         return NSImage(named: name)
     }
 
-    /// Port of `-imageWithBlur:`.
     func imageWithBlur(_ blurRadius: CGFloat) -> NSImage? {
         guard let tiff = tiffRepresentation,
               let source = CGImageSourceCreateWithData(tiff as CFData, nil) else { return nil }
@@ -276,7 +262,6 @@ extension NSTextField {
         attributedStringValue = attributed
     }
 
-    /// Port of `+labelWithStringCompat:`.
     static func labelWithStringCompat(_ stringValue: String) -> NSTextField {
         let label = NSTextField()
         label.isEditable = false
@@ -331,10 +316,8 @@ extension NSColor {
     static var intlTitleColor: NSColor { NSColor(hex: 0x616C72) }
     static var intlTextColor: NSColor { NSColor(hex: 0xA5B0B5) }
 
-    /// Port of `-convertToCGColor`.
     func convertToCGColor() -> CGColor { cgColor }
 
-    /// Port of `+createCGColorWithSRGB:green:blue:alpha:` (components 0...255, alpha 0...1).
     static func createCGColorWithSRGB(_ r: CGFloat, green g: CGFloat, blue b: CGFloat, alpha: CGFloat) -> CGColor {
         CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: alpha)
     }

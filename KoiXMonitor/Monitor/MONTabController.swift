@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXBaseLineSegmentedCell: text tabs with an orange underline and an optional red dot.
+/// Text tabs with an orange underline and an optional red dot.
 private final class MONBaseLineSegmentedCell: NSSegmentedCell {
     private static let selectedLineWidth: CGFloat = 1.5
     private static let divisionLineWidth: CGFloat = 1
@@ -59,7 +59,6 @@ private final class MONBaseLineSegmentedCell: NSSegmentedCell {
     }
 }
 
-/// Port of KXBaseLineSegmentedControl.
 private final class MONBaseLineSegmentedControl: NSSegmentedControl {
     override class var cellClass: AnyClass? {
         get { MONBaseLineSegmentedCell.self }
@@ -100,7 +99,7 @@ private final class MONBaseLineSegmentedControl: NSSegmentedControl {
     }
 }
 
-/// Port of KXMonitorTabController: the 340 x 500 popover content (two tabs on top, launcher
+/// The 340 x 500 popover content (two tabs on top, launcher
 /// bar at the bottom: settings menu, "打开 KoiX Cleaner", feedback).
 final class MONTabController: NSViewController {
     private static let normalViewHeight: CGFloat = 500
@@ -123,7 +122,7 @@ final class MONTabController: NSViewController {
         viewControllers = controllers
         self.titles = titles
         super.init(nibName: nil, bundle: nil)
-        // The original assigned every controller's view to its tab item up front.
+        // Load every controller's view up front so each tab item has its view.
         controllers.forEach { _ = $0.view }
     }
 

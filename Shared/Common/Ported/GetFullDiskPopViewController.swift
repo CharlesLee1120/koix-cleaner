@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `GetFullDiskPopVCStyle`.
 enum GetFullDiskPopVCStyle {
     /// Scan result detail page / Downloads, Mail without permission.
     case `default`
@@ -17,10 +16,9 @@ final class KXFlippedClipView: NSClipView {
     override var isFlipped: Bool { true }
 }
 
-/// Port of `GetFullDiskPopViewController`: Full Disk Access step-by-step guide
+/// Full Disk Access step-by-step guide
 /// (alert icon, title, description, scrollable "setstep" screenshot, Cancel + Go to Settings).
 class GetFullDiskPopViewController: KXBaseViewController {
-    /// Original static `isSettingSuccess`.
     static var isSettingSuccess = false
 
     var style: GetFullDiskPopVCStyle = .default
@@ -30,8 +28,8 @@ class GetFullDiskPopViewController: KXBaseViewController {
     private(set) weak var scrollView: NSScrollView?
     private(set) weak var scroller: MMScroller?
 
-    /// The buttons target this object (not the controller), like the original's class-method
-    /// targets, so they keep working if the controller is released while the window stays.
+    /// The buttons target this object (not the controller), so they keep working
+    /// if the controller is released while the window stays.
     @MainActor private final class ButtonHandler: NSObject {
         static let shared = ButtonHandler()
 
@@ -54,7 +52,6 @@ class GetFullDiskPopViewController: KXBaseViewController {
         Self.isSettingSuccess = KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
-    /// Original `-initWithCLoseSetting:`.
     convenience init(CLoseSetting closeBlock: (() -> Void)?) {
         self.init(closeSetting: closeBlock)
     }
@@ -267,7 +264,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
     }
 }
 
-/// Port of `GetFullAccessWndController`: singleton window hosting `GetFullDiskPopViewController`.
+/// Singleton window hosting `GetFullDiskPopViewController`.
 /// Usage: `let c = GetFullAccessWndController.shareInstance(); c.style = .preScan;
 /// c.setParaentCenterPos(center, suceessSeting: nil); c.window?.makeKeyAndOrderFront(nil)`.
 class GetFullAccessWndController: NSWindowController {

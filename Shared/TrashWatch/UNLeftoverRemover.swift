@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXFileGroup -delSelectedItem: without the root daemon.
+/// Without the root daemon.
 ///
 /// Everything is first attempted with user privileges (files go to the Trash). What the user
 /// cannot do (root-owned files, system launchd plists, kernel extensions, pkg receipts) is batched
@@ -45,7 +45,7 @@ final class UNLeftoverRemover {
         for item in items {
             switch item.type {
             case .signal:
-                // The original only logged signal items (the app is quit before uninstalling).
+                // Signal items need no removal (the app is quit before uninstalling).
                 removed.insert(ObjectIdentifier(item))
             case .loginItem:
                 // Root can't remove session login items; this runs as the user.
@@ -119,7 +119,7 @@ final class UNLeftoverRemover {
         return resolved != trash && resolved.hasPrefix(trash + "/")
     }
 
-    /// `mv` into the user's Trash as root. Like the original daemon, leftovers other than
+    /// `mv` into the user's Trash as root. Leftovers other than
     /// "Other" files are deleted when they can't be moved.
     private func adminTrashLine(_ path: String, permanentFallback: Bool) -> String {
         let destination = trashDestination(for: path)
@@ -154,7 +154,7 @@ final class UNLeftoverRemover {
         steps.append(AdminStep(item: nil, lines: ["/bin/launchctl unload \(Self.quote(path))"]))
     }
 
-    /// Port of McCoreFunction -uninstallKextWithBundleId: (unload, then remove the kext), batched.
+    /// Uninstalls a kext by bundle ID (unload, then remove the kext), batched.
     private func queueKextByBundleId(_ item: UNFileItem) {
         let bundleId = item.path
         guard Self.isValidIdentifier(bundleId, extra: "-_") else { return }
@@ -175,7 +175,7 @@ final class UNLeftoverRemover {
         return nil
     }
 
-    /// Port of McCoreFunction -uninstallKextWithPath: (same path checks), batched.
+    /// Uninstalls a kext by path (same path checks), batched.
     private func queueKextByPath(_ item: UNFileItem) {
         let path = item.path
         let resolved = UNPath.resolved(path)

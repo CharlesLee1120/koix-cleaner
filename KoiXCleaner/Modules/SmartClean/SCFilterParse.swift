@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of libcleaner/KXFilterParse: expands an action's path rules into candidate paths
+/// Expands an action's path rules into candidate paths
 /// and evaluates the "(a+(b|c))" filter expressions.
 ///
-/// The original linked the shared filter objects of the parsed XML together while several
-/// scan threads used them at the same time. Each instance here works on its own copies of
-/// the filters, so the links and logic levels are exactly the ones its own expressions
-/// produce (the original could see links and levels left behind by another thread).
+/// Several scan threads parse at the same time, so each instance works on its own copies of
+/// the filters: the links and logic levels are exactly the ones its own expressions
+/// produce, never ones left behind by another thread.
 final class SCFilterParse {
     private let filterDict: [String: SCFilterItem]
     private var filterItemArray: [SCFilterItem] = []

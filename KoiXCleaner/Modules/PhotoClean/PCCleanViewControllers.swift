@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of KXPhotoCleanViewController (cleaning progress), KXPhotoCleanFinishedViewController,
-// KXNoSimilarPhotoResultViewController and CheckDeleteSystemPhotoViewController (Photos
-// library items moved to an album for manual deletion).
+// Photo Clean pages: cleaning progress, cleaning finished, no similar photos, and the check page
+// for Photos library items moved to an album for manual deletion.
 
 // MARK: - KXPhotoCleanViewController
 
@@ -527,7 +526,7 @@ final class PCCheckDeleteSystemPhotoViewController: PCBaseViewController {
         return CGPoint(x: frame.midX, y: frame.midY)
     }
 
-    /// "%.1f MB" style size (port of this page's -getDeletePictureSizeDescription:).
+    /// "%.1f MB" style size.
     private func sizeDescription(_ size: Int64) -> String {
         let fileSize = size / 1000
         if fileSize > 1000 * 1000 * 1000 { return String(format: "%.1f TB", Double(fileSize) / (1000 * 1000 * 1000)) }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-// Squarified treemap layout, ported from the YMTreeMap pod 1.2.0
+// Squarified treemap layout, based on the YMTreeMap pod 1.2.0
 // (Adam Kaplan, Copyright 2017 Yahoo Holdings Inc., MIT License).
 
 final class SATreeMap {
@@ -66,7 +66,7 @@ final class SATreeMap {
         self.values = values.map { max($0, 0) }
     }
 
-    /// Port of `-tessellateInRect:`: one rect per value, in the same order.
+    /// One rect per value, in the same order.
     func tessellate(inRect rect: NSRect) -> [NSRect] {
         let rects = tessellate(weights: allWeights,
                                inRect: Rect(x: Double(rect.minX), y: Double(rect.minY),

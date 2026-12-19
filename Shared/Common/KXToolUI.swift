@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of KXUICommon/KXToolUI: the KoiX look shared by the eight tool windows.
-// Coordinates follow AppKit's default (non-flipped, origin bottom-left) like the original.
+// The KoiX look shared by the eight tool windows.
+// Coordinates follow AppKit's default (non-flipped, origin bottom-left).
 
 func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) }
 
@@ -18,7 +18,7 @@ func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) }
     return label
 }
 
-/// Tinted SF Symbol drawn into `frame`, aspect-fit (port of KXSymbol).
+/// Tinted SF Symbol drawn into `frame`, aspect-fit.
 func KXDrawSymbol(_ name: String?, _ color: NSColor, _ frame: NSRect) {
     guard let name, let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil) else { return }
     let tinted = NSImage(size: symbol.size, flipped: false) { rect in

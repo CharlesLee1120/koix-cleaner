@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXStateType` flags (check state | interaction state).
 struct KXStateType: OptionSet, Hashable {
     let rawValue: Int
     static let on = KXStateType(rawValue: 1 << 0)
@@ -18,8 +17,8 @@ struct KXStateType: OptionSet, Hashable {
     static let interactionMask: KXStateType = [.normal, .hover, .pressed, .disable]
 }
 
-/// Port of `KXBaseButton`: tracks hover / pressed and redraws (`refreshDisplay()`) on change.
-/// Subclasses override `setUp()` and `refreshDisplay()` (the original overrode -setNeedsDisplay).
+/// Tracks hover / pressed and redraws (`refreshDisplay()`) on change.
+/// Subclasses override `setUp()` and `refreshDisplay()`.
 class KXBaseButton: NSButton {
     var mouseEnter = false
     var mouseDown = false
@@ -42,7 +41,7 @@ class KXBaseButton: NSButton {
 
     func setUp() {}
 
-    /// Original `-setNeedsDisplay`; subclasses update images / titles here (call super).
+    /// Subclasses update images / titles here (call super).
     func refreshDisplay() {
         needsDisplay = true
     }
@@ -138,7 +137,7 @@ class KXBaseButton: NSButton {
     }
 }
 
-/// Port of `KXStateButton`: images / attributed titles per `KXStateType` combination.
+/// Images / attributed titles per `KXStateType` combination.
 class KXStateButton: KXBaseButton {
     private var imageInfo: [Int: NSImage] = [:]
     private var titleInfo: [Int: NSAttributedString] = [:]

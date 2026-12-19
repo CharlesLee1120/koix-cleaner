@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXLoginItemManageWindowController: the Login Items tool, shown in the main window.
+/// The Login Items tool, shown in the main window.
 final class LIToolController: KXToolController {
     private let page = LIViewController()
     private var shown = false
@@ -19,8 +19,8 @@ final class LIToolController: KXToolController {
     }
 }
 
-/// Port of KXLoginItemManageViewController (KoiX version: KXToolBrowser with on/off switches,
-/// changes applied together after confirmation).
+/// Login item manager: a KXToolBrowser with on/off switches; changes are applied together
+/// after confirmation.
 final class LIViewController: KXBaseViewController {
     private var browser: KXToolBrowser!
     private var entries: [KXToolItem] = []

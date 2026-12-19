@@ -73,7 +73,7 @@ final class PVSQLiteDatabase {
         return statement
     }
 
-    /// Port of -executeQuery: + while([rs next]).
+    /// + while([rs next]).
     func query(_ sql: String, _ arguments: [String?] = [], row: (PVSQLiteRow) -> Void) {
         guard let statement = prepare(sql, arguments) else { return }
         defer { sqlite3_finalize(statement) }
@@ -88,7 +88,6 @@ final class PVSQLiteDatabase {
         }
     }
 
-    /// Port of -executeUpdate:.
     @discardableResult
     func executeUpdate(_ sql: String, _ arguments: [String?] = []) -> Bool {
         guard let statement = prepare(sql, arguments) else { return false }

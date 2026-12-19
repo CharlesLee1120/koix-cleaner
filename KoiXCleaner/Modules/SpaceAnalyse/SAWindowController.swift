@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of McSpaceAnalyseWndController (+ McSpaceAnalyseWndController.xib): the Disk Analyzer window
+/// The Disk Analyzer window
 /// (1056×640) hosting the start/scanning page and the result page.
 final class SAWindowController: KXBaseWindowController, SASpaceMainViewControllerDelegate {
     private let mainVC = SASpaceMainViewController()
@@ -21,7 +21,7 @@ final class SAWindowController: KXBaseWindowController, SASpaceMainViewControlle
         mainVC.delegete = self
         mainVC.showResultView = { [weak self] in self?.showResultView() }
         resultVC.restartScanView = { [weak self] in self?.restartScanView() }
-        // Not contentViewController, like the original (it avoided a crash there).
+        // Added as subviews rather than contentViewController, which avoids a crash.
         mainView.addSubview(mainVC.view)
         mainView.addSubview(resultVC.view)
         mainVC.view.isHidden = false

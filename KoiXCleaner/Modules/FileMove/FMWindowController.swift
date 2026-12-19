@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXFileMoveWnController ("文件搬家" / Files Transfer): moves WeChat, WeCom and QQ chat
+/// Moves WeChat, WeCom and QQ chat
 /// media to an external disk or a chosen folder. 1000×618 window hosting the main, progress and
 /// result pages.
 final class FMWindowController: KXBaseWindowController {
@@ -19,7 +19,7 @@ final class FMWindowController: KXBaseWindowController {
         window.isMovableByWindowBackground = true
         FMDiskArbitration.initialize()
 
-        // Pages are added as subviews (not contentViewController), like the original.
+        // Pages are added as subviews (not contentViewController).
         guard let mainView = window.contentView else { return }
         for page in [mainVC.view, processVC.view, resultVC.view] {
             page.frame = mainView.bounds
@@ -30,7 +30,7 @@ final class FMWindowController: KXBaseWindowController {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Router key: the original class name (KXToolRouter.fileMove).
+    /// Router key (KXToolRouter.fileMove).
     override var toolIdentifier: String { "KXFileMoveWnController" }
 
     // MARK: - Pages

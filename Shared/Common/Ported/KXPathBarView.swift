@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXPathBarView`: draws a path as "/a/b/c" components (12pt, 0x94979B),
+/// Draws a path as "/a/b/c" components (12pt, 0x94979B),
 /// highlights the hovered component (title_color), scrolls long paths with the mouse and
 /// reveals the path up to the hovered component in Finder on double click.
 class KXPathBarView: NSView {

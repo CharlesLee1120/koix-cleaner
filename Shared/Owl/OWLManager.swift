@@ -4,8 +4,6 @@ import AppKit
 import CryptoKit
 import UserNotifications
 
-/// Port of Owl2Manager (+Database, +Notification, +Guide, +LocaFile).
-///
 /// Both processes use this object:
 /// - the status bar monitor runs the engine (`OWLWatcher.start()` → `startOwlProtect()`),
 ///   which watches devices, delivers notifications and writes the log;
@@ -38,7 +36,7 @@ final class OWLManager: NSObject {
     private var owlScreenItemArray: [NSMutableDictionary] = []
     private var owlScreenItemDic: [NSNumber: NSMutableDictionary] = [:]
     private var notificationDetailArray: [NSMutableDictionary] = []
-    /// uuid → countdown completion (original notificationInsertLogList).
+    /// uuid → countdown completion.
     private var notificationInsertLogList: [String: () -> Void] = [:]
 
     private var avMonitor: OWLAVMonitor?
@@ -153,7 +151,7 @@ final class OWLManager: NSObject {
 
     // MARK: - Protection control
 
-    /// Engine start (status bar monitor). Port of startOwlProtect.
+    /// Engine start (status bar monitor).
     func startOwlProtect() {
         isEngine = true
         let notifications = OWLUserNotificationCenter.shared
@@ -270,7 +268,7 @@ final class OWLManager: NSObject {
         }
     }
 
-    // MARK: - Events (port of processEvent:)
+    // MARK: - Events
 
     private func processEvent(_ event: OWLEvent) {
         if event.deviceType == .camera || event.deviceType == .microphone {
@@ -477,7 +475,7 @@ final class OWLManager: NSObject {
         if let avMonitor { avMonitor.updateFrontMostWindow(completion: completion) } else { completion(nil) }
     }
 
-    // MARK: - Notifications (port of Owl2Manager+Notification)
+    // MARK: - Notifications
 
     private func analyseDeviceInfoForNotification(_ itemArray: [NSMutableDictionary]) {
         guard anyWatchOn else { return }
@@ -723,7 +721,7 @@ final class OWLManager: NSObject {
         }
     }
 
-    // MARK: - Guide (port of Owl2Manager+Guide)
+    // MARK: - Guide
 
     private static let guideClosedKeyOld1 = "kOwl2ManagerOneClickGuideViewClosedKey"
     private static let guideClosedKeyOld2 = "kOwl2ManagerOneClickGuideViewClosedKey_5.1.15"
@@ -755,7 +753,7 @@ final class OWLManager: NSObject {
         return currentUserDidShowGuideInOldVersionCached ? .special : .normal
     }
 
-    // MARK: - Local files (port of Owl2Manager+LocaFile)
+    // MARK: - Local files
 
     private static var supportPath: String {
         (NSHomeDirectory() as NSString).appendingPathComponent("Library/Application Support/org.koix.cleaner/Owl")
@@ -781,7 +779,7 @@ final class OWLManager: NSObject {
         return (try? data.write(to: URL(fileURLWithPath: filePath), options: .atomic)) != nil ? filePath : nil
     }
 
-    // MARK: - Database (port of Owl2Manager+Database)
+    // MARK: - Database
 
     private func loadDB() {
         let fm = FileManager.default

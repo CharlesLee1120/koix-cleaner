@@ -62,7 +62,7 @@ final class MONDNCServer: Sendable {
     }
 }
 
-/// Port of the monitor's AppDelegate.
+/// The monitor's AppDelegate.
 @MainActor
 final class MONAppDelegate: NSObject, NSApplicationDelegate {
     private var monitorController: MONMonitorController?
@@ -123,7 +123,7 @@ final class MONAppDelegate: NSObject, NSApplicationDelegate {
         return ProcessInfo.processInfo.systemUptime < 5 * 60
     }
 
-    /// Port of needTeminateSelf: at boot, quit when "show at login" is off.
+    /// At boot, quit when "show at login" is off.
     private func needTerminateSelf() -> Bool {
         guard MONStartParams.startParamsCmd == MONStartParams.monitorRunningOSBoot else { return false }
         CFPreferencesAppSynchronize(KXConstants.mainBundleID as CFString)
@@ -142,7 +142,6 @@ final class MONAppDelegate: NSObject, NSApplicationDelegate {
                            name: Notification.Name("theme_changed_notify"), object: nil)
         center.addObserver(self, selector: #selector(quitNotification(_:)),
                            name: Notification.Name(KXConstants.Notification.monitorQuit), object: nil)
-        // The original also listened to NOTIFICATION_TRASH_SIZE_OVER_THRESHOLD from its launchd helper.
         center.addObserver(self, selector: #selector(trashSizeOverThresholdNotification(_:)),
                            name: Notification.Name("notification_trash_size_over_threshold"), object: nil)
     }

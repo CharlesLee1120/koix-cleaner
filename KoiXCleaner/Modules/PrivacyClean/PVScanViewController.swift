@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyScanViewController: progress page for both scanning and cleaning.
+/// Progress page for both scanning and cleaning.
 final class PVScanViewController: KXBaseViewController, PVScanDelegate {
     /// 保证扫描时间大于 Max_Process_Time
     private static let maxProcessTime: CFAbsoluteTime = 1.0

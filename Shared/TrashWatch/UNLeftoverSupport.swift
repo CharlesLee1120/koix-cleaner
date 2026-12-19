@@ -5,10 +5,9 @@ import AppKit
 @preconcurrency import CoreServices
 import Security
 
-// Helpers used by the leftover scanner (UNLocalApp). Ports of KXSearchPath,
-// KXPredefinedScaned, PkgUninstallManager/Provider/FileNode, KXUninstallXMLParseManager,
-// KXASRecentProjectsXMLParse, KXTrashCodeSign, KXTrashAppIdentity, KXUninstallTrustLevel and
-// KXCoreFunction's LoginItemManager. Shared by the Uninstaller module and the trash watcher.
+// Helpers used by the leftover scanner (UNLocalApp): search paths, predefined scans, package
+// receipts, uninstall XML rules, recent-projects parsing, code signing / app identity checks,
+// trust levels and login items. Shared by the Uninstaller module and the trash watcher.
 
 // MARK: - Small path / string helpers
 
@@ -21,7 +20,7 @@ enum UNPath {
     static func deletingExt(_ p: String) -> String { (p as NSString).deletingPathExtension }
     static func resolved(_ p: String) -> String { ((p as NSString).standardizingPath as NSString).resolvingSymlinksInPath }
 
-    /// Port of NSFileManager -diskSizeAtPath: (allocated blocks, symlinks not followed).
+    /// Disk size in allocated blocks; symlinks are not followed.
     static func diskSize(atPath path: String) -> UInt64 {
         var total: UInt64 = 0
         var queue = [path]
@@ -42,14 +41,14 @@ enum UNPath {
         return total
     }
 
-    /// Port of -[NSString versionString]: first "\d+(\.\d+)*" match.
+    /// First "\d+(\.\d+)*" match.
     static func versionString(_ s: String?) -> String? {
         guard let s, let range = s.range(of: "\\d+(\\.\\d+)*", options: .regularExpression) else { return nil }
         return String(s[range])
     }
 }
 
-/// Port of KXUninstallTrustLevel.h: only /Applications is a trusted location.
+/// Only /Applications is a trusted location.
 func UNUninstallPathIsTrusted(_ path: String?) -> Bool {
     guard let path, !path.isEmpty else { return false }
     return path.hasPrefix("/Applications/")
@@ -86,8 +85,7 @@ enum UNSearchPath {
 
 // MARK: - KXPredefinedScaned
 
-/// Port of KXPredefinedScaned (brew "zap"/"uninstall" style rules). As in the original, no rule
-/// file is ever loaded (`_curAppSettings` stays nil), so every scan returns an empty list; the
+/// No rule file is ever loaded (`settings` stays nil), so every scan returns an empty list; the
 /// matching algorithm is kept for completeness.
 final class UNPredefinedScanner {
     private enum Kind: String {
@@ -172,7 +170,7 @@ final class UNPredefinedScanner {
         if let zap {
             paths += strings(zap["trash"]) + strings(zap["rmdir"]) + strings(zap["delete"])
         }
-        if uninstall != nil, let zap { // the original reads `zap` again here
+        if uninstall != nil, let zap { // intentionally reads `zap` again here
             paths += strings(zap["trash"]) + strings(zap["rmdir"]) + strings(zap["delete"])
         }
         func isPath(_ p: String, in array: [String]) -> Bool {
@@ -295,7 +293,7 @@ final class UNPkgUninstallProvider {
 
     private var pkgExistAtThisPC: Bool { UNPkgUninstallManager.pkgList?.contains(pkgBundleId) ?? false }
 
-    /// Port of get_pkg_path.sh: "<volume><location>/" with duplicate slashes collapsed.
+    /// "<volume><location>/" with duplicate slashes collapsed.
     private func pkgPrefix() -> String? {
         if let prefixPath { return prefixPath }
         guard let info = KXShellExcuteHelper.executeLaunchPath("/usr/sbin/pkgutil", arguments: ["--pkg-info", pkgBundleId]) else { return nil }
@@ -461,7 +459,7 @@ final class UNUninstallXMLParseManager: NSObject, XMLParserDelegate {
         return items
     }
 
-    /// Loads UNUninstallRules.xml (a copy of the original uninstall.xml) from the app bundle.
+    /// Loads UNUninstallRules.xml from the app bundle.
     func startParseXML() {
         var parsed: [UNUninstallRule] = []
         if let url = Bundle.main.url(forResource: "UNUninstallRules", withExtension: "xml"), let parser = XMLParser(contentsOf: url) {

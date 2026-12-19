@@ -6,7 +6,6 @@ private let SATable = "SpaceAnalyse"
 /// Scan root (kSpaceStartPath).
 let SASpaceStartPath = "/"
 
-/// Port of KXSpaceBaseViewController.
 class SASpaceBaseViewController: NSViewController {
     func windowWillClose() {}
 
@@ -26,10 +25,10 @@ protocol SASpaceMainViewControllerDelegate: AnyObject {
     func spaceMainViewControllerEnd(_ topItem: SAItem?)
 }
 
-/// Port of KXSpaceMainViewController (+ KXSpaceMainViewController.xib): start page and scanning page.
+/// Start page and scanning page.
 final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanManagerDelegate, NSOpenSavePanelDelegate {
     weak var delegete: SASpaceMainViewControllerDelegate?
-    /// Called to switch the window to the result page (port of `[windowController showResultView]`).
+    /// Called to switch the window to the result page.
     var showResultView: (() -> Void)?
 
     let scanView = NSView(frame: NSRect(x: 0, y: 0, width: 1056, height: 640))
@@ -58,7 +57,7 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         buildScanView()
     }
 
-    // MARK: xib
+    // MARK: Views
 
     private func buildStartView() {
         startView.autoresizingMask = [.maxXMargin, .minYMargin]
@@ -257,7 +256,6 @@ final class SASpaceMainViewController: SASpaceBaseViewController, SAFileScanMana
         }
     }
 
-    /// Port of -SpaceMainWindowShouldClose.
     func spaceMainWindowShouldClose() {
         stopScanAlert(closeWindow: true)
     }

@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Root view that forwards folder drops to its controller (port of
-/// NSView+APForwardDraggingDestination as used by the select page).
+/// Root view that forwards folder drops to its controller.
 final class DFDropView: NSView {
     weak var dropTarget: (NSObject & NSDraggingDestination)?
 
@@ -24,7 +23,7 @@ final class DFDropView: NSView {
     }
 }
 
-/// Port of KXDuplicateSelectFoldersViewController: KoiX start page with the folder picker,
+/// KoiX start page with the folder picker,
 /// drag & drop of folders and the start button.
 final class DFSelectFoldersViewController: DFBaseViewController, DFFolderSelectorDelegate, NSDraggingDestination {
     private var startScanBtn: NSButton!

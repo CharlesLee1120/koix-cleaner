@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of Owl2WlAppItem: allow-list row model with its expanded state.
+/// Allow-list row model with its expanded state.
 final class OWLWlAppItem: OWLAppItem, @unchecked Sendable {
     var isExpand = false
 }
 
-/// Port of Owl2SelectAppItem: app-list row model with its checkbox state.
+/// App-list row model with its checkbox state.
 final class OWLSelectAppItem: OWLAppItem, @unchecked Sendable {
     var isSelected = false
 }
 
-/// Port of `-[NSDictionary owl_toWlAppItemsFromContainExpandWlList:]`.
 private func owlWlAppItems(_ dic: [String: OWLAppItem], keepingExpandFrom list: [OWLWlAppItem]) -> [OWLWlAppItem] {
     var expanded: Set<String> = []
     for item in list where item.isExpand { if let id = item.identifier { expanded.insert(id) } }
@@ -23,7 +22,7 @@ private func owlWlAppItems(_ dic: [String: OWLAppItem], keepingExpandFrom list: 
     }
 }
 
-/// Port of KXHoverStackView: a stack view reporting hover changes.
+/// A stack view reporting hover changes.
 final class OWLHoverStackView: NSStackView {
     var hoverDidChange: ((OWLHoverStackView) -> Void)?
     private(set) var isHovered = false
@@ -48,7 +47,7 @@ final class OWLHoverStackView: NSStackView {
     }
 }
 
-/// Port of OwlListPlaceHolderView: empty-list image and caption.
+/// Empty-list image and caption.
 final class OWLListPlaceHolderView: NSView {
     init(title: String) {
         super.init(frame: .zero)
@@ -72,7 +71,7 @@ final class OWLListPlaceHolderView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 }
 
-/// Port of OwlWLTableRowView: grey band behind the expanded part of a row.
+/// Grey band behind the expanded part of a row.
 final class OWLWLTableRowView: OWLTableRowView {
     private let expandBgView = NSView(frame: .zero)
 
@@ -108,7 +107,6 @@ final class OWLWLTableRowView: OWLTableRowView {
     }
 }
 
-/// Port of OwlWhitelistCell (folded row) — also the base of the expanded row.
 class OWLWhitelistCell: NSTableCellView {
     let appIcon = NSImageView()
     let tfAppName = OWLUI.label("", font: NSFontHelper.getRegularSystemFont(12), color: KXAppThemeHelper.getTitleColor())
@@ -277,12 +275,11 @@ class OWLWhitelistCell: NSTableCellView {
     @objc private func clickFoldOrExpandButton(_ sender: Any?) { foldOrExpandAction?() }
 }
 
-/// Port of OwlWhitelistFoldCell.
 final class OWLWhitelistFoldCell: OWLWhitelistCell {
     override func imageFoldOrExpandButton() -> NSImage? { NSImage(named: "owl_fold_arrow") }
 }
 
-/// Port of OwlWhitelistExpandCell: the folded row plus the per-permission checkboxes.
+/// The folded row plus the per-permission checkboxes.
 final class OWLWhitelistExpandCell: OWLWhitelistCell {
     private static let checkBoxAndLabelSpacing: CGFloat = 4
     private static let betweenBoxesSpacing: CGFloat = 20
@@ -425,7 +422,7 @@ final class OWLWhitelistExpandCell: OWLWhitelistCell {
     }
 }
 
-/// Port of OwlWhiteListViewController: the allow list (706 x 372).
+/// The allow list (706 x 372).
 final class OWLWhiteListViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource {
     // Also read by the nonisolated deinit.
     nonisolated(unsafe) var selectWindowController: OWLChildWindowController?

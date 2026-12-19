@@ -4,7 +4,7 @@ import AppKit
 
 typealias SimpleCallback = () -> Void
 
-/// Port of KXUICommon `KXAlertViewController`: 420pt-wide rounded alert (title, optional
+/// 420pt-wide rounded alert (title, optional
 /// description, green OK + bordered Cancel) presented as a modal window over a view controller.
 /// Set `windowHeigh` before presenting.
 class KXAlertViewController: KXBaseViewController {
@@ -130,7 +130,6 @@ class KXAlertViewController: KXBaseViewController {
         constraint.constant = max(textWidth + 15, 68)
     }
 
-    /// Port of `-showAlertViewAsModalStypeAt:`.
     func showAlertViewAsModalStypeAt(_ viewController: NSViewController?) {
         viewController?.presentAsModalWindow(self)
         windowShowCallback?()
@@ -156,7 +155,6 @@ class KXAlertViewController: KXBaseViewController {
     }
 }
 
-/// Port of KXUICommon `SourceType`.
 enum SourceType {
     case `default`
     /// Smart-clean start page.
@@ -165,7 +163,7 @@ enum SourceType {
     case smallToolsView
 }
 
-/// Port of `FullDiskAccessPermissionViewController`: "grant Full Disk Access" alert whose
+/// "grant Full Disk Access" alert whose
 /// OK button opens the `GetFullAccessWndController` guide by default.
 class FullDiskAccessPermissionViewController: KXAlertViewController {
     static let isShowRequestFullDiskPermissionAtBeginKey = "is_show_request_full_disk_permission_at_begin"
@@ -218,7 +216,6 @@ class FullDiskAccessPermissionViewController: KXAlertViewController {
         return true
     }
 
-    /// Covers every original `+showFullDiskAccessRequestWithParentController:...` overload.
     /// Nil blocks keep the defaults (OK opens the guide window, Cancel just closes).
     static func showFullDiskAccessRequest(withParentController parentController: NSViewController,
                                           title: String?,

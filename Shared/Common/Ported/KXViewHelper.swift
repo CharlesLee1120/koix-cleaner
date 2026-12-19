@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXFontType`.
 enum KXFontType {
     case light
     case medium
     case regular
 }
 
-/// Port of KXUICommon `KXViewHelper` (factory helpers used all over the tool screens).
 @MainActor
 final class KXViewHelper {
     static func createNormalLabel(_ fontSize: CGFloat, fontColor color: NSColor) -> NSTextField {
@@ -134,7 +132,6 @@ final class KXViewHelper {
     }
 }
 
-/// Port of KXUICommon `KXCommonHelper`.
 final class KXCommonHelper {
     /// Always true on the macOS 13+ deployment target (AppKit > 1900).
     static func isMacOS11() -> Bool {
@@ -142,7 +139,6 @@ final class KXCommonHelper {
     }
 }
 
-/// Port of KXUICommon `KXiCloudPathHelper`.
 final class KXiCloudPathHelper {
     private static var containerPath: String { ("~/Library/Mobile Documents" as NSString).expandingTildeInPath }
     private static var cloudPath: String { ("~/Library/Mobile Documents/com~apple~CloudDocs" as NSString).expandingTildeInPath }

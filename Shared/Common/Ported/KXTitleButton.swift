@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXTitleButton`: swaps the title color on hover / press.
+/// Swaps the title color on hover / press.
 /// Subclasses override `setUp()` (called from every init) and must call `super.setUp()`.
 class KXTitleButton: NSButton {
     var defaultTitleColor: NSColor?
     var downTitleColor: NSColor?
     var hoverTitleColor: NSColor?
 
-    /// Original `_hover` / `_down` ivars.
     var hover = false
     var down = false
     private var titleTrackingArea: NSTrackingArea?
@@ -88,7 +87,7 @@ class KXTitleButton: NSButton {
     }
 }
 
-/// Port of `KXImageButton`: KXTitleButton that also swaps default / hover / down images.
+/// KXTitleButton that also swaps default / hover / down images.
 class KXImageButton: KXTitleButton {
     var defaultImage: NSImage?
     var hoverImage: NSImage?
@@ -104,7 +103,6 @@ class KXImageButton: KXTitleButton {
         updateStateImage()
     }
 
-    /// Original private `-setImage`.
     func updateStateImage() {
         guard isEnabled else { return }
         if down {
@@ -137,7 +135,7 @@ class KXImageButton: KXTitleButton {
     }
 }
 
-/// Port of `KXScanButtonCell`: moves the title down like the big "Start scan" button nib.
+/// Moves the title down like the big "Start scan" button nib.
 class KXScanButtonCell: NSButtonCell {
     override func titleRect(forBounds theRect: NSRect) -> NSRect {
         var titleFrame = super.titleRect(forBounds: theRect)
@@ -153,7 +151,7 @@ class KXScanButtonCell: NSButtonCell {
     }
 }
 
-/// Port of `KXScanButton`: the big green "Start scan" / "Done" image button. The title is shown
+/// The big green "Start scan" / "Done" image button. The title is shown
 /// by an internal label (the NSButton title stays empty), colored with the title colors.
 class KXScanButton: KXImageButton {
     override class var cellClass: AnyClass? {
@@ -329,7 +327,6 @@ class KXScanButton: KXImageButton {
     }
 }
 
-/// Port of `KXBackButton` (round "<" back button with title colors).
 class KXBackButton: KXImageButton {
     override func setUp() {
         setButtonType(.momentaryChange)
@@ -344,7 +341,6 @@ class KXBackButton: KXImageButton {
     }
 }
 
-/// Port of `KXResultButton` ("View details" style result link button).
 class KXResultButton: KXImageButton {
     override func setUp() {
         defaultImage = NSImage(named: "result_btn_normal")

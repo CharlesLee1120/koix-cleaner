@@ -24,14 +24,13 @@ enum STATSensors {
 
 // MARK: - SMC user client
 
-/// One SMC value (port of SMCVal_t).
+/// One SMC value.
 struct STATSMCValue {
     var key: String
     var dataSize: Int
     var dataType: String
     var bytes: [UInt8]
 
-    /// Port of parseSMCVal.
     var floatValue: Float {
         guard dataSize > 0 else { return 0 }
         func be16() -> UInt16 { UInt16(bytes[0]) << 8 | UInt16(bytes[1]) }
@@ -63,7 +62,7 @@ struct STATSMCValue {
     }
 }
 
-/// Port of the SMCOpen / SMCCall2 / SMCGetKeyInfo / SMCReadKey2 helpers.
+/// The SMCOpen / SMCCall2 / SMCGetKeyInfo / SMCReadKey2 helpers.
 /// The SMCKeyData_t struct (80 bytes) is built by hand so the layout is exact.
 final class STATSMC {
     nonisolated(unsafe) static let shared = STATSMC()
@@ -150,7 +149,6 @@ final class STATSMC {
         return info
     }
 
-    /// Port of SMCReadKey2.
     func readKey(_ key: String) -> STATSMCValue? {
         let code = Self.fourCC(key)
         guard let info = keyInfo(code), info.size > 0, info.size <= 32 else { return nil }
@@ -163,13 +161,11 @@ final class STATSMC {
         return STATSMCValue(key: key, dataSize: Int(info.size), dataType: Self.string(fromFourCC: info.type), bytes: bytes)
     }
 
-    /// Port of SMCGetKeyCount ("#KEY").
     func keyCount() -> UInt32 {
         guard let value = readKey("#KEY"), value.dataSize == 4 else { return 0 }
         return value.bytes[0..<4].reduce(0) { $0 << 8 | UInt32($1) }
     }
 
-    /// Port of SMCReadKeyNameAtIndex.
     func keyName(at index: UInt32) -> String? {
         var input = [UInt8](repeating: 0, count: Self.structSize)
         input[Self.offData8] = Self.cmdReadIndex
@@ -229,7 +225,6 @@ enum STATTemperature {
     private nonisolated(unsafe) static var discovered = false
     private nonisolated(unsafe) static var discoveredKeys: [String] = []
 
-    /// Port of CmcGetCpuTemperature (Intel keys first, then the Apple silicon path).
     static func cpuTemperature() -> Double? {
         let smc = STATSMC.shared
         if smc.connect() != 0 {
@@ -248,7 +243,6 @@ enum STATTemperature {
         return nil
     }
 
-    /// Port of AverageCpuTemperature.
     private static func average(_ keys: [String]) -> Float? {
         let smc = STATSMC.shared
         guard smc.connect() != 0 else { return nil }
@@ -265,7 +259,7 @@ enum STATTemperature {
         return (total != 0 && count != 0) ? total / Float(count) : nil
     }
 
-    /// Port of DiscoverAppleSiliconCpuTempKeys: collect Tp* / Te* keys giving sane values.
+    /// Collect Tp* / Te* keys giving sane values.
     private static func discoverKeys() {
         guard !discovered else { return }
         let smc = STATSMC.shared
@@ -287,7 +281,6 @@ enum STATTemperature {
         }
     }
 
-    /// Port of GetCPUTemperature (Apple silicon).
     private static func appleSiliconTemperature() -> Float? {
         let type = STATCpuType.current
         if type == .intel { return nil }
@@ -313,14 +306,13 @@ enum STATTemperature {
 enum STATFan {
     private nonisolated(unsafe) static var errorReports = 2
 
-    /// Port of CmcGetFanCount (FNum, ui8).
     static func fanCount() -> Int {
         let smc = STATSMC.shared
         guard smc.connect() != 0, let value = smc.readKey("FNum") else { return -1 }
         return Int(value.floatValue)
     }
 
-    /// Port of CmcGetFanSpeeds (F%dAc). Returns an empty array when there is no fan.
+    /// Returns an empty array when there is no fan.
     static func fanSpeeds() -> [Double] {
         let count = fanCount()
         guard count > 0, count <= 9 else { return [] }

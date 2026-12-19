@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXColor`.
 enum KXColor: Int, CaseIterable {
     case theme = 0
     case yellow
@@ -26,7 +25,7 @@ enum KXColor: Int, CaseIterable {
     case buttonBackgroundPress
     case navigationBackground
 
-    /// Colorset name in SharedAssets.xcassets (original `KXColor_xxx` names).
+    /// Colorset name in SharedAssets.xcassets.
     var assetName: String {
         switch self {
         case .theme: return "KXColor_Theme"
@@ -106,8 +105,8 @@ enum KXColor: Int, CaseIterable {
     }
 }
 
-/// Port of KXUICommon `KXAppThemeHelper`. Named colors come from Shared/SharedAssets.xcassets
-/// (they carry their own dark variants); the hex fallback is the original pre-10.14 value.
+/// Named colors come from Shared/SharedAssets.xcassets
+/// (they carry their own dark variants); the hex fallback is the pre-10.14 value.
 @MainActor final class KXAppThemeHelper {
     private static func named(_ name: String, _ fallback: NSColor) -> NSColor {
         NSColor(named: name) ?? fallback
@@ -159,7 +158,7 @@ enum KXColor: Int, CaseIterable {
     }
 
     static func getTipsTextColor() -> NSColor { named("tips_text_color", NSColor(hex: 0x94979B)) }
-    /// tips_bg_color has no colorset in KXUICommon; falls back to white like the original pre-10.14 path.
+    /// tips_bg_color has no colorset in KXUICommon; falls back to white.
     static func getTipsViewBgColor() -> NSColor { named("tips_bg_color", NSColor(hex: 0xFFFFFF)) }
     static func getThirdTextColor() -> NSColor { named("third_text_color", NSColor(hex: 0x000000, alpha: 0.85)) }
     static func getSecondTextColor() -> NSColor { named("second_text_color", NSColor(hex: 0x7E7E7E)) }

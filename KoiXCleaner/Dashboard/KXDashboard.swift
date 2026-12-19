@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// The view is flipped (origin top-left) exactly like the original.
+// The view is flipped (origin top-left).
 
 private func KXRound(_ frame: NSRect, _ r: CGFloat) -> NSBezierPath {
     NSBezierPath(roundedRect: frame, xRadius: r, yRadius: r)

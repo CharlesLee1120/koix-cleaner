@@ -3,13 +3,13 @@
 import AppKit
 import ImageIO
 
-// Port of the similar-photo scan: ImageComparator (path collection),
+// The similar-photo scan: ImageComparator (path collection),
 // CalculatePictureFingerprint (50×50 grey-level fingerprint) and ImageGroupCompare
 // (per-minute grouping, pairwise comparison, 0.88 threshold, result cache).
 
 // MARK: - ImageComparator
 
-/// Port of ImageComparator: collects jpg/jpeg/png/gif paths with /usr/bin/find.
+/// Collects jpg/jpeg/png/gif paths with /usr/bin/find.
 final class PCImageComparator {
     private let lock = NSLock()
     private var isCancelCollectPath = false
@@ -54,11 +54,9 @@ final class PCImageComparator {
         return String(decoding: data, as: UTF8.self)
     }
 
-    /// Port of -collectImagePathsInRootPath:.
     func collectImagePaths(inRootPath rootPaths: [String]) -> [String] {
         let roots = PCFileManagerHelper.removeNestedSubPaths(rootPaths)
-        // macOS 10.15+ branch of the original: every file under a library's
-        // originals (or Masters) folder in ~/Pictures is collected.
+        // Every file under a library's originals (or Masters) folder in ~/Pictures is collected.
         var result: [String] = []
         var seen = Set<String>()
         for path in roots {
@@ -83,7 +81,7 @@ final class PCImageComparator {
 
 // MARK: - CalculatePictureFingerprint
 
-/// Port of CalculatePictureFingerprint. The vector holds 2500 grey-level classes
+/// The vector holds 2500 grey-level classes
 /// (0…4) followed by the image type (0 camera, 1 Photoshop, 3 unknown).
 enum PCPictureFingerprint {
     static let imgSize = 50
@@ -135,7 +133,7 @@ enum PCPictureFingerprint {
         return result
     }
 
-    /// Port of +compareDataA:andDataB:. Missing vectors compare like nil NSArrays did.
+    /// Missing vectors compare like nil NSArrays did.
     static func compare(_ dataA: [Int]?, _ dataB: [Int]?) -> Float {
         let count = imgSize * imgSize
         func at(_ v: [Int]?, _ i: Int) -> Int? { v.map { $0[i] } }
@@ -157,8 +155,7 @@ enum PCPictureFingerprint {
         return ratio
     }
 
-    /// Port of ToGrey(). The pixel is the RGBA bytes read as a native UInt32, exactly as
-    /// the original read its bitmap.
+    /// The pixel is the RGBA bytes read as a native UInt32.
     private static func toGrey(_ rgb: UInt32) -> Int {
         let blue = (rgb & 0x0000_00FF) >> 0
         let green = (rgb & 0x0000_FF00) >> 8
@@ -166,7 +163,7 @@ enum PCPictureFingerprint {
         return Int((red * 38 + green * 75 + blue * 15) >> 7)
     }
 
-    /// Port of +getPixels:: the image drawn into a 50×50 RGBA (premultiplied last, big-endian) bitmap.
+    /// The image drawn into a 50×50 RGBA (premultiplied last, big-endian) bitmap.
     private static func getPixels(_ source: CGImageSource) -> [UInt32]? {
         guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         var pixels = [UInt32](repeating: 0, count: imgSize * imgSize)
@@ -182,7 +179,6 @@ enum PCPictureFingerprint {
         return ok ? pixels : nil
     }
 
-    /// Port of +getImageType:.
     private static func imageType(_ source: CGImageSource) -> Int {
         guard let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let tiff = info[kCGImagePropertyTIFFDictionary] as? [CFString: Any] else { return 3 }
@@ -194,9 +190,8 @@ enum PCPictureFingerprint {
 
 // MARK: - ImageGroupCompare
 
-/// Port of ImageGroupCompare. Callbacks replace the original notifications
-/// (SimilatorImageScanProgress / SimilatorImageScanPath / ReloadSimilatorImageTableView)
-/// and may be called from any thread.
+/// Scan progress, the current path and table reloads are reported through callbacks,
+/// which may be called from any thread.
 /// Runs on a background queue; shared state goes through `state`, timers and callbacks on main.
 final class PCImageGroupCompare: @unchecked Sendable {
     typealias Result = [[String: Any]]
@@ -241,7 +236,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         scanCheckTimer?.invalidate()
     }
 
-    /// Port of -photoCompareWithPathArray:. Call from a background queue.
+    /// Call from a background queue.
     func photoCompare(withPathArray sourcePathArray: [String]) {
         let comparator = PCImageComparator()
         self.comparator = comparator
@@ -300,7 +295,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         return Float(Double(_stepTwoScanNum + 1) * 0.4 / total + Double(_stepOneScanNum + 1) * 0.6 / total)
     }
 
-    /// Port of -groupPhotoByTimeWithPaths: (files grouped by creation minute).
+    /// Groups the files by creation minute.
     private func groupPhotoByTime(_ sourcePaths: [String]) -> [String: [String]] {
         var dic: [String: [String]] = [:]
         let fmt = DateFormatter()
@@ -340,7 +335,6 @@ final class PCImageGroupCompare: @unchecked Sendable {
         scanCheckProgressNum = current
     }
 
-    /// Port of -cancelScan.
     func cancelScan() {
         locked {
             _isCancel = true
@@ -353,7 +347,6 @@ final class PCImageGroupCompare: @unchecked Sendable {
         }
     }
 
-    /// Port of -getPictureData:.
     private func getPictureData(_ sourcePaths: [String]) {
         var vectorTemp: [String: [Int]] = [:]
         for (index, path) in sourcePaths.enumerated() {
@@ -384,7 +377,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         dict[PCKey.sectionHeader] = fmt.string(from: createDate)
     }
 
-    /// Port of -setPreferPhoto: the photo with the latest creation date is kept.
+    /// The photo with the latest creation date is kept.
     private func setPreferPhoto(_ dict: inout [String: Any]) {
         var paths: [String] = []
         if let source = dict[PCKey.sourcePath] as? String { paths.append(source) }
@@ -421,7 +414,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         }
     }
 
-    /// Port of -stepForSimilar:vectorTemp: (pairwise comparison inside one minute group).
+    /// Pairwise comparison inside one minute group.
     private func stepForSimilar(_ sourcePaths: [String], vectorTemp: [String: [Int]]) {
         startTimer()
         var alreadyInResultPaths = Set<String>()
@@ -488,7 +481,7 @@ final class PCImageGroupCompare: @unchecked Sendable {
         }
     }
 
-    /// Port of -showResultView: hand the result to the scan page once, then stop.
+    /// Hand the result to the scan page once, then stop.
     private func showResultView() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             guard let self else { return }
@@ -508,12 +501,11 @@ final class PCImageGroupCompare: @unchecked Sendable {
 
     // MARK: helpers
 
-    /// Port of -getMD5WithPathArray:.
     static func md5(_ array: [String]) -> String {
         array.joined().md5String
     }
 
-    /// Port of -convertToJsonData: (pretty printed, newlines removed).
+    /// Pretty printed, newlines removed.
     static func convertToJsonData(_ dict: [String: Any]) -> String? {
         guard let data = try? JSONSerialization.data(withJSONObject: dict, options: .prettyPrinted),
               let json = String(data: data, encoding: .utf8) else { return nil }

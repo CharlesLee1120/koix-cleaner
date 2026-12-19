@@ -3,13 +3,11 @@
 import AppKit
 import Photos
 
-// Port of KXAuthorizationManager (photo / automation parts), KXSystemPhotoCleanerHelper
-// and KXAppleScriptStringEscape.h. Photos library items can't be deleted directly, so,
-// like the original, the selected ones are gathered into the "KoiX Cleaner" album for
-// the user to delete in Photos. PhotoKit is used when the user granted Photos access,
-// the original AppleScript otherwise.
+// Photos / automation authorization and Photos library cleanup. Photos library items can't be
+// deleted directly, so the selected ones are gathered into the "KoiX Cleaner" album for the
+// user to delete in Photos. PhotoKit is used when the user granted Photos access, AppleScript
+// otherwise.
 
-/// Port of PhotoAccessState.
 enum PCPhotoAccessState {
     case notExist, accessed, denied
 }
@@ -20,7 +18,7 @@ enum PCPhotoLibrary {
 
     // MARK: authorization
 
-    /// Port of +checkAuthorizationForAccessAlbum: the library must exist and its files
+    /// The library must exist and its files
     /// be readable.
     static func checkAuthorizationForAccessAlbum() -> PCPhotoAccessState {
         guard let path = PCFileManagerHelper.systemPhotoLibraryPath else { return .notExist }
@@ -47,7 +45,7 @@ enum PCPhotoLibrary {
         }
     }
 
-    /// Port of +checkAuthorizationForCreateAlbum: PhotoKit access, or Automation access to
+    /// PhotoKit access, or Automation access to
     /// Photos proven by creating and deleting a throw-away album.
     static func checkAuthorizationForCreateAlbum() -> Bool {
         if photoKitAuthorized { return true }
@@ -77,7 +75,7 @@ enum PCPhotoLibrary {
         }
     }
 
-    /// Opens Photos (port of -openPhotoAppAction).
+    /// Opens Photos.
     static func openPhotosApp() {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Photos") {
             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
@@ -86,13 +84,13 @@ enum PCPhotoLibrary {
 
     // MARK: album
 
-    /// "B4F3A06E-….jpeg" → "B4F3A06E-…" (the original split the name on ".").
+    /// "B4F3A06E-….jpeg" → "B4F3A06E-…" (the part before the first ".").
     static func assetUUID(fromFileName name: String) -> String {
         name.components(separatedBy: ".").first ?? name
     }
 
-    /// Port of -addPhotoToAlbumWith:: runs in the background and reports whether the
-    /// album could be created (false means no permission) on the main queue.
+    /// Runs in the background and reports on the main queue whether the album could be created
+    /// (false means no permission).
     static func addPhotoToAlbum(with fileNames: [String], completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         DispatchQueue.global().async {
             var authorized = false
@@ -134,7 +132,7 @@ enum PCPhotoLibrary {
         }
     }
 
-    /// Port of -addAlbumsWith:: AppleScript arguments over ~180000 characters overflow the
+    /// AppleScript arguments over ~180000 characters overflow the
     /// stack, so the names are sent 5000 at a time; a failure stops the rest.
     private static func addWithAppleScript(_ fileNames: [String]) -> Bool {
         if fileNames.count < 5000 { return addAlbums(subArray: fileNames) }
@@ -147,15 +145,14 @@ enum PCPhotoLibrary {
         return true
     }
 
-    /// Port of KXEscapeAppleScriptString: backslash then quote; names with a newline
+    /// Backslash then quote; names with a newline
     /// can't be escaped safely and are skipped.
     static func escapeAppleScriptString(_ string: String) -> String? {
         if string.rangeOfCharacter(from: .newlines) != nil { return nil }
         return string.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     }
 
-    /// Port of -addAlbumsWithSubArray:isLastArray: (macOS 10.15+ script, matching the
-    /// file name against the media item id).
+    /// Runs a macOS 10.15+ script that matches the file name against the media item id.
     private static func addAlbums(subArray: [String]) -> Bool {
         let escaped = subArray.compactMap { name -> String? in
             let value = escapeAppleScriptString(name)

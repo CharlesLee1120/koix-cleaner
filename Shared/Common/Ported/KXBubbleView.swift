@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXBubbleStyle`.
 enum KXBubbleStyle: UInt {
     /// Container only; content is added by the caller.
     case custom = 0
@@ -12,7 +11,6 @@ enum KXBubbleStyle: UInt {
     case textButton = 2
 }
 
-/// Port of `KXBubbleArrowDirection`.
 enum KXBubbleArrowDirection: UInt {
     case none = 0
     case topLeft = 1
@@ -21,7 +19,6 @@ enum KXBubbleArrowDirection: UInt {
     case bottomRight = 4
 }
 
-/// Port of `KXBubbleProtocol`.
 @MainActor
 protocol KXBubbleProtocol: AnyObject {
     var style: KXBubbleStyle { get set }
@@ -32,7 +29,7 @@ protocol KXBubbleProtocol: AnyObject {
     func setBubbleButtonText(_ text: String, clickCallback: (() -> Void)?)
 }
 
-/// Port of `KXBubbleView`: 42pt-high tip bubble (KXPopupBubbleView background, 6×12 arrow,
+/// 42pt-high tip bubble (KXPopupBubbleView background, 6×12 arrow,
 /// 4pt radius, 1pt border) placed with Auto Layout. With `autoHide` it removes itself when the
 /// mouse leaves.
 class KXBubbleView: NSView, KXBubbleProtocol {
@@ -109,7 +106,6 @@ class KXBubbleView: NSView, KXBubbleProtocol {
         didSet { updateSubviewsColor() }
     }
 
-    /// Port of `+bubbleWithStyle:arrowDirection:`.
     convenience init(style: KXBubbleStyle, arrowDirection: KXBubbleArrowDirection) {
         self.init(frame: .zero)
         self.style = style
@@ -305,7 +301,7 @@ class KXBubbleView: NSView, KXBubbleProtocol {
     }
 }
 
-/// Port of `KXBubbleWindow`: an `KXBubbleView` in its own borderless window (for tips that
+/// An `KXBubbleView` in its own borderless window (for tips that
 /// must float outside the parent window, e.g. from the status bar monitor).
 class KXBubbleWindow: NSWindowController, KXBubbleProtocol {
     let bubbleView: KXBubbleView = {

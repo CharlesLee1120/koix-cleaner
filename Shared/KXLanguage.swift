@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// App language handling (port of KXCoreFunction LanguageHelper).
+/// App language handling.
 ///
 /// The user may pick a language in Preferences ("zh-Hans" or "en"); otherwise
 /// the system language decides. Strings live in per-module tables:
@@ -61,7 +61,7 @@ func KXText(_ zh: String, _ en: String) -> String {
 }
 
 /// Look up `key` in the given strings table for the current app language.
-/// Most original keys are the Chinese text itself, so a missing entry still reads well.
+/// Most keys are the Chinese text itself, so a missing entry still reads well.
 func KXL(_ key: String, _ table: String = "Localizable") -> String {
     let value = KXLanguage.bundle.localizedString(forKey: key, value: "\u{1}", table: table)
     if value != "\u{1}" { return value }

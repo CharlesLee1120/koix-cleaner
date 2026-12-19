@@ -6,7 +6,6 @@ import CoreAudio
 import CoreMediaIO
 import OSLog
 
-/// Port of Client (Objective-See).
 final class OWLClient {
     var pid: NSNumber?
     var path: String?
@@ -18,7 +17,6 @@ final class OWLClient {
     var targetName: String?
 }
 
-/// Port of Event (Objective-See).
 final class OWLEvent {
     let client: OWLClient
     let device: AVCaptureDevice?
@@ -35,7 +33,6 @@ final class OWLEvent {
     }
 }
 
-/// Port of KXControlCenterLogStatus.
 private struct OWLControlCenterStatus {
     enum Kind { case unknown, systemAudio, microphone, camera, screen }
     var type: Kind
@@ -43,13 +40,13 @@ private struct OWLControlCenterStatus {
     var name: String
 }
 
-/// Port of AVMonitor (Owl2). On macOS 13+ attribution comes from the Control Center
+/// On macOS 13+ attribution comes from the Control Center
 /// log (`com.apple.controlcenter`), screen capture from the 15+ capture logs, and
 /// automation from TCC logs. CoreAudio / CoreMediaIO property listeners track which
-/// physical device is running, as in the original. No root privileges are needed.
+/// physical device is running. No root privileges are needed.
 ///
 /// Listener callbacks run on `eventQueue` / `deviceAccessQueue` and hop to the main queue for
-/// shared state, as in the original.
+/// shared state.
 final class OWLAVMonitor: @unchecked Sendable {
     private static let sendAutomaticEventMinInterval: TimeInterval = 60
     private static let automationExecutionTime: TimeInterval = 1

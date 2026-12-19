@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXMemoryItem.
 final class MONMemoryItem: NSObject {
     var icon: NSImage?
     var name: String?
@@ -10,13 +9,11 @@ final class MONMemoryItem: NSObject {
     var memorySize: UInt64 = 0
 }
 
-/// Port of KillProcessDelegate.
 @MainActor
 protocol MONKillProcessDelegate: AnyObject {
     func killProcess(_ sender: NSView?)
 }
 
-/// Port of MessageViewController (the 250 x 27 tip inside the close bubble).
 private final class MONMessageViewController: NSViewController {
     private var messageLabel: NSTextField!
 
@@ -32,7 +29,7 @@ private final class MONMessageViewController: NSViewController {
     }
 }
 
-/// Port of KXMemoryCellView: a process row (icon, name, memory bar, hover "关闭" button).
+/// A process row (icon, name, memory bar, hover "关闭" button).
 final class MONMemoryCellView: NSTableCellView {
     var progress: Double = 0
     var cellRow = 0

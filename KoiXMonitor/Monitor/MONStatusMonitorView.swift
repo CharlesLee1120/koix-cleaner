@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXMonitorView2: base status view forwarding mouse events to blocks.
+/// Base status view forwarding mouse events to blocks.
 class MONMonitorView2: NSView {
     var actionBlock: (() -> Void)?
     var mouseDownBlock: (() -> Void)?
@@ -55,7 +55,7 @@ class MONMonitorView2: NSView {
     }
 }
 
-/// Port of KXStatusMonitorView: the content of the status item (logo and/or the selected
+/// The content of the status item (logo and/or the selected
 /// CPU / GPU / memory / disk / temperature / fan / network readings).
 ///
 /// Text uses `NSColor.controlTextColor` so the menu bar can tint it (inactive screens, dark mode).
@@ -85,7 +85,6 @@ final class MONStatusMonitorView: MONMonitorView2 {
         awakeSetup()
     }
 
-    /// Port of -awakeFromNib.
     private func awakeSetup() {
         darkModeOn = Self.systemIsDark()
     }
@@ -176,7 +175,7 @@ final class MONStatusMonitorView: MONMonitorView2 {
     private func gpuContainer() -> (NSView, NSSize) {
         let (container, field) = twoLineContainer(value: "%", caption: "GPU")
         gpuUsageField = field
-        // The original passes cpuUsed here.
+        // Seeded with cpuUsed, not a GPU value.
         setGpuUsed(cpuUsed)
         return (container, NSSize(width: 30, height: 22))
     }

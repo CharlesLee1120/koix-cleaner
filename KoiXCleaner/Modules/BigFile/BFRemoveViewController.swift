@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXRemoveViewController (+ KXRemoveViewController.xib): moves the selected files to
+/// Moves the selected files to
 /// the Trash and shows the "clean finished" page.
 final class BFRemoveViewController: BFBaseViewController {
     private let table = "BigFile"
@@ -96,7 +96,7 @@ final class BFRemoveViewController: BFBaseViewController {
     func showCleaningView() {
         let array = BFLargeOldManager.sharedManager().needRemoveItem()
         if array.isEmpty { return }
-        // The original goes straight to the finished page.
+        // Goes straight to the finished page.
         cleaningView.isHidden = true
         doneView.isHidden = false
         removedDescText.stringValue = ""

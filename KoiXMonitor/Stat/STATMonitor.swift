@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of McMonitorFuction: builds the stat dictionaries with the original keys.
+/// Builds the stat dictionaries.
 final class STATMonitorFunction {
     nonisolated(unsafe) static let shared = STATMonitorFunction()
 
@@ -91,7 +91,7 @@ final class STATMonitorFunction {
         ]
     }
 
-    /// Keys: CpuTemp (Double, 0 when unavailable like the original daemon reply).
+    /// Keys: CpuTemp (Double, 0 when unavailable).
     func tempStateInfo(_ completion: @escaping ([String: Any]) -> Void) {
         let temperature = STATSensors.cpuTemperature() ?? 0
         completion(["CpuTemp": NSNumber(value: temperature)])
@@ -104,7 +104,7 @@ final class STATMonitorFunction {
     }
 }
 
-/// Port of McStatMonitor: collects stats every 2 s on a serial queue and posts them on
+/// Collects stats every 2 s on a serial queue and posts them on
 /// NotificationCenter.default (STATNotification.*), only for the items shown in the status bar
 /// (trayType, KXStatusType bits) or when the tray page is open. Network is always collected.
 /// `@unchecked Sendable`: sampling runs on its own serial queue and results are posted as notifications.

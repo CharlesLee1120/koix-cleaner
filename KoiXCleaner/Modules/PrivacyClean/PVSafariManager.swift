@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of SafariPrivacyDataManager (latest version, f046690: the session / autofill items only
-/// depend on Full Disk Access being granted).
+/// Safari privacy data. The session / autofill items only depend on Full Disk Access being
+/// granted.
 final class PVSafariManager: PVBaseBrowserManager {
     nonisolated(unsafe) static let shared = PVSafariManager()
 

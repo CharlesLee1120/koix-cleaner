@@ -7,7 +7,7 @@ import zlib
 // 1. Enumerate the chosen folders (packages are compared as a whole).
 // 2. Group files (>= 200 KiB) and leaf folders by exact size.
 // 3. Folders: compare contents recursively. Files: MD5 of the first 10 MiB; files over
-//    10 MiB that share it are then told apart by a CRC32 of the rest, exactly like the original.
+//    10 MiB that share it are then told apart by a CRC32 of the rest.
 
 let DFBundlePrefix = "F:"
 let DFIndexFileProgress: Float = 0.2
@@ -15,7 +15,6 @@ let DFCalculateProgress: Float = 0.6
 let DFMaxSearchProgress: Float = DFIndexFileProgress + DFCalculateProgress
 let DFFolderCalculateProgress: Float = 0.1
 
-/// Port of McDuplicateFilesDelegate.
 protocol DFDuplicateFilesDelegate: AnyObject {
     /// Returns true to interrupt the scan.
     @discardableResult func progressRate(_ value: Float, progressStr path: String?) -> Bool
@@ -24,7 +23,6 @@ protocol DFDuplicateFilesDelegate: AnyObject {
     func cancelScan() -> Bool
 }
 
-/// Port of KXFileItem.
 /// `@unchecked Sendable`: file records are created on the scan queue and only read after hand-off; not compiler-checked.
 final class DFFileItem: @unchecked Sendable {
     var fileSize: UInt64 = 0
@@ -38,7 +36,6 @@ final class DFFileItem: @unchecked Sendable {
     func addChildrenItem(_ item: DFFileItem) { childrenItemArray.append(item) }
 }
 
-/// Port of KXFileScanManagerDelegate.
 /// Called on background queues, so conformers must be `Sendable`.
 protocol DFFileScanManagerDelegate: AnyObject, Sendable {
     /// Returns true when the scan should stop.
@@ -46,7 +43,6 @@ protocol DFFileScanManagerDelegate: AnyObject, Sendable {
     func scanFileItemDidEnd(_ userCancel: Bool)
 }
 
-/// Port of FileCheckCanRemove (KXDuplicateHelp).
 func DFFileCheckCanRemove(_ path: String) -> Bool {
     let fm = FileManager.default
     var isDir: ObjCBool = false
@@ -56,12 +52,11 @@ func DFFileCheckCanRemove(_ path: String) -> Bool {
     return fm.isDeletableFile(atPath: path)
 }
 
-/// Port of FileMD5HashWithData: lowercase hex MD5.
+/// Lowercase hex MD5.
 func DFMD5Hash(_ data: Data) -> String {
     Insecure.MD5.hash(data: data).map { String(format: "%02x", $0) }.joined()
 }
 
-/// Port of KXDuplicateFileScanManager.
 final class DFFileScanManager {
     private let excludeArray: [String]
 
@@ -202,7 +197,6 @@ final class DFFileScanManager {
         }
     }
 
-    /// Port of `+calculateSize:delegate:` (package size, at most ~30k entries).
     static func calculateSize(_ path: String, delegate showDelegate: DFDuplicateFilesDelegate?) -> UInt64 {
         guard FileManager.default.fileExists(atPath: path) else { return 0 }
         var fileStat = stat()
@@ -240,7 +234,7 @@ final class DFFileScanManager {
     }
 }
 
-/// Port of KXDuplicateFiles: finds duplicates among the items the scan manager reports.
+/// Finds duplicates among the items the scan manager reports.
 /// `@unchecked Sendable`: driven from one scan queue; the parallel MD5 step holds `md5Lock`.
 final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
     private static let defaultFilterSize: UInt64 = 200 * 1024
@@ -358,7 +352,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
 
     // MARK: hashing
 
-    /// Port of `-insertHashDictionary:process:`.
     private func insertHashDictionary(_ fileList: [DFFileItem], process: Float) {
         guard fileList.count >= 2 else { return }
         // Filled from concurrentPerform below; every mutation holds md5Lock.
@@ -412,7 +405,7 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
                         crc = data.withUnsafeBytes { buffer in
                             crc32(crc, buffer.bindMemory(to: Bytef.self).baseAddress, uInt(buffer.count))
                         }
-                        // Same offsets as the original (it continues from `offset`, not from 10 MiB).
+                        // Continues from `offset`, not from 10 MiB.
                         offset += UInt64(data.count)
                         try? fileHandle?.seek(toOffset: offset)
                         data = (try? fileHandle?.read(upToCount: chunkSize)) ?? Data()
@@ -439,7 +432,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
         }
     }
 
-    /// Port of `-hashCompare:dirType:process:`.
     @discardableResult
     private func hashCompare(_ pathArray: [DFFileItem], dirType: Bool, process: Float) -> [DFFileItem] {
         var hashPathArray = pathArray
@@ -458,7 +450,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
         return hashPathArray
     }
 
-    /// Port of `-addDuplicateFileToResult:fileSize:`.
     private func addDuplicateFileToResult(_ resultArray: [DFFileItem], fileSize: String) {
         if resultArray.isEmpty { return }
         var resultDic: [String: [DFFileItem]] = [:]
@@ -469,7 +460,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
         sendResultToDelegate(resultDic, fileSize: UInt64(Int64(fileSize) ?? 0))
     }
 
-    /// Port of `-dirContentsEqualAtItem:item2:layer:process:`.
     private func dirContentsEqual(_ item1: DFFileItem?, _ item2: DFFileItem?, layer: Int, process: Float) -> Bool {
         if stopped { return false }
         guard let item1, let item2 else { return false }
@@ -535,7 +525,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
         return true
     }
 
-    /// Port of `-bundleCompare:fileSize:process:`.
     private func bundleCompare(_ pathArray: [DFFileItem], fileSize: String, process: Float) {
         var tempMatchesDirDict: [String: [DFFileItem]] = [:]
         var compareArray = pathArray
@@ -547,7 +536,7 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
             if compareItemArray.contains(where: { $0 === fileItem }) { continue }
             compareItemArray.append(fileItem)
 
-            // Unsigned index with wrap-around, like the original NSUInteger loop.
+            // Unsigned index with wrap-around.
             var j: UInt = 0
             while j < UInt(compareArray.count) {
                 defer { j &+= 1 }
@@ -605,7 +594,6 @@ final class DFDuplicateFiles: DFFileScanManagerDelegate, @unchecked Sendable {
         }
     }
 
-    /// Port of `-searchDuplicateFiles`.
     private func searchDuplicateFiles() {
         let fileKeys = Array(matchesFileSize.keys)
         let dirKeys = Array(matchesDirSize.keys)

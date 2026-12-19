@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of KXFileMoveMask, KXCircleDiskView, KXDiskCollectionViewItem and KXFileCustomPathView
-// (the cards on the destination page). Item size 140×202, non-flipped.
+// The cards on the destination page: disk items, the custom path card and the hover mask.
+// Item size 140×202, non-flipped.
 
 private let fmHoverBorder = NSColor(hex: 0x9A9A9A, alpha: 0.2)
 private let fmHoverFill = NSColor(hex: 0xC0C0C0, alpha: 0.05)
@@ -41,7 +41,7 @@ protocol FMFileMoveMaskDelegate: AnyObject {
     func fileMoveMaskSelect(_ select: Bool)
 }
 
-/// Port of KXFileMoveMask: the collection item's root view, reporting hover and selection.
+/// The collection item's root view, reporting hover and selection.
 final class FMFileMoveMask: NSView {
     weak var delegate: FMFileMoveMaskDelegate?
     private var trackingArea: NSTrackingArea?
@@ -63,7 +63,7 @@ final class FMFileMoveMask: NSView {
     override func mouseExited(with event: NSEvent) { delegate?.fileMoveMaskMoveOut() }
 }
 
-/// Port of KXCircleDiskView: the used-space arc around the disk icon (flipped).
+/// The used-space arc around the disk icon (flipped).
 final class FMCircleDiskView: NSView {
     private var usedFullSize: UInt64 = 0
     private var totalFullSize: UInt64 = 0
@@ -104,7 +104,7 @@ protocol FMDiskCollectionViewItemDelegate: AnyObject {
     func collectionViewItemBeSelect(_ model: FMDisk?)
 }
 
-/// Port of KXDiskCollectionViewItem: one external volume card.
+/// One external volume card.
 final class FMDiskCollectionViewItem: NSCollectionViewItem, FMFileMoveMaskDelegate {
     static let identifier = NSUserInterfaceItemIdentifier("KXDiskCollectionViewItem")
 
@@ -247,7 +247,7 @@ protocol FMFileCustomPathViewDelegate: AnyObject {
     func fileCustomPathViewDidClick()
 }
 
-/// Port of KXFileCustomPathView: the "Custom path" card.
+/// The "Custom path" card.
 final class FMFileCustomPathView: NSView {
     let diskImageBgView = NSImageView()
     let diskImageView = NSImageView()

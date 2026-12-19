@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of KXScanViewController (KoiX status page).
 
-/// Port of FileCheckCanRemove(): existing, deletable, and writable when a folder.
+/// Whether the path exists, is deletable, and is writable when it is a folder.
 func PCFileCheckCanRemove(_ path: String) -> Bool {
     let fm = FileManager.default
     var isDir: ObjCBool = false

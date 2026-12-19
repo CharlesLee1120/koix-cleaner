@@ -6,9 +6,8 @@ import IOKit.ps
 import DiskArbitration
 import SystemConfiguration
 
-// Ports of McCpuInfo / McMemoryInfo / McNetInfo / McDiskInfo / McGpuInfo
-// and their Cmc* helpers. These are not thread-safe on their own; STATMonitorFunction
-// serialises access.
+// CPU, memory, network, disk and GPU info readers and their helpers. These are not
+// thread-safe on their own; STATMonitorFunction serialises access.
 
 // MARK: - CPU (McCpuInfo + CmcProcessor)
 
@@ -103,7 +102,7 @@ final class STATCpuInfo {
         return true
     }
 
-    /// Port of GetCpuUsage: per cpu user/system/idle fractions followed by the totals.
+    /// Per cpu user/system/idle fractions followed by the totals.
     func getCpuUsage() -> [NSNumber]? {
         guard cpuCount > 0, !cpuTicks.isEmpty else { return nil }
         let old = cpuTicks
@@ -170,7 +169,6 @@ final class STATMemoryInfo {
         _ = updateMemSpeedType()
     }
 
-    /// Port of CmcGetPhysMemoryInfo2.
     static func physMemoryInfo() -> (info: [UInt64], pageIO: [UInt64])? {
         if totalMemory == 0 {
             var mib: [Int32] = [CTL_HW, HW_MEMSIZE]
@@ -219,7 +217,7 @@ final class STATMemoryInfo {
         return true
     }
 
-    /// Port of CmcGetMemoryType: reads dimm-types / dimm-speeds of the "memory" device tree node.
+    /// Reads dimm-types / dimm-speeds of the "memory" device tree node.
     func updateMemSpeedType() -> Bool {
         let root = IORegistryGetRootEntry(kIOMainPortDefault)
         defer { IOObjectRelease(root) }
@@ -277,7 +275,6 @@ final class STATNetInfo {
         _ = updatePacketsInfo()
     }
 
-    /// Port of CmcGetNetPacketsInfo (NET_RT_IFLIST2, physical interfaces first, fallback to all non-local).
     static func netPacketsInfo() -> (pRecv: UInt64, pSend: UInt64, bRecv: UInt64, bSend: UInt64)? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
         var len = 0
@@ -339,7 +336,6 @@ final class STATNetInfo {
         return [NSNumber(value: down), NSNumber(value: up)]
     }
 
-    /// Port of GetInterfaceInformation (CmcGetNetInterfaceInfo / CmcGetInterfacePref / CmcGetNetLocation).
     @discardableResult
     func getInterfaceInformation() -> Bool {
         if store == nil { store = SCDynamicStoreCreate(nil, "KoiXMonitor" as CFString, nil, nil) }
@@ -429,7 +425,6 @@ final class STATDiskInfo {
         blockDrivers.forEach { if $0 != 0 { IOObjectRelease($0) } }
     }
 
-    /// Port of CmcGetFsStatByFM.
     static func fsStat(_ path: String) -> (free: UInt64, total: UInt64)? {
         guard let attrs = try? FileManager.default.attributesOfFileSystem(forPath: path) else { return nil }
         let free = (attrs[.systemFreeSize] as? NSNumber)?.uint64Value ?? 0
@@ -469,7 +464,6 @@ final class STATDiskInfo {
         return result
     }
 
-    /// Port of CmcGetDiskDescr (DiskArbitration description of the volume at `path`).
     private static func fillDiskDescription(path: String, into info: STATVolumeInfo) -> Bool {
         guard let session = DASessionCreate(kCFAllocatorDefault) else { return false }
         let url = URL(fileURLWithPath: path, isDirectory: true) as CFURL
@@ -514,7 +508,6 @@ final class STATDiskInfo {
         }
     }
 
-    /// Port of CmcGetDiskReadWriteBytes.
     private func diskReadWriteBytes() -> (read: UInt64, write: UInt64)? {
         loadBlockDrivers()
         var read: UInt64 = 0, write: UInt64 = 0
@@ -605,7 +598,6 @@ final class STATGpuInfo {
 // MARK: - McStatInfoHelp
 
 enum STATInfoHelp {
-    /// Port of +[McStatInfoHelp checkBatteryExist].
     static func checkBatteryExist() -> Bool {
         let battery = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
         guard battery != 0 else { return false }

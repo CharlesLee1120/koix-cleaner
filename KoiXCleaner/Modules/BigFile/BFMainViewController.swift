@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXBigMainViewController (+ KXBigMainViewController.xib): start page, scanning
+/// Start page, scanning
 /// page and "no result" page.
 final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegate {
     private let table = "BigFile"
 
-    // Shared with the scan thread through the nonisolated scanner callbacks (as in the original).
+    // Shared with the scan thread through the nonisolated scanner callbacks.
     private nonisolated(unsafe) var isStopScan = false
     private nonisolated(unsafe) var scanEnd = false
     private var startScanTime: CFAbsoluteTime = 0
@@ -229,8 +229,8 @@ final class BFMainViewController: BFBaseViewController, BFLargeOldScannerDelegat
                                              userInfo: nil, repeats: true)
     }
 
-    /// The original spun the run loop until the scan thread ended; the end callback already
-    /// hops to the main queue, so the page simply changes when it arrives.
+    /// Does not wait for the scan thread to end: the end callback hops to the main queue,
+    /// so the page simply changes when it arrives.
     @objc private func cancelScanAction(_ sender: Any?) {
         isStopScan = true
         largeOldScanner?.stopScan()

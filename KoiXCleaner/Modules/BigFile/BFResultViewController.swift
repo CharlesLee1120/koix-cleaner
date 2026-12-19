@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXResultViewController (+ KXResultViewController.xib): grouped result outline with
+/// Grouped result outline with
 /// type filters, check boxes and an optional preview pane.
 final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, BFRowViewDelegate {
     private let table = "BigFile"
@@ -185,7 +185,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
         noFileImage.imageScaling = .scaleProportionallyDown
         noFileImage.autoresizingMask = fixed
         noFileView.addSubview(noFileImage)
-        // Centred on the xib label (320, 102, 139 × 16) but wide enough for English.
+        // Centred on the (320, 102, 139 × 16) label slot but wide enough for English.
         noFileDescLabel = BFMakeLabel(NSRect(x: 190, y: 102, width: 400, height: 16),
                                       KXL("KXResultViewController_initViewText_noFileDescLabel_9", table),
                                       font: NSFontHelper.getLightSystemFont(12), color: NSColor(hex: 0x94979B), alignment: .center)
@@ -274,7 +274,7 @@ final class BFResultViewController: BFBaseViewController, NSOutlineViewDataSourc
     /// Margin of the list and preview, matching the header banner.
     private static let inset: CGFloat = 20
 
-    /// Port of `-setupViews`: back button right of the total size text.
+    /// Back button right of the total size text.
     private func setupViews() {
         backBtn.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

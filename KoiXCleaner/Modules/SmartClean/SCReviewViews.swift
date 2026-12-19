@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of View/CleanBigViewCell (BigCleanParaentCellView, CategoryCellView, SubCategoryCellView,
-// ActionItemCellView, ResultCellView, KXResultTableRowView), View/CustomView/CategoryProgressView +
-// CategorySmallProgressView and Util/KXCleanerScroller, rebuilt from KXCleanBigViewController.xib.
+// Smart Clean review views: the base / category / subcategory / action / result cells,
+// the result row view, the small category progress view and the scroller.
 
 enum SCCellIdentifier {
     static let category = NSUserInterfaceItemIdentifier("CategoryCellView")
@@ -120,7 +119,7 @@ class SCBaseCellView: NSTableCellView {
     let iconView = NSImageView(frame: .zero)
     let titleLabel = SCLabel(.zero, font: SCCellTitleFont, color: KXAppThemeHelper.getTitleColor())
     let sizeLabel = SCLabel(.zero, font: NSFontHelper.getLightSystemFont(12), color: KXAppThemeHelper.getTitleColor())
-    /// The xib's fixed-frame container (top-left anchored).
+    /// Fixed-frame container (top-left anchored).
     let container = NSView(frame: .zero)
     private var tracking: NSTrackingArea?
     private var highlighted = false

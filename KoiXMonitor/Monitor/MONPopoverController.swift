@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXMonitorPoppverController: the KXPopupBubble under the status item hosting the tabs.
+/// The KXPopupBubble under the status item hosting the tabs.
 @MainActor
 final class MONPopoverController: NSObject {
     private(set) var bubble: KXPopupBubble!
@@ -51,7 +51,7 @@ final class MONPopoverController: NSObject {
         return bubble
     }
 
-    /// Port of configBubbleWithCurrentState: arrow under the status item, kept on screen.
+    /// Arrow under the status item, kept on screen.
     @discardableResult
     func configBubbleWithCurrentState() -> NSPoint {
         let bubble = setupBubble()

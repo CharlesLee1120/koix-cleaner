@@ -280,7 +280,7 @@ final class HWHardwareViewController: KXBaseViewController, NSOutlineViewDelegat
 final class HWHardwareWindowController: KXBaseWindowController {
     private let hardViewController = HWHardwareViewController()
 
-    /// Replaces the original delegate's windowWillDismiss:.
+    /// Called when the window is about to be dismissed.
     var onWindowWillDismiss: (() -> Void)?
 
     override var toolIdentifier: String { "KoiXCleanerHardwareWindowController" }

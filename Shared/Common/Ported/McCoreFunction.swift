@@ -3,7 +3,7 @@
 import AppKit
 import Darwin
 
-/// Port of `McCleanRemoveType`. The `…Root` variants first try as the user and fall back
+/// The `…Root` variants first try as the user and fall back
 /// to one administrator prompt (KXPrivileged) for the paths that failed.
 enum McCleanRemoveType: Int {
     case moveTrash = 0
@@ -18,7 +18,7 @@ enum McCleanRemoveType: Int {
     var isRoot: Bool { rawValue > 99 }
 }
 
-/// Port of `AppBinaryType`. For `cutunlessBinary` the value names the architecture to KEEP
+/// For `cutunlessBinary` the value names the architecture to KEEP
 /// (`.x86` → `lipo -thin x86_64`, `.arm64` → `lipo -thin arm64`), like the daemon.
 enum AppBinaryType: Int {
     case none = 0
@@ -27,18 +27,15 @@ enum AppBinaryType: Int {
     case both = 3
 }
 
-/// Port of `ProcessOrderEnum`.
 enum ProcessOrderEnum {
     case pid, processName, cpu, thread, memory, user, kind, cpuTime
 }
 
-/// Port of `McCleanDelegate`.
 protocol McCleanDelegate: AnyObject, Sendable {
     @discardableResult func cleanProgressRate(_ value: Float) -> Bool
     func cleanEnd()
 }
 
-/// Port of `McProcessInfoData`.
 final class McProcessInfoData: NSObject {
     var pid: Int32 = 0
     var ppid: Int32 = 0
@@ -62,14 +59,13 @@ final class McProcessInfoData: NSObject {
     var downSpeed: Double = 0
 }
 
-/// Port of KXCoreFunction `McCoreFunction` without the root daemon: operations run as the
+/// Operations run as the
 /// user (FileManager / NSWorkspace / Process) and fall back to `KXPrivileged` (one admin prompt
 /// per batch) when root is required. Async variants call back on a background queue.
 /// `@unchecked Sendable`: the only mutable state (`previousProcesses`) is guarded by
 /// `processLock`; everything else is immutable.
 final class McCoreFunction: @unchecked Sendable {
     static let shared = McCoreFunction()
-    /// Original `+shareCoreFuction`.
     static func shareCoreFuction() -> McCoreFunction { shared }
 
     static func isAppStoreVersion() -> Bool { false }
@@ -290,8 +286,7 @@ final class McCoreFunction: @unchecked Sendable {
         return machine.hasPrefix("arm64") ? "arm64" : "x86_64"
     }
 
-    /// Port of `removeFileArch` adapted to Apple Silicon: keeps only this Mac's architecture
-    /// (the original kept Intel slices only). Fails if the binary is not universal.
+    /// Keeps only this Mac's architecture. Fails if the binary is not universal.
     static func removeFileArch(_ path: String) -> Bool {
         guard let archs = KXShellExcuteHelper.executeLaunchPath("/usr/bin/lipo", arguments: ["-archs", path], timeout: 30)?
             .split(whereSeparator: \.isWhitespace).map(String.init), archs.count > 1, archs.contains(nativeArch) else { return false }

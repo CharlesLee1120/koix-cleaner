@@ -7,7 +7,7 @@ class DFBaseViewController: KXBaseViewController {
     var dfTool: DFToolController? { view.kxToolController as? DFToolController }
 }
 
-/// Port of KXDuplicateWindowController: the Duplicates tool, shown in the main window.
+/// The Duplicates tool, shown in the main window.
 /// Pages are swapped inside the tool.
 final class DFToolController: KXToolController {
     private(set) var itemManager = DFItemManager()
@@ -19,7 +19,6 @@ final class DFToolController: KXToolController {
         showBaseViewController()
     }
 
-    /// Port of `window.contentViewController = controller`.
     func setContentController(_ controller: NSViewController?) {
         currentController?.view.removeFromSuperview()
         currentController = controller

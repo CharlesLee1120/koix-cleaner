@@ -3,13 +3,12 @@
 import AppKit
 import Darwin
 
-// Port of BaseBrowserPrivacyDataManager, including its path safety checks.
 
 private func PVIsSystemPathAlias(_ prefix: String) -> Bool {
     prefix == "/tmp" || prefix == "/var" || prefix == "/etc"
 }
 
-/// Port of KXPrivacyPathHasUnsafeSymlink: rejects a path when any component (other than the
+/// Rejects a path when any component (other than the
 /// /tmp, /var, /etc aliases) is a symlink.
 func PVPathHasUnsafeSymlink(_ path: String?) -> Bool {
     guard let path, !path.isEmpty else { return true }
@@ -38,7 +37,6 @@ func PVPathHasUnsafeSymlink(_ path: String?) -> Bool {
     return false
 }
 
-/// Port of KXPrivacyContainmentKey.
 func PVContainmentKey(_ path: String?) -> String? {
     guard let path, !path.isEmpty else { return nil }
     var s = (path as NSString).standardizingPath
@@ -51,7 +49,6 @@ func PVContainmentKey(_ path: String?) -> String? {
     return s
 }
 
-/// Port of KXPrivacyPathKeyStaysUnderVenueKey.
 func PVPathKeyStaysUnderVenueKey(_ pathKey: String?, _ venueKey: String?) -> Bool {
     guard let pathKey, let venueKey, !pathKey.isEmpty, !venueKey.isEmpty else { return false }
     return pathKey == venueKey || pathKey.hasPrefix(venueKey + "/")
@@ -179,14 +176,14 @@ class PVBaseBrowserManager {
 
     // MARK: helpers
 
-    /// Port of -cleanDataBy:executeSql:at: — runs `sql` once per checked item, binding its name.
+    /// — runs `sql` once per checked item, binding its name.
     @discardableResult
     func cleanData(by db: PVSQLiteDatabase, executeSql sql: String, at categoryData: PVPrivacyCategoryData) -> Bool {
         var cleanNum = 0
         db.beginTransaction()
         for case let item as PVPrivacyItemData in categoryData.subItems ?? [] {
-            // The original used `break` here, which stopped at the first unchecked row and left
-            // later checked rows untouched; skipping unchecked rows cleans exactly the selection.
+            // Unchecked rows are skipped rather than ending the loop, so exactly the
+            // selection is cleaned.
             guard item.state == .on else { continue }
             if db.executeUpdate(sql, [item.itemName]) {
                 cleanNum += item.totalSubNum
@@ -200,7 +197,6 @@ class PVBaseBrowserManager {
         return true
     }
 
-    /// Port of -getPrivacyItemArrayByPath:fileLevel:scanApp:includeDir:.
     /// level: 文件系统递归的深度, -1 递归到最后一层
     func privacyItemArray(byPath path: String?, fileLevel level: Int, scanApp: Bool, includeDir includeDirectory: Bool) -> [PVBasePrivacyData] {
         guard let path, !path.isEmpty, !PVPathHasUnsafeSymlink(path) else {
@@ -238,8 +234,8 @@ class PVBaseBrowserManager {
         return array
     }
 
-    /// Port of -cleanPrivacyFileArray:. Files the user cannot delete are handed to the admin
-    /// prompt (the original's root daemon removal), still only inside this browser's data folder.
+    /// Files the user cannot delete are handed to the admin
+    /// prompt, still only inside this browser's data folder.
     func cleanPrivacyFileArray(_ array: [PVBasePrivacyData]?) -> Bool {
         guard let array else { return true }
         let fileManager = FileManager.default
@@ -280,7 +276,6 @@ class PVBaseBrowserManager {
         return successNum == needDealNum
     }
 
-    /// Port of -getItemDataByPath:.
     func itemData(byPath path: String) -> PVPrivacyFileItemData? {
         guard !path.isEmpty, !PVPathHasUnsafeSymlink(path), PVPathStaysUnderVenue(path, browserDefaultPath()) else { return nil }
         var st = stat()
@@ -293,7 +288,7 @@ class PVBaseBrowserManager {
         return item
     }
 
-    /// Port of -getReadableDBByPath:running:. When the browser is running the database is copied
+    /// When the browser is running the database is copied
     /// to `koix_back_<name>` next to it and the copy is read. The block gets the open database;
     /// it is closed afterwards and the copy removed.
     func withReadableDB(_ defaultDbPath: String, running: Bool, _ body: (PVSQLiteDatabase) -> Void) -> Bool {

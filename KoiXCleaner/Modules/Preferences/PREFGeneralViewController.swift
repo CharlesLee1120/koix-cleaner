@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PreferenceViewController ("通用" tab): language, theme, leftovers watch,
+/// Language, theme, leftovers watch,
 /// trash size reminder and the close-main-panel (dock) behaviour.
 final class PREFGeneralViewController: KXBaseViewController {
     /// Monitor preference keys and values.
@@ -419,7 +419,6 @@ final class PREFGeneralViewController: KXBaseViewController {
         }
     }
 
-    /// Port of FullDiskAccessPermissionViewController's request sheet (OK / Cancel, closing = cancel).
     private func showFullDiskAccessRequest(title: String, okTitle: String, onClose: (() -> Void)?,
                                            onOK: @escaping () -> Void, onCancel: (() -> Void)?) {
         let alert = NSAlert()
@@ -442,7 +441,6 @@ final class PREFGeneralViewController: KXBaseViewController {
         }
     }
 
-    /// Port of openFullDiskPermissinGuideWindow (KXPermissionGuideWndController).
     private func openFullDiskPermissionGuideWindow() {
         KXFullDiskAccessManager.openFullDiskAuthPrefreence()
         if !isMonitorRunning { KXMonitorLauncher.launch() }
@@ -590,7 +588,7 @@ final class PREFGeneralViewController: KXBaseViewController {
         changeAppLanguage("en")
     }
 
-    /// The radio images only change after the relaunch, like the original.
+    /// The radio images only change after the relaunch.
     private func restoreLanguageRadios() {
         setRadio(radioControls[3], on: KXLanguage.isChinese)
         setRadio(radioControls[2], on: !KXLanguage.isChinese)

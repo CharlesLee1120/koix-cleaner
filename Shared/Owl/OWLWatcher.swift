@@ -3,8 +3,7 @@
 import AppKit
 import UserNotifications
 
-/// Privacy protection engine entry point for the status bar monitor
-/// (the original monitor called `[[Owl2Manager sharedManager] startOwlProtect]` at launch).
+/// Privacy protection engine entry point for the status bar monitor.
 ///
 /// `start()` loads switches and the allow list from the shared database, starts the
 /// camera / microphone / speaker / screen / automation watchers that are switched on and

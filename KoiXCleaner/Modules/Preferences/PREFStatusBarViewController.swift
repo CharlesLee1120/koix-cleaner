@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXPreferenceMaskView: covers the options while the status bar is disabled.
+/// Covers the options while the status bar is disabled.
 final class PREFMaskView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -27,9 +27,8 @@ final class PREFMaskView: NSView {
     override func rightMouseUp(with event: NSEvent) {}
 }
 
-/// Port of KXPreferenceStatusBarViewController ("状态栏" tab).
 final class PREFStatusBarViewController: KXBaseViewController {
-    /// Original distributed notification the monitor listened to.
+    /// Distributed notification the monitor listens to.
     static let statusChangedNotification = "StatusChangedNotification"
 
     private var myStatusType = 0
@@ -279,7 +278,6 @@ final class PREFStatusBarViewController: KXBaseViewController {
             $0.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             $0.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
         ] }
-        // macOS 11+ branch of the original.
         checked.prefPin { [
             $0.topAnchor.constraint(equalTo: container.topAnchor),
             $0.rightAnchor.constraint(equalTo: container.rightAnchor),

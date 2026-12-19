@@ -2,25 +2,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of CheckBoxUpdateDelegate.
 @MainActor
 protocol DFCheckBoxUpdateDelegate: AnyObject {
     func updateDupBatchSelectedState(_ item: DFDuplicateBatch, button sender: NSButton)
     func updateDupFileSelectedState(_ item: DFDuplicateFile, button sender: NSButton)
 }
 
-/// Port of ExpandItemDelegate.
 @MainActor
 protocol DFExpandItemDelegate: AnyObject {
     func expandOrCollapseItem(_ item: DFDuplicateBatch)
 }
 
-/// Port of ExpandOutlineView: no disclosure triangle.
+/// No disclosure triangle.
 final class DFExpandOutlineView: NSOutlineView {
     override func frameOfOutlineCell(atRow row: Int) -> NSRect { .zero }
 }
 
-/// Port of DuplicateRowView: plain background and flat selection colour.
+/// Plain background and flat selection colour.
 final class DFRowView: NSTableRowView {
     private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
@@ -62,7 +60,7 @@ class DFHoverCellView: NSTableCellView {
         set { super.backgroundStyle = .normal }
     }
 
-    /// Shows `bubble` above `checkBox` like the original read-only hint.
+    /// Shows `bubble` above `checkBox` as a read-only hint.
     func showBubble(_ bubble: KXBubbleView, from checkBox: NSView) {
         guard let contentView = window?.contentView else { return }
         var point = checkBox.convert(NSPoint(x: -23, y: -2), to: nil)
@@ -72,7 +70,6 @@ class DFHoverCellView: NSTableCellView {
     }
 }
 
-/// Port of DuplicateRootCellView (group row, 44 pt).
 final class DFRootCellView: DFHoverCellView {
     static let identifier = NSUserInterfaceItemIdentifier("duplicateRootCellView")
 
@@ -219,7 +216,6 @@ final class DFRootCellView: DFHoverCellView {
     }
 }
 
-/// Port of DuplicateSubItemCellView (one copy, 30 pt in the outline / 34 pt in the preview list).
 final class DFSubItemCellView: DFHoverCellView {
     static let outlineIdentifier = NSUserInterfaceItemIdentifier("duplicateSubItemCellView")
     static let tableIdentifier = NSUserInterfaceItemIdentifier("duplicateItemTableCellView")

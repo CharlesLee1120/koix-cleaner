@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyCleanResultViewController.
 final class PVCleanResultViewController: KXBaseViewController {
     var cleanNum = 0
 

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of SizeHelper (1000-based, two decimals).
 enum DFSizeHelper {
     static func getFileSizeStringBySize(_ fileSize: Double) -> String {
         let k = 1000.0
@@ -14,7 +13,6 @@ enum DFSizeHelper {
     }
 }
 
-/// Port of KXDuplicateFile (one copy).
 /// `@unchecked Sendable`: created by the scanner and handed to the main thread / the remove queue one owner at a time; not compiler-checked.
 final class DFDuplicateFile: NSObject, @unchecked Sendable {
     var filePath = ""
@@ -27,7 +25,6 @@ final class DFDuplicateFile: NSObject, @unchecked Sendable {
     var externalStorage = false
 }
 
-/// Port of KXDuplicateBatch (a group of identical copies).
 final class DFDuplicateBatch: NSObject {
     var fileName = ""
     var iconImage: NSImage?
@@ -46,15 +43,14 @@ final class DFDuplicateBatch: NSObject {
     }
 }
 
-/// Port of KXDuplicateItemManagerDelegate.
 protocol DFItemManagerDelegate: AnyObject {
     func cleanDuplicateItemBegin()
     func cleanDuplicateItem(_ path: String, currentIndex index: Int, totalItemCounts total: Int)
     func cleanDuplicateItemEnd(_ cleanSize: UInt64)
 }
 
-/// Port of KXDuplicateItemManager: scan results, smart selection and removal to the Trash.
-/// `@unchecked Sendable`: `resultItemArray` is guarded by `lock`; the clean flags are plain flags (as in the original).
+/// Scan results, smart selection and removal to the Trash.
+/// `@unchecked Sendable`: `resultItemArray` is guarded by `lock`; the clean flags are plain flags.
 final class DFItemManager: @unchecked Sendable {
     weak var delegate: DFItemManagerDelegate?
     private(set) var isCleaning = false
@@ -135,7 +131,7 @@ final class DFItemManager: @unchecked Sendable {
         NSPredicate(format: "SELF MATCHES %@", regexString).evaluate(with: str)
     }
 
-    /// Port of `+autoSelectedResult:`: keeps one copy per group (the one without a copy-like
+    /// Keeps one copy per group (the one without a copy-like
     /// name, else the newest one) and selects the others.
     @discardableResult
     static func autoSelectedResult(_ itemArray: [DFDuplicateBatch]) -> Int {
@@ -193,7 +189,7 @@ final class DFItemManager: @unchecked Sendable {
 
     func cancelCleaning() { isCleaningCanceled = true }
 
-    /// Port of `-removeDuplicateItem:toTrash:`. Selected copies always go to the Trash.
+    /// Selected copies always go to the Trash.
     func removeDuplicateItem(_ itemArray: [DFDuplicateBatch]) {
         isCleaningCanceled = false
         isCleaning = true

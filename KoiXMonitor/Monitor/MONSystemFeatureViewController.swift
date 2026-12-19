@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of ToolCongireDelegate: opens the windows the popover hosts in the monitor.
+/// Opens the windows the popover hosts in the monitor.
 @MainActor
 protocol MONToolConfigureDelegate: AnyObject {
     func showHardwareWindow()
 }
 
-/// Port of KXSystemFeatureViewController: the "系统功能" tab (CPU temperature, fan, disk usage,
+/// The "系统功能" tab (CPU temperature, fan, disk usage,
 /// network speed chart and the privacy protection cards). 340 x 330, non-flipped.
 final class MONSystemFeatureViewController: NSViewController {
     weak var delegate: MONToolConfigureDelegate?
@@ -151,7 +151,6 @@ final class MONSystemFeatureViewController: NSViewController {
         downSpeedPlotView.replaceData(withHistory: downSpeedHistory?.valueArray ?? [])
     }
 
-    /// Port of viewDidAppear (called when the bubble shows).
     private func observeHistories() {
         if downObserver == nil, let history = downSpeedHistory {
             downObserver = history.addObserver { [weak self] value in self?.downSpeedPlotView?.feed(MONPointType(max(0, value))) }
@@ -178,7 +177,6 @@ final class MONSystemFeatureViewController: NSViewController {
         }
     }
 
-    /// Port of stringArrayFromNetSpeedWithoutSpacing:.
     private static func netSpeedParts(_ value: Float) -> (Float, String) {
         value > 1000 ? (value / 1000, "MB/s") : (value, "KB/s")
     }

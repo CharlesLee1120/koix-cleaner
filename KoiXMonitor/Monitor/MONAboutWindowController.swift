@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXHoverButton: borderless link button with the pointing-hand cursor.
+/// Borderless link button with the pointing-hand cursor.
 private final class MONHoverButton: NSButton {
     private var hoverArea: NSTrackingArea?
 
@@ -19,7 +19,6 @@ private final class MONHoverButton: NSButton {
     override func mouseExited(with event: NSEvent) { NSCursor.arrow.set() }
 }
 
-/// Port of KXAboutWindow as shown from the popover's settings menu ("关于 KoiX Cleaner"), 360 x 270.
 final class MONAboutWindowController: NSWindowController {
     private static let grayColor = NSColor(hex: 0x989A9E)
 

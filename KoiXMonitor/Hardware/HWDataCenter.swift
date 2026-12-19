@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of HardwareBaseModel.
 /// `@unchecked Sendable`: built on a background queue and handed to the main thread when done; not compiler-checked.
 class HWHardwareBaseModel: NSObject, @unchecked Sendable {}
 
-/// Port of HardwareInfoModel: up to three name/value pairs shown on one row.
+/// Up to three name/value pairs shown on one row.
 final class HWHardwareInfoModel: HWHardwareBaseModel, @unchecked Sendable {
     var name1: String?
     var value1: String?
@@ -25,12 +24,11 @@ final class HWHardwareInfoModel: HWHardwareBaseModel, @unchecked Sendable {
     }
 }
 
-/// Port of HardwareType.
 enum HWHardwareType: Int {
     case disk, processor, display, memory, electroic
 }
 
-/// Port of HardwareModel: one category row (disk, processor, ...) with its info rows.
+/// One category row (disk, processor, ...) with its info rows.
 final class HWHardwareModel: HWHardwareBaseModel, @unchecked Sendable {
     var hardwareType: HWHardwareType = .disk
     var iconName: String?
@@ -58,7 +56,6 @@ final class HWHardwareModel: HWHardwareBaseModel, @unchecked Sendable {
     }
 }
 
-/// Port of HardwareDataCenter.
 /// `@unchecked Sendable`: each model is filled on a background queue and handed to the main thread when done.
 final class HWDataCenter: @unchecked Sendable {
     static let shared = HWDataCenter()

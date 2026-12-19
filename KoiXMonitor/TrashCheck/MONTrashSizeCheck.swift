@@ -3,11 +3,8 @@
 import AppKit
 import CoreServices
 
-/// Port of the monitor's trashSizeCheck() + TrashCheckMonitor.isTrashItemsChanged.
-///
-/// The original ran from a launchd agent watching ~/.Trash ("trashChanged" argument) and posted
-/// NOTIFICATION_TRASH_SIZE_OVER_THRESHOLD to the running monitor. Here an FSEvents stream on
-/// ~/.Trash runs the same check inside the monitor and shows the window directly.
+/// Watches the size of ~/.Trash: an FSEvents stream on ~/.Trash runs the size check inside
+/// the monitor and shows the window directly when the Trash is over the threshold.
 ///
 /// `stream` / `onOverThreshold` are set on the main thread, the checks run on `queue`.
 final class MONTrashSizeWatch: @unchecked Sendable {
@@ -101,12 +98,12 @@ final class MONTrashSizeWatch: @unchecked Sendable {
     }
 }
 
-/// Port of KXKeyWindow: a borderless window that can become key.
+/// A borderless window that can become key.
 final class MONKeyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
 
-/// Port of KXTrashSizeCheckWindowController (xib rebuilt in code, 340 x 140, top-right corner):
+/// Trash size warning window (340 x 140, top-right corner):
 /// "Trash is over X, empty it?" → cleaning progress → "The trash has been cleaned up".
 final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDelegate {
     var trashSize: Double = 0
@@ -315,7 +312,7 @@ final class MONTrashSizeCheckWindowController: NSWindowController, NSWindowDeleg
         startClean()
     }
 
-    /// Empties ~/.Trash (permanent, as the original), with the admin prompt for items the user
+    /// Empties ~/.Trash (permanently), with the admin prompt for items the user
     /// can't remove.
     private func startClean() {
         isCanceled = false

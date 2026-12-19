@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of BaseHoverTableCellView, PrivacyAppTableCellView, PrivacyCategoryTableCellView,
-// PrivacyItemTableCellView, BrowserAppTableCellView and ResultTableRowView.
-// Masonry constraints become NSLayoutConstraint anchors.
+// Privacy Clean table cells: the hover base cell, app, category, item and browser app cells,
+// and the result row view.
 
 extension NSView {
-    /// Adds `view` with Auto Layout enabled (Masonry's mas_makeConstraints did the same).
+    /// Adds `view` with Auto Layout enabled.
     fileprivate func pvAdd(_ view: NSView) {
         view.translatesAutoresizingMaskIntoConstraints = false
         addSubview(view)
@@ -20,7 +19,7 @@ private func PVActivate(_ constraints: [NSLayoutConstraint]) {
 
 private let PVSubitemColorName = "pv_outlineview_subitem_text_color"
 
-/// Port of BaseHoverTableCellView: hover highlights the row; optional "grant access" button.
+/// Hover highlights the row; optional "grant access" button.
 class PVBaseHoverTableCellView: NSTableCellView {
     weak var delegate: PVResultViewController?
     private var trackingArea: NSTrackingArea?
@@ -87,7 +86,6 @@ class PVBaseHoverTableCellView: NSTableCellView {
     return checkButton
 }
 
-/// Port of PrivacyAppTableCellView.
 final class PVPrivacyAppTableCellView: PVBaseHoverTableCellView {
     let appImageView = KXViewHelper.createNormalImageView()
     let checkButton = PVMakeCheckbox(mixed: true)
@@ -171,7 +169,6 @@ final class PVPrivacyAppTableCellView: PVBaseHoverTableCellView {
     }
 }
 
-/// Port of PrivacyCategoryTableCellView.
 final class PVPrivacyCategoryTableCellView: PVBaseHoverTableCellView {
     let checkButton = PVMakeCheckbox(mixed: true)
     let categoryImageView = NSImageView()
@@ -257,7 +254,6 @@ final class PVPrivacyCategoryTableCellView: PVBaseHoverTableCellView {
     }
 }
 
-/// Port of PrivacyItemTableCellView.
 final class PVPrivacyItemTableCellView: PVBaseHoverTableCellView {
     let checkButton = PVMakeCheckbox(mixed: false)
     let itemLabel = KXViewHelper.createNormalLabel(12, fontColor: NSColor(hex: 0x94979B))
@@ -303,7 +299,6 @@ final class PVPrivacyItemTableCellView: PVBaseHoverTableCellView {
     }
 }
 
-/// Port of BrowserAppTableCellView (rows of the "quit running browsers" sheet).
 final class PVBrowserAppTableCellView: PVBaseHoverTableCellView {
     let appImageView = NSImageView()
     let appNameLabel = KXViewHelper.createNormalLabel(16, fontColor: NSColor(hex: 0x7E7E7E))
@@ -335,7 +330,7 @@ final class PVBrowserAppTableCellView: PVBaseHoverTableCellView {
     }
 }
 
-/// Port of ResultTableRowView: custom background / selection and the triangle disclosure
+/// Custom background / selection and the triangle disclosure
 /// button pinned to the right edge.
 final class PVResultTableRowView: NSTableRowView {
     private let selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()

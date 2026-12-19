@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of OwlConstant.h (OWL_* keys) / consts.h (KXDeviceType).
 enum OWLKey {
     // Process dictionary keys
     static let procDelta = "OWL_PROC_DELTA"
@@ -58,7 +57,6 @@ enum OWLKey {
     static let isWatchingAutomatic = "is_watching_automatic"
 }
 
-/// Port of OwlProtectType / Owl2LogHardware.
 enum OWLLogHardware: Int {
     case video = 0
     case audio = 1
@@ -70,7 +68,6 @@ enum OWLLogHardware: Int {
     case screenRecordingForReporter = 41
 }
 
-/// Port of Owl2LogUserAction.
 enum OWLLogUserAction: Int {
     case none = 0
     case close
@@ -81,7 +78,6 @@ enum OWLLogUserAction: Int {
     case prevent
 }
 
-/// Port of Owl2LogThirdAppAction.
 enum OWLLogThirdAppAction: Int {
     case none = 0
     case start = 1
@@ -92,7 +88,6 @@ enum OWLLogThirdAppAction: Int {
     case stopForScreenRecording = 21
 }
 
-/// Port of KXDeviceType.
 enum OWLDeviceType: Int {
     case camera = 0
     case microphone
@@ -103,7 +98,6 @@ enum OWLDeviceType: Int {
     case frontMostWindow = 100
 }
 
-/// Port of OWLShowGuideViewType (Owl2Manager+Guide).
 enum OWLShowGuideViewType: Int {
     case none
     case normal
@@ -111,9 +105,9 @@ enum OWLShowGuideViewType: Int {
 }
 
 extension Notification.Name {
-    /// In-process: allow list changed (original OwlWhiteListChangeNotication).
+    /// In-process: allow list changed.
     static let owlWhiteListChange = Notification.Name("OwlWhiteListChangeNotication")
-    /// In-process: log list changed (original OwlLogChangeNotication).
+    /// In-process: log list changed.
     static let owlLogChange = Notification.Name("OwlLogChangeNotication")
     /// In-process: one of the four protection switches changed.
     static let owlWatchStateChange = Notification.Name("OWLWatchStateChangeNotification")

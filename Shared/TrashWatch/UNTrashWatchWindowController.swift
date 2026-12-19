@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of KXTrashWatchUninstallWindowController (+ its xib) and McUninstallSelectedViewController
-// (+ xib): the borderless top-right prompt shown when an app with leftovers lands in the Trash.
+// The borderless top-right prompt shown when an app with leftovers lands in the Trash.
 
 private func UNTWString(_ key: String) -> String { KXL(key, "TrashWatch") }
 
@@ -23,12 +22,12 @@ private enum UNTWColor {
     return label
 }
 
-/// Port of KXKeyWindow: a borderless window that can become key.
+/// A borderless window that can become key.
 final class UNKeyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
 
-/// Port of McUninstallProgressView: gray rounded track with a green fill.
+/// Gray rounded track with a green fill.
 final class UNTrashProgressView: NSView {
     var doubleValue: Double = 0 { didSet { needsDisplay = true } }
 
@@ -255,7 +254,7 @@ protocol UNTrashSelectedDelegate: AnyObject {
     func selectedDidDone(_ viewController: UNTrashSelectedViewController, soft: UNLocalApp)
 }
 
-/// Port of McUninstallSelectedCellView: the size label slides left when the row shows the Finder button.
+/// The size label slides left when the row shows the Finder button.
 final class UNTrashSelectedCellView: NSTableCellView {
     static let sizeNormalX: CGFloat = 215
     static let sizeTrackX: CGFloat = 230

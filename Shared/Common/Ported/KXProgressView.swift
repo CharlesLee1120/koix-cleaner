@@ -3,13 +3,12 @@
 import AppKit
 import QuartzCore
 
-/// Port of KXUICommon `KXProgressViewType`.
 enum KXProgressViewType {
     case normal
     case gradiant
 }
 
-/// Port of `KXProgressView`: capsule progress bar built from layers. The fill (solid or a
+/// Capsule progress bar built from layers. The fill (solid or a
 /// 0x64DFA7→0x00D899 gradient) is revealed by a sliding mask layer, animated over
 /// `animationTime`. Size the view before creating it: layers are laid out once, at init.
 class KXProgressView: NSView {

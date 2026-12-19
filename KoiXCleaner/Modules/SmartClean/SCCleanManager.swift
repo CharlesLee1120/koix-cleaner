@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of KXCleanerManager/KXCleanManager, KXRemoveManager and KXCleanerUtils.
-
-/// Port of KXCleanManagerDelegate (all callbacks arrive on the main queue).
 /// Every callback is made on the main queue.
 @MainActor
 protocol SCCleanManagerDelegate: AnyObject {
@@ -31,7 +28,7 @@ extension Notification.Name {
 
 // MARK: - KXCleanManager
 
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class SCCleanManager: SCScanCategoryDelegate, @unchecked Sendable {
     static let shared = SCCleanManager()
 
@@ -129,7 +126,7 @@ final class SCCleanManager: SCScanCategoryDelegate, @unchecked Sendable {
                 applyFirstScanDefaults(sub)
                 let status = dataCenter.getSubcateSelectStatus(sub.subCategoryID)
                 if status == .select { sub.recommend = true } else if status == .deselect { sub.recommend = false }
-                // NOTE (original): second-level states are reset here because some of them are
+                // NOTE: second-level states are reset here because some of them are
                 // not shown in the review list and could not be changed there.
                 if sub.showAction, !sub.m_actionItemArray.isEmpty {
                     let actions = sub.m_actionItemArray
@@ -311,7 +308,7 @@ final class SCCleanManager: SCScanCategoryDelegate, @unchecked Sendable {
 
 // MARK: - KXRemoveManager
 
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class SCRemoveManager: @unchecked Sendable {
     fileprivate weak var manager: SCCleanManager?
     private let lock = NSLock()

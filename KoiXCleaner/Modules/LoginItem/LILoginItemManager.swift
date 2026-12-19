@@ -5,8 +5,7 @@ import AppKit
 @preconcurrency import CoreServices
 import ServiceManagement
 
-// Port of KXAppLoginItemManage (KXLoginItemManager, KXBaseLoginItem, KXAppLoginItem,
-// KXAppLaunchItem, KXLoginItemCacheHelper, KXLocalApp, KXLocalAppHelper).
+// Login items: the manager, login / launch item models, their cache and the local app list.
 
 enum LILoginItemType {
     case systemItem
@@ -19,7 +18,7 @@ enum LILaunchServiceDomainType {
     case user
 }
 
-/// Port of KXLoginItemCacheHelper: "disabled by user" flags kept in the app's user defaults.
+/// "disabled by user" flags kept in the app's user defaults.
 final class LILoginItemCacheHelper {
     nonisolated(unsafe) static let shared = LILoginItemCacheHelper()
     private var dict: [String: [String: Any]] = [:]
@@ -48,7 +47,6 @@ final class LILoginItemCacheHelper {
     }
 }
 
-/// Port of KXBaseLoginItem (also used as-is for "system" login items).
 class LIBaseLoginItem {
     var appPath: String?
     var appName: String?
@@ -89,7 +87,7 @@ class LIBaseLoginItem {
     }
 }
 
-/// Port of KXAppLoginItem: a helper app in <App>/Contents/Library/LoginItems.
+/// A helper app in <App>/Contents/Library/LoginItems.
 final class LIAppLoginItem: LIBaseLoginItem {
     var loginItemPath: String
     var loginItemAppName: String
@@ -113,7 +111,7 @@ final class LIAppLoginItem: LIBaseLoginItem {
     override var cacheKey: String { "KXAppLoginItemCacheKey" }
 }
 
-/// Port of KXAppLaunchItem: a launchd plist.
+/// A launchd plist.
 final class LIAppLaunchItem: LIBaseLoginItem {
     static let programArgumentsKey = "ProgramArguments"
     static let labelKey = "Label"
@@ -135,7 +133,6 @@ final class LIAppLaunchItem: LIBaseLoginItem {
     override var cacheKey: String { "KXAppLaunchItemCacheKey" }
 }
 
-/// Port of KXLocalApp.
 final class LILocalApp {
     let bundlePath: String
     private(set) lazy var infoDict: [String: Any]? = {
@@ -154,8 +151,8 @@ final class LILocalApp {
     var appName: String { UNPath.lastComponent(bundlePath) }
 }
 
-/// Port of KXLocalAppHelper: apps under /Applications, ~/Applications, ~/Downloads, ~/Desktop, ~/Documents
-/// (read once per process, like the original singleton).
+/// Apps under /Applications, ~/Applications, ~/Downloads, ~/Desktop, ~/Documents
+/// (read once per process).
 final class LILocalAppHelper {
     nonisolated(unsafe) static let shared = LILocalAppHelper()
     private let scanPaths = ["/Applications", UNPath.expand("~/Applications"), UNPath.expand("~/Downloads"),
@@ -204,7 +201,7 @@ final class LILocalAppHelper {
     }
 }
 
-/// Port of KXLoginItemManager; the delegate methods of KXLoginItemManageViewController are folded in
+/// Lists and changes login items, including the actions of the login item view
 /// (system launchd items go through McCoreFunction / KXPrivileged).
 /// Stateless apart from constants, so it is safe to call from any queue.
 final class LILoginItemManager: Sendable {
@@ -217,7 +214,7 @@ final class LILoginItemManager: Sendable {
     // MARK: App login items
 
     /// Helpers in <App>/Contents/Library/LoginItems. From macOS 13 only the app itself can register
-    /// those (SMAppService), so nothing is listed there, as in the original.
+    /// those (SMAppService), so nothing is listed there.
     func getAppLoginItems() -> [LIAppLoginItem] {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 13 else { return [] }
         var result: [LIAppLoginItem] = []

@@ -6,9 +6,9 @@ enum UNSortType: Int {
     case name = 0, size, lastUsedDate
 }
 
-/// Port of KXLocalAppListManager: finds installed apps, merges copies sharing a bundle ID,
+/// Finds installed apps, merges copies sharing a bundle ID,
 /// scans their leftovers concurrently and keeps the list for the Uninstaller.
-/// Thread safety is by hand (`scanLock` / `listLock`), as in the original.
+/// Thread safety is by hand (`scanLock` / `listLock`).
 final class UNLocalAppListManager: @unchecked Sendable {
     static let shared = UNLocalAppListManager()
 

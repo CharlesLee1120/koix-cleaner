@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Byte count in Finder style (port of KXSize / NSString+Extension sizing helpers).
+/// Byte count in Finder style.
 func KXSize(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
 }
@@ -11,7 +11,7 @@ func KXSize(_ bytes: UInt64) -> String {
     KXSize(Int64(clamping: bytes))
 }
 
-/// Decimal (1000-based) size split into number and unit, as many original screens
+/// Decimal (1000-based) size split into number and unit, for screens that
 /// show the number and unit in separate labels.
 func KXSizeParts(_ bytes: Int64) -> (number: String, unit: String) {
     let units = ["B", "KB", "MB", "GB", "TB", "PB"]
@@ -26,7 +26,6 @@ func KXSizeParts(_ bytes: Int64) -> (number: String, unit: String) {
 }
 
 extension NSColor {
-    /// Port of `+[NSColor colorWithHex:]` (0xRRGGBB, sRGB).
     convenience init(hex: Int, alpha: CGFloat = 1) {
         self.init(srgbRed: CGFloat((hex >> 16) & 0xff) / 255,
                   green: CGFloat((hex >> 8) & 0xff) / 255,

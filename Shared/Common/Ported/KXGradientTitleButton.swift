@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXGradientTitleButton`: a borderless button that draws either a
+/// A borderless button that draws either a
 /// gradient-filled rounded rect (`isGradient`) or a filled + stroked rounded rect, with a
 /// centered title, and normal / hover / down / disabled colors.
 ///
-/// Subclasses customize by overriding `setDefault()` (called from every init), exactly like
-/// the original. A subclass override replaces the base defaults entirely (nil colors fall
+/// Subclasses customize by overriding `setDefault()` (called from every init).
+/// A subclass override replaces the base defaults entirely (nil colors fall
 /// back to the "normal" ones when drawing).
 class KXGradientTitleButton: NSButton {
     var titleNormalColor: NSColor?
@@ -178,7 +178,7 @@ class KXGradientTitleButton: NSButton {
     }
 }
 
-/// Port of `KXRectangleButton`: the standard green gradient primary button (light font).
+/// The standard green gradient primary button (light font).
 class KXRectangleButton: KXGradientTitleButton {
     override func setDefault() {
         isBordered = false
@@ -197,7 +197,6 @@ class KXRectangleButton: KXGradientTitleButton {
     }
 }
 
-/// Port of `KXOpenButton` (monitor's "open KoiX Cleaner" button).
 class KXOpenButton: KXGradientTitleButton {
     override func setDefault() {
         isBordered = false
@@ -221,7 +220,7 @@ class KXOpenButton: KXGradientTitleButton {
 }
 
 extension NSBezierPath {
-    /// CGPath of this bezier path (port of the `quartzPath` helper; macOS 13 has no `.cgPath`).
+    /// CGPath of this bezier path.
     var kxCGPath: CGPath {
         let path = CGMutablePath()
         var points = [NSPoint](repeating: .zero, count: 3)

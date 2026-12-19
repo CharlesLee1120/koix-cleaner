@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXPreferenceTabViewController: title bar, "General / Status bar" baseline segments, content.
+/// Title bar, "General / Status bar" baseline segments, content.
 final class PREFTabViewController: KXBaseViewController {
     private var segmentedControl: PREFBaseLineSegmentedControl!
     private var controllers: [NSViewController] = []
@@ -139,7 +139,7 @@ final class PREFTabViewController: KXBaseViewController {
 
 // MARK: - KXBaseLineSegmentedControl / Cell
 
-/// Port of KXBaseLineSegmentedCell: plain text segments with an orange baseline under the selected one.
+/// Plain text segments with an orange baseline under the selected one.
 final class PREFBaseLineSegmentedCell: NSSegmentedCell {
     private static let selectedLineWidth: CGFloat = 1.5
     private static let divisionLineWidth: CGFloat = 1
@@ -183,7 +183,6 @@ final class PREFBaseLineSegmentedCell: NSSegmentedCell {
     }
 }
 
-/// Port of KXBaseLineSegmentedControl.
 final class PREFBaseLineSegmentedControl: NSSegmentedControl {
     override class var cellClass: AnyClass? {
         get { PREFBaseLineSegmentedCell.self }

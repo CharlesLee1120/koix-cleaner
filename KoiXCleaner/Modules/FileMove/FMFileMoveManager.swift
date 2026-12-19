@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXFileMoveMangerDelegate (all methods optional). Called on the manager's queue.
+/// Called on the manager's queue.
 protocol FMFileMoveManagerDelegate: AnyObject {
     // scanning
     func fileMoveManagerScan(_ path: String?, size: Int64)
@@ -29,7 +29,7 @@ extension FMFileMoveManagerDelegate {
     func fileMoveManager(_ manager: FMFileMoveManager, didFinishMovingSuccessfully isSucceed: Bool) {}
 }
 
-/// Port of KXFileMoveManger: scans the chat apps' media folders and moves the selected ones.
+/// Scans the chat apps' media folders and moves the selected ones.
 /// `@unchecked Sendable`: scans and moves run on the serial `queue`; the scanner list is guarded by `scanLock`.
 final class FMFileMoveManager: FMWeChatScanDelegate, FMWorkWeChatScanDelegate, FMQQScanDelegate, @unchecked Sendable {
     static let shareInstance = FMFileMoveManager()
@@ -76,8 +76,8 @@ final class FMFileMoveManager: FMWeChatScanDelegate, FMWorkWeChatScanDelegate, F
     }
 
     func stopScan() {
-        // Cancel the running scanners right away (the original only flagged them once the
-        // serial queue got to this block, i.e. after the scan had finished).
+        // Cancel the running scanners right away, without waiting for the serial queue
+        // (it would only get here after the scan had finished).
         scanLock.lock()
         scanningList.forEach { $0.cancel = true }
         scanLock.unlock()

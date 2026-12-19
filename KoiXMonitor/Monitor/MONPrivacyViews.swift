@@ -5,12 +5,11 @@ import QuartzCore
 
 /// What the popover needs from the privacy protection (Owl) module.
 ///
-/// In the original the monitor hosted Owl2Manager / OwlWindowController in-process. Here the
-/// protection engine (OWLManager, started by OWLWatcher) still runs in the monitor, so the switch
+/// The protection engine (OWLManager, started by OWLWatcher) still runs in the monitor, so the switch
 /// states and the "一键开启" guide state come from it, but the privacy window lives in the main
 /// app: clicks open it there, with the switch the user flipped in the notification's userInfo
-/// ("action": video/audio/screen/automatic/oneClick, "on": Bool) — the original toggled through
-/// OwlWindowController's onClickVideo:/oneClick, which also asks for the needed permissions.
+/// ("action": video/audio/screen/automatic/oneClick, "on": Bool); the main app toggles it through
+/// OWLWindowController's onClickVideo/oneClick, which also asks for the needed permissions.
 @MainActor
 enum MONOwlBridge {
     enum Kind: String {
@@ -37,7 +36,6 @@ enum MONOwlBridge {
         set { OWLManager.shared.oneClickGuideViewClicked = newValue }
     }
 
-    /// Port of -[Owl2Manager guideViewShowType].
     static var guideViewShowType: OWLShowGuideViewType { OWLManager.shared.guideViewShowType() }
 
     /// Opens the Owl window in the main app; `action` (with `on`) asks it to flip a switch.
@@ -49,7 +47,7 @@ enum MONOwlBridge {
     }
 }
 
-/// Port of KXPPSmallComponentView: one 150 x 62 privacy card (icon, title, state, switch).
+/// One 150 x 62 privacy card (icon, title, state, switch).
 final class MONPPSmallComponentView: NSView {
     var onClickBackgroundHandler: (() -> Void)?
     var onClickSwitchHandler: ((Bool) -> Void)?
@@ -141,7 +139,7 @@ final class MONPPSmallComponentView: NSView {
     }
 }
 
-/// Port of KXPPOneClickGuideBgView: orange horizontal gradient.
+/// Orange horizontal gradient.
 private final class MONPPOneClickGuideBgView: NSView {
     private lazy var gradientLayer: CAGradientLayer = {
         let layer = CAGradientLayer()
@@ -163,7 +161,7 @@ private final class MONPPOneClickGuideBgView: NSView {
     }
 }
 
-/// Port of KXPPOneClickGuideView: the "一键开启" banner above the privacy cards.
+/// The "一键开启" banner above the privacy cards.
 final class MONPPOneClickGuideView: NSView {
     var oneClickBlock: (() -> Void)?
 

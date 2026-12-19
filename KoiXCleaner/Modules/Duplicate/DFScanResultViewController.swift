@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXDuplicateScanResultViewController: result outline with category filters,
+/// Result outline with category filters,
 /// smart selection, preview mode, check boxes and the clean button.
 final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     NSOutlineViewDataSource, NSOutlineViewDelegate, DFExpandItemDelegate, DFCheckBoxUpdateDelegate {
@@ -315,7 +315,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         ])
     }
 
-    /// A fresh preview view for every file (the original works around stuck Quick Look states).
+    /// A fresh preview view for every file (works around stuck Quick Look states).
     private func resetPreview() {
         previewView?.removeFromSuperview()
         let preview = KXFilePreviewView(frame: .zero)
@@ -556,7 +556,7 @@ final class DFScanResultViewController: DFBaseViewController, NSTableViewDelegat
         alert.messageText = KXL("KXDuplicateScanResultViewController_Alert_message", table)
         let cancelButton = alert.addButton(withTitle: KXL("KXDuplicateScanResultViewController_Alert_button_cancel", table))
         let okButton = alert.addButton(withTitle: KXL("KXDuplicateScanResultViewController_Alert_button_ok", table))
-        // Return cancels, Escape confirms (as in the original).
+        // Return cancels, Escape confirms.
         okButton.keyEquivalent = "\u{1b}"
         cancelButton.keyEquivalent = "\r"
         alert.beginSheetModal(for: window) { [weak self] returnCode in

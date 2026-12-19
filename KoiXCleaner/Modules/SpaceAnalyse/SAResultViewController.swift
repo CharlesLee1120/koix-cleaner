@@ -6,11 +6,10 @@ import UniformTypeIdentifiers
 private let SATable = "SpaceAnalyse"
 private let SASpaceModeKey = "kKoiXCleanerSpaceMode"
 
-/// Port of KXSpaceResultViewController (+ KXSpaceResultViewController.xib): treemap ("visualization")
+/// Treemap ("visualization")
 /// mode with a folder list on the left, and a three-column list mode.
 final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     SASpaceViewDelegate {
-    /// Port of `[windowController restartScanView]`.
     var restartScanView: (() -> Void)?
 
     private var manager: SASpaceModelManager { SASpaceModelManager.shared }
@@ -60,7 +59,7 @@ final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewD
     private var tbThreeCurrentRow = -1
     private var isVisualMode = true
 
-    // MARK: xib
+    // MARK: View
 
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 1056, height: 640))
@@ -351,7 +350,7 @@ final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewD
         applyTheme()
     }
 
-    /// Theme colors set in viewDidLoad / viewWillLayout of the original.
+    /// Applies the theme colors.
     private func applyTheme() {
         let dark = SAThemeManager.cureentTheme()
         let tableColor = dark ? NSColor(srgbRed: 37 / 255, green: 38 / 255, blue: 50 / 255, alpha: 1) : NSColor.white
@@ -642,7 +641,7 @@ final class SASpaceResultViewController: SASpaceBaseViewController, NSTableViewD
         subFileFolderNum.attributedStringValue = NSAttributedString(string: "\(fileFolderNum)", attributes: [.foregroundColor: orange, .font: NSFont.systemFont(ofSize: 12)])
     }
 
-    /// Port of -initItemData: called with the scan result.
+    /// Called with the scan result.
     func initItemData(_ item: SAItem?) {
         _ = view
         manager.itemModelNeedInit()

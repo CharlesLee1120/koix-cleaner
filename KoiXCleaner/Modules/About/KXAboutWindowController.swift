@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXHoverButton: a borderless link button showing the pointing-hand cursor on hover.
+/// A borderless link button showing the pointing-hand cursor on hover.
 final class KXAboutHoverButton: NSButton {
     private var hoverArea: NSTrackingArea?
 
@@ -19,7 +19,6 @@ final class KXAboutHoverButton: NSButton {
     override func mouseExited(with event: NSEvent) { NSCursor.arrow.set() }
 }
 
-/// Port of KXAboutWindow (360 x 270 about panel) wrapped in a single-instance window controller.
 final class KXAboutWindowController: NSWindowController {
     private static var instance: KXAboutWindowController?
 
@@ -115,7 +114,7 @@ final class KXAboutWindowController: NSWindowController {
         let copyright = label("Copyright © \(versionTimeString) KoiX Cleaner. All Rights Reserved", size: 11, color: grayColor)
         content.addSubview(copyright)
 
-        let serviceOffset: CGFloat = KXLanguage.isChinese ? 0 : 16 // original NSInteger truncation of 16.5
+        let serviceOffset: CGFloat = KXLanguage.isChinese ? 0 : 16 // 16.5 truncated to an integer
         NSLayoutConstraint.activate([
             icon.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             icon.topAnchor.constraint(equalTo: content.topAnchor, constant: 25),

@@ -205,8 +205,7 @@ enum SCCleanUtils {
         return Int64(st.st_size)
     }
 
-    /// Empty directory or empty file (the original checked the directory itself for every
-    /// child, which is kept as is).
+    /// Empty directory or empty file (the directory itself is checked for every child).
     static func isEmptyDirectory(_ path: String, filterHiddenItem hiddenItem: Bool) -> Bool {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return true }
@@ -309,7 +308,7 @@ enum SCCleanUtils {
     }
 
     static func checkURLFileType(_ pathURL: URL, typeKey: URLResourceKey) -> Bool {
-        // The original tested `absoluteString` (a file:// URL) for a pipe, which never matches.
+        // Tests `absoluteString` (a file:// URL) for a pipe, which never matches.
         if let st = SCStat(pathURL.absoluteString), (st.st_mode & S_IFMT) == S_IFIFO { return false }
         let values = try? pathURL.resourceValues(forKeys: [typeKey])
         return (values?.allValues[typeKey] as? Bool) ?? false

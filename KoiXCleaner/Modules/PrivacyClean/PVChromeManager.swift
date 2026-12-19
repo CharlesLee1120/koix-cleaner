@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-// Port of ChromePrivacyDataManager and its Chromium-based subclasses
+// Chrome privacy data manager and its Chromium-based subclasses
 // (Chromium, Microsoft Edge / Beta / Dev / Canary, Opera, QQBrowser).
 
 class PVChromeManager: PVBaseBrowserManager {
     private let dataPath: String?
 
-    /// Port of +sharedManagerWithDataPath: (a fresh manager per profile path instead of a
-    /// shared one whose path is swapped).
+    /// One manager per profile path.
     init(dataPath: String?) {
         self.dataPath = dataPath
         super.init()
@@ -190,43 +189,36 @@ class PVChromeManager: PVBaseBrowserManager {
     }
 }
 
-/// Port of ChromiumPrivacyDataManager.
 final class PVChromiumManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/Chromium/Default" }
     override func browserDefaultType() -> PVAppType { .chromium }
 }
 
-/// Port of MicrosoftEdgePrivacyDataManager.
 final class PVMicrosoftEdgeManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/Microsoft Edge/Default" }
     override func browserDefaultType() -> PVAppType { .microsoftEdge }
 }
 
-/// Port of MicrosoftEdgeBetaPrivacyDataManager.
 final class PVMicrosoftEdgeBetaManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/Microsoft Edge Beta/Default" }
     override func browserDefaultType() -> PVAppType { .microsoftEdgeBeta }
 }
 
-/// Port of MicrosoftEdgeDevPrivacyDataManager.
 final class PVMicrosoftEdgeDevManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/Microsoft Edge Dev/Default" }
     override func browserDefaultType() -> PVAppType { .microsoftEdgeDev }
 }
 
-/// Port of MicrosoftEdgeCanaryPrivacyDataManager.
 final class PVMicrosoftEdgeCanaryManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/Microsoft Edge Canary/Default" }
     override func browserDefaultType() -> PVAppType { .microsoftEdgeCanary }
 }
 
-/// Port of OperaPrivacyDataManager.
 final class PVOperaManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/com.operasoftware.Opera" }
     override func browserDefaultType() -> PVAppType { .opera }
 }
 
-/// Port of QQBrowserPrivacyDataManager.
 final class PVQQBrowserManager: PVChromeManager {
     override func browserDefaultPath() -> String? { userHomeDirectory() + "/Library/Application Support/QQBrowser2/Default" }
     override func browserDefaultType() -> PVAppType { .qqBrowser }

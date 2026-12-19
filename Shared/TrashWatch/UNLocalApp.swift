@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Port of KXLocalApp / KXFileGroup / KXFileItem. Used by the Uninstaller
+// Used by the Uninstaller
 // module (full app list) and by the trash watcher (leftovers of an app dropped in the Trash).
 
-/// Notification names and userInfo keys (original string values kept).
+/// Notification names and userInfo keys.
 enum UNUninstallNotice {
     static let deleteProgress = Notification.Name("notification_delected_progress")
     static let scanProgress = Notification.Name("ScanProgressNotification")
@@ -833,7 +833,7 @@ final class UNLocalApp: CustomStringConvertible, @unchecked Sendable {
         return ""
     }
 
-    /// Escapes regex metacharacters; nil renders as "(null)" like the original string formatting.
+    /// Escapes regex metacharacters; nil renders as "(null)".
     private static func regexEscape(_ s: String?) -> String {
         guard let s else { return "(null)" }
         return UNTrashInstalledMatch.regexEscape(s)

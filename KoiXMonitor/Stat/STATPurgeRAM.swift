@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of KXPurgeRAM ("释放内存"). Tries the user-space methods of the original first
+/// Tries user-space methods first
 /// (touch then release a huge anonymous mapping / malloc block / zone so the kernel reclaims
 /// inactive and purgeable pages); only if all of them fail, falls back to `/usr/sbin/purge`
-/// through the administrator prompt (the original went through the root daemon).
+/// through the administrator prompt.
 /// Blocking: call off the main thread.
 enum STATPurgeRAM {
     private static let lock = NSLock()
@@ -36,7 +36,6 @@ enum STATPurgeRAM {
         return 0
     }
 
-    /// Port of purgeByLocal (15 s timeout).
     static func purgeByLocal() -> Bool {
         let group = DispatchGroup()
         // Guarded by resultLock.
@@ -54,13 +53,13 @@ enum STATPurgeRAM {
         return result
     }
 
-    /// Port of purgeBySystem: `purge` needs root, so ask for the administrator password.
+    /// `purge` needs root, so ask for the administrator password.
     @discardableResult
     static func purgeBySystem() -> Bool {
         STATPrivileged.run("/usr/sbin/purge")
     }
 
-    /// Port of GetPhysMemoryInfo2: free / inactive / active / wired / purgeable bytes.
+    /// Free / inactive / active / wired / purgeable bytes.
     private static func physMemoryInfo() -> [UInt64]? {
         var pageSize: vm_size_t = 0
         guard host_page_size(mach_host_self(), &pageSize) == KERN_SUCCESS else { return nil }

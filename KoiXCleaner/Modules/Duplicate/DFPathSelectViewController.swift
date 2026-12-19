@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Private port of KXUICommon PathSelectViewController + PathSelectCollectionViewItem
-// (sourceType 2, duplicate files): "add folder" button and the list of chosen folders.
+// Folder picker for duplicate files: "add folder" button and the list of chosen folders.
 
-/// Port of KXFolderSelectorDelegate.
 @MainActor
 protocol DFFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
@@ -15,7 +13,6 @@ protocol DFFolderSelectorDelegate: AnyObject {
     func cancelAddAction()
 }
 
-/// Port of PathSelectCollectionViewItem (68 × 100 folder tile with a delete badge).
 final class DFPathSelectCollectionViewItem: NSCollectionViewItem {
     static let identifier = NSUserInterfaceItemIdentifier("FolderSelectCollectionViewIdentifier")
 
@@ -75,7 +72,7 @@ final class DFPathSelectCollectionViewItem: NSCollectionViewItem {
     func updateViewWith(_ path: String) {
         self.path = path
         folderImageView.image = NSImage(named: "icon_folder")
-        // The original shows the last path component (display name is computed but unused).
+        // Shows the last path component.
         folderNameLabel.stringValue = (path as NSString).lastPathComponent
     }
 
@@ -84,7 +81,6 @@ final class DFPathSelectCollectionViewItem: NSCollectionViewItem {
     }
 }
 
-/// Port of PathSelectViewController (400 × 80).
 final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDataSource, NSCollectionViewDelegate,
     NSOpenSavePanelDelegate {
     weak var delegate: DFFolderSelectorDelegate?
@@ -242,7 +238,7 @@ final class DFPathSelectViewController: KXBaseViewController, NSCollectionViewDa
 
     // MARK: path changes
 
-    /// Port of `-addFilePath:` (string or array). Returns whether anything is shown.
+    /// Returns whether anything is shown.
     @discardableResult
     func addFilePath(_ paths: [String]) -> Bool {
         if paths.count == 1, pathArray.contains(paths[0]) { return false }

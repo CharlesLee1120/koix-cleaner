@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of FirefoxPrivacyManager.
-///
 /// Firefox 数据: https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data
 /// - Passwords: logins.json   - Cookies: cookies.sqlite   - Session: sessionstore.jsonlz4
 /// - AutoComplete: formhistory.sqlite   - Downloads and history: places.sqlite

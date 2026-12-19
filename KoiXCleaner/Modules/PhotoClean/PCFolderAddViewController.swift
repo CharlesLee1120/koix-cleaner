@@ -3,11 +3,9 @@
 import AppKit
 import QuartzCore
 
-// Port of KXFloderAddViewController (KoiX launch page) and a private port of
-// KXUICommon PathSelectViewController / PathSelectCollectionViewItem /
-// NSView+APForwardDraggingDestination for the folder picker.
+// Photo Clean launch page (folder adding) and its folder picker
+// (PCPathSelectViewController / PCPathSelectCollectionViewItem, with drag-and-drop forwarding).
 
-/// Port of KXFolderSelectorDelegate.
 @MainActor
 protocol PCFolderSelectorDelegate: AnyObject {
     func duplicateViewAllowFilePaths(_ filePaths: [String]) -> [String]?
@@ -17,7 +15,7 @@ protocol PCFolderSelectorDelegate: AnyObject {
     func cancelAddAction()
 }
 
-/// Root view that forwards drag and drop to a handler (port of ap_forwardDraggingDestinationTo:).
+/// Root view that forwards drag and drop to a handler.
 final class PCDropView: NSView {
     weak var draggingTarget: NSDraggingDestination?
 
@@ -235,14 +233,13 @@ final class PCFolderAddViewController: PCBaseViewController, PCFolderSelectorDel
         }
         guard let controller = permissionGuideWndController else { return }
         controller.loadWindow()
-        // Modal like the original; closing the guide window stops the modal session.
+        // Modal; closing the guide window stops the modal session.
         if let window = controller.window { NSApp.runModal(for: window) }
     }
 }
 
 // MARK: - PathSelectViewController
 
-/// Private port of KXUICommon PathSelectViewController (400×80 folder picker).
 final class PCPathSelectViewController: NSViewController, NSCollectionViewDelegate, NSCollectionViewDataSource, NSOpenSavePanelDelegate {
     weak var delegate: PCFolderSelectorDelegate?
     /// 1: similar photos, 2: duplicate files.
@@ -531,7 +528,6 @@ final class PCPathSelectViewController: NSViewController, NSCollectionViewDelega
     }
 }
 
-/// Private port of PathSelectCollectionViewItem.
 final class PCPathSelectCollectionViewItem: NSCollectionViewItem {
     var onRemove: ((String) -> Void)?
     private var path = ""

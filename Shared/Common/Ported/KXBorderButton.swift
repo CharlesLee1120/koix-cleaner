@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXBorderButton`: the gray-bordered secondary ("Cancel") button.
+/// The gray-bordered secondary ("Cancel") button.
 /// The border is drawn with the backing layer; the title is drawn centered.
 class KXBorderButton: NSButton {
     var titleNormalColor: NSColor?

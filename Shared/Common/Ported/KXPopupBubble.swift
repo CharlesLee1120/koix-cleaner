@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXPopupBubbleTitleMode`.
 enum KXPopupBubbleTitleMode {
     case arrow
     case titleBar
 }
 
-/// Port of `KXArrowDirection`. `TopLeft` means: arrow on the top side, near the left.
+/// `TopLeft` means: arrow on the top side, near the left.
 struct KXArrowDirection: OptionSet, Hashable {
     let rawValue: UInt
     init(rawValue: UInt) { self.rawValue = rawValue }
@@ -39,7 +38,7 @@ struct KXArrowDirection: OptionSet, Hashable {
     static let rightBottom: KXArrowDirection = [.cornerBottomRight, .sideRight]
 }
 
-/// Port of `KXPopupBubbleView`: draws the bubble (rounded rect + arrow) with border.
+/// Draws the bubble (rounded rect + arrow) with border.
 class KXPopupBubbleView: NSView {
     var direction: KXArrowDirection = .right { didSet { needsDisplay = true } }
     var drawArrow = true { didSet { needsDisplay = true } }
@@ -108,7 +107,7 @@ class KXPopupBubbleView: NSView {
         }
     }
 
-    /// Original `-drawRect` (no argument): bounds inset by half the border.
+    /// Bounds inset by half the border.
     func drawingRect() -> NSRect {
         bounds.insetBy(dx: borderWidth / 2, dy: borderWidth / 2)
     }
@@ -280,7 +279,7 @@ class KXPopupBubbleView: NSView {
     }
 }
 
-/// Port of `KXPopupBubbleWindow`: transparent borderless pop-up-menu-level window.
+/// Transparent borderless pop-up-menu-level window.
 class KXPopupBubbleWindow: NSWindow {
     var keyWindowMode = false
 
@@ -297,7 +296,6 @@ class KXPopupBubbleWindow: NSWindow {
     override var canBecomeKey: Bool { keyWindowMode }
 }
 
-/// Port of KXUICommon `KXPopupBubbleAutoCloseType`.
 struct KXPopupBubbleAutoCloseType: OptionSet {
     let rawValue: Int
     static let none: KXPopupBubbleAutoCloseType = []
@@ -308,7 +306,7 @@ struct KXPopupBubbleAutoCloseType: OptionSet {
     static let global: KXPopupBubbleAutoCloseType = [.local, .outside]
 }
 
-/// Port of `KXPopupBubble`: shows `contentView` (or `viewController.view`) in a bubble window
+/// Shows `contentView` (or `viewController.view`) in a bubble window
 /// attached to a parent window, pointing at a point, with fade in/out.
 @MainActor
 class KXPopupBubble: NSObject, NSAnimationDelegate {

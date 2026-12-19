@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyResultViewController: outline of browser → category → item with checkboxes.
+/// Outline of browser → category → item with checkboxes.
 final class PVResultViewController: KXBaseViewController, NSOutlineViewDelegate, NSOutlineViewDataSource {
     private(set) var privacyData = PVPrivacyData()
 

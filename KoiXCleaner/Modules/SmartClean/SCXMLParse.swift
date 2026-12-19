@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of libcleaner/KXXMLParse, libcleaner/KXXMLParseManager and
-// libcleaner/KXXMLItem/KXItemCreateHelper.
+// Cleaner rule XML parsing and the item tree built from it.
 
 // MARK: - KXXMLParse
 
@@ -111,7 +110,7 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
         if let bundleId = attributes[SCXMLKey.bundleId] { sub.bundleId = bundleId }
         if let appStoreBundleId = attributes[SCXMLKey.appStoreBundleId] { sub.appStoreBundleId = appStoreBundleId }
         if attributes[SCXMLKey.defaultState] != nil {
-            // NOTE (original): the first level used to default to mixed; it is now on.
+            // The first level defaults to on.
             sub.defaultState = .on
         }
         // "Other app junk": insert the auto-adapted apps first.
@@ -270,7 +269,7 @@ final class SCXMLParse: NSObject, XMLParserDelegate {
         if !parseKeyArray.isEmpty { parseKeyArray.removeLast() }
     }
 
-    /// CDATA titles and tips arrive here (no foundCDATA handler, like the original).
+    /// CDATA titles and tips arrive here (there is no foundCDATA handler).
     func parser(_ parser: XMLParser, foundCharacters string: String) {
         let level = parseKeyArray.count
         let last = parseKeyArray.last

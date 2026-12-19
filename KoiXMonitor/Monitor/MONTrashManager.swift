@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of KXLiteCleanerDelegate.
 @MainActor
 protocol MONLiteCleanerDelegate: AnyObject {
     func scanProgressInfo(_ value: Float, scanPath: String?)
@@ -28,12 +27,10 @@ enum MONLiteCleanerBridge {
     static let liteCleanResult = "org.koix.cleaner.liteCleanResult"
 }
 
-/// Port of KXMonitorTrashPhase.
 enum MONTrashPhase {
     case scanNotStart, scanning, scanEnd, needReScan, cleaning
 }
 
-/// Port of KXMonitorTrashManager.
 @MainActor
 final class MONTrashManager {
     static let shared = MONTrashManager()

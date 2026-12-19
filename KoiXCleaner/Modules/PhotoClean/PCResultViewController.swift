@@ -3,14 +3,13 @@
 import AppKit
 import CoreImage
 
-// Port of KXSimilarPhotoResultViewContoller (grouped photo grid), KXPhotoCollectionViewHeader,
-// KXPhotoCollectionViewLayout / KXPhotoPreviewCollectionViewLayout, KXPhotoViewItem and
-// PhotoCleanerBlurView.
+// The similar-photo result page: grouped photo grid, section headers, grid layouts, photo items
+// and the blur view.
 
 // MARK: - Layouts
 
-/// Port of KXPhotoCollectionViewLayout (80×80 items, 10 pt padding, 20 pt headers) and
-/// KXPhotoPreviewCollectionViewLayout (5 pt padding, no header).
+/// Photo grid layout: 80×80 items, 10 pt padding and 20 pt headers, or 5 pt padding and no
+/// header for the preview strip.
 final class PCPhotoCollectionViewLayout: NSCollectionViewFlowLayout {
     let headerHeight: CGFloat
 
@@ -49,13 +48,13 @@ enum PCPhotoViewItemType {
     case `default`, preview
 }
 
-/// Port of KXPhotoViewItem: thumbnail with a checkbox in the bottom-right corner.
+/// Thumbnail with a checkbox in the bottom-right corner.
 final class PCPhotoViewItem: NSCollectionViewItem {
     static let identifier = NSUserInterfaceItemIdentifier("KXPhotoViewItem")
     static let previewIdentifier = NSUserInterfaceItemIdentifier("KXPhotoPreviewItem")
 
     var type: PCPhotoViewItemType = .default
-    /// Called after the user toggled the checkbox (port of KX_NOTIFICATION_ITEM_UPDATESELECT).
+    /// Called after the user toggled the checkbox.
     var onSelectionChanged: ((PCPhotoItem) -> Void)?
 
     let imgThumbnail = NSImageView(frame: NSRect(x: 0, y: 0, width: 80, height: 80))
@@ -148,7 +147,7 @@ final class PCPhotoViewItem: NSCollectionViewItem {
 
 // MARK: - KXPhotoCollectionViewHeader
 
-/// Port of KXPhotoCollectionViewHeader (PhotoCollectionViewHeader.xib): group checkbox and date.
+/// Group checkbox and date.
 final class PCPhotoCollectionViewHeader: NSView, NSCollectionViewElement {
     static let identifier = NSUserInterfaceItemIdentifier("PhotoCollectionViewHeader")
 
@@ -200,7 +199,7 @@ final class PCPhotoCollectionViewHeader: NSView, NSCollectionViewElement {
 
     override func layout() {
         super.layout()
-        // Pin to the top like the xib constraints (checkbox 5 pt from the top).
+        // Pin to the top (checkbox 5 pt from the top).
         checkBtn.frame.origin.y = bounds.height - 5 - 15
         textTitle.frame.origin.y = checkBtn.frame.midY - 9
     }
@@ -213,7 +212,7 @@ final class PCPhotoCollectionViewHeader: NSView, NSCollectionViewElement {
 // MARK: - PhotoCleanerBlurView
 
 enum PCBlurView {
-    /// Port of +blur:frame:: Gaussian blur (radius 30) of a snapshot of `view`.
+    /// Gaussian blur (radius 30) of a snapshot of `view`.
     @MainActor
     static func blur(_ view: NSView, size: NSSize) -> NSImage? {
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
@@ -229,7 +228,7 @@ enum PCBlurView {
     }
 }
 
-/// Port of -getDeletePictureSizeDescription: ("共 %.2f MB").
+/// Size text of the selected photos ("共 %.2f MB").
 func PCDeletePictureSizeDescription(_ size: Int64) -> String {
     let fileSize = size / 1000
     if fileSize > 1000 * 1000 * 1000 {
@@ -488,7 +487,7 @@ final class PCSimilarPhotoResultViewController: PCBaseViewController, NSCollecti
 
     // MARK: description
 
-    /// Port of -descriptionView: (ignored while the preview is open).
+    /// Ignored while the preview is open.
     private func descriptionView(_ path: String?) {
         if let preview = similatorPhotosPreviewView, !preview.isHidden { return }
         updateTextDescription()

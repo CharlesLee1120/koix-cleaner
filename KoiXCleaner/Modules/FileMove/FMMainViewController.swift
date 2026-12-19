@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXFileMoveMainVC (+ KXFileMoveMainVC.xib): scanning page, file selection page and
-/// destination (disk) page. 1000×618, non-flipped, frames from the xib.
+/// Scanning page, file selection page and
+/// destination (disk) page. 1000×618, non-flipped, fixed frames.
 final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegate, NSOutlineViewDataSource,
     NSOutlineViewDelegate, NSCollectionViewDelegate, NSCollectionViewDataSource, FMFileCustomPathViewDelegate,
     FMDiskCollectionViewItemDelegate, NSOpenSavePanelDelegate {
@@ -102,7 +102,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         view.addSubview(diskView)
     }
 
-    // MARK: - Building (KXFileMoveMainVC.xib)
+    // MARK: - Building
 
     private func makePage() -> NSView {
         let page = NSView(frame: NSRect(origin: .zero, size: pageSize))
@@ -282,7 +282,7 @@ final class FMMainViewController: KXBaseViewController, FMFileMoveManagerDelegat
         diskView.addSubview(diskSelectSizeTextField)
     }
 
-    /// Width-hugging labels from the xib constraints.
+    /// Fits a label's width to its text, keeping its height.
     private func fitWidth(_ label: NSTextField) {
         let height = label.frame.height
         label.sizeToFit()

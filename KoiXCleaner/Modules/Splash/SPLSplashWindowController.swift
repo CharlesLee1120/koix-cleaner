@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXSplashWindowController: the first-launch guide (two pages).
+/// The first-launch guide (two pages).
 /// `onFinish` runs once, when the user taps "立即体验" or closes the window.
 final class SPLSplashWindowController: NSWindowController, NSWindowDelegate {
     private static let windowIdentifier = NSUserInterfaceItemIdentifier("KoiXCleanerSplashWindowIdentifier")

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of KXBaseScan.
 class FMBaseScan {
     private let cancelLock = NSLock()
     private var _cancel = false
@@ -155,7 +154,6 @@ protocol FMWeChatScanDelegate: AnyObject {
     func weChatScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of KXWeChatScan.
 final class FMWeChatScan: FMBaseScan {
     static let weChatScanPath = "~/Library/Containers/com.tencent.xinWeChat/Data/Library/Application Support/com.tencent.xinWeChat/"
     static let weChat4ScanPath = "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files"
@@ -242,7 +240,6 @@ protocol FMWorkWeChatScanDelegate: AnyObject {
     func workWeChatScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of KXWorkWeChatScan.
 final class FMWorkWeChatScan: FMBaseScan {
     static let workWeChatScanPath = "~/Library/Containers/com.tencent.WeWorkMac/Data/Documents/Profiles"
 
@@ -295,7 +292,6 @@ protocol FMQQScanDelegate: AnyObject {
     func qqScan(type: FMScanType, resultItem: FMResultItem)
 }
 
-/// Port of KXQQScan.
 final class FMQQScan: FMBaseScan {
     static let qqScanPath = "~/Library/Containers/com.tencent.qq/Data/Library/Caches"
     static let qqScanNewPath = "~/Library/Containers/com.tencent.qq/Data/Library/Application Support/QQ"

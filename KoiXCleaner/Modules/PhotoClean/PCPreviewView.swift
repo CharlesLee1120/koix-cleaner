@@ -3,7 +3,7 @@
 import AppKit
 import ImageIO
 
-/// Port of SimilatorPhotosPreviewView: large preview of one group over a blurred copy of
+/// Large preview of one group over a blurred copy of
 /// the result page, with the group's thumbnails on the right. Selections are made on
 /// copies and written back on "OK".
 final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout {
@@ -311,7 +311,7 @@ final class PCSimilarPhotosPreviewView: NSView, NSCollectionViewDataSource, NSCo
         NSSize(width: 100, height: 0)
     }
 
-    /// Port of -changeImage:: up to 900 px thumbnail sized to fill the 450×286 preview.
+    /// Up to 900 px thumbnail sized to fill the 450×286 preview.
     nonisolated private static func changeImage(_ path: String) -> NSImage? {
         let url = URL(fileURLWithPath: path)
         let options: [CFString: Any] = [

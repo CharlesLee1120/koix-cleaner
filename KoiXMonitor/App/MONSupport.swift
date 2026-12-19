@@ -18,7 +18,7 @@ enum MONConst {
     // Distributed notifications.
     static let showPreferenceWindow = "kShowPreferenceWindow"
     static let showOwlWindowFromMonitor = "kShowOwlWindowFromMonitor"
-    /// Legacy STATUS reload sent by the original main app (userInfo["type"]).
+    /// STATUS reload sent by the main app (userInfo["type"]).
     static let legacyStatusChanged = "StatusChangedNotification"
     static let appleInterfaceThemeChanged = "AppleInterfaceThemeChangedNotification"
     static let legacyUserLanguageChange = "user_language_change"
@@ -45,7 +45,7 @@ enum MONConst {
     static let serviceLicenseLink = "https://github.com/CharlesLee1120/koix-cleaner/blob/master/LICENSE.txt"
 }
 
-/// `NSLocalizedString(key, nil)` of the original monitor.
+/// Localized string from the monitor's strings table.
 func MONL(_ key: String) -> String { KXL(key, MONConst.table) }
 
 /// Launches / talks to the main app "KoiX Cleaner".
@@ -110,7 +110,7 @@ enum MONMainApp {
         post(KXConstants.Notification.showMainWindow, postAfterLaunch: false)
     }
 
-    /// Opens a tool window by its original class name (e.g. "McSpaceAnalyseWndController").
+    /// Opens a tool window by its tool identifier (e.g. "McSpaceAnalyseWndController").
     static func openTool(_ tool: String) {
         post(KXConstants.Notification.openTool, userInfo: ["tool": tool],
              launchArguments: ["--tool", tool], postAfterLaunch: false)
@@ -128,7 +128,7 @@ enum MONMainApp {
 }
 
 extension NSScreen {
-    /// Port of `+[NSScreen workScreen]`: the screen under the mouse.
+    /// The screen under the mouse.
     static var monWorkScreen: NSScreen? {
         let mouse = NSEvent.mouseLocation
         for screen in NSScreen.screens {

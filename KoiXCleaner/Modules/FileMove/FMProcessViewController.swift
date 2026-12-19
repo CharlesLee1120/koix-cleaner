@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of KXFileMoveProcessViewController, KXFileMoveProcessCell(+RowView),
-// KXFileMoveProcessCellViewItem and KXFileMoveAlertViewController.
+// File Move progress page: the controller, its cells, row view and cell view items,
+// and the alert controller.
 
 /// KXFileMoveProcessCellStatus
 enum FMProcessCellStatus: UInt {
@@ -13,7 +13,7 @@ enum FMProcessCellStatus: UInt {
     case error = 3   // partly failed
 }
 
-/// Port of KXFileMoveProcessCellViewItem. The cell observes it (KVO in the original).
+/// The cell observes it through `onChange`.
 final class FMProcessCellViewItem {
     let type: FMAppCategoryItemType
     let imageName: String
@@ -61,7 +61,6 @@ final class FMProcessCellViewItem {
     }
 }
 
-/// Port of KXFileMoveProcessRowView.
 final class FMProcessRowView: NSTableRowView {
     override func drawSelection(in dirtyRect: NSRect) {
         FMBackgroundColor().setFill()
@@ -74,7 +73,7 @@ final class FMProcessRowView: NSTableRowView {
     }
 }
 
-/// Port of KXFileMoveProcessCell: one app card with its progress.
+/// One app card with its progress.
 final class FMProcessCell: NSTableCellView {
     static let cellID = NSUserInterfaceItemIdentifier("KXFileMoveProcessCell")
     private static let inset: CGFloat = 8
@@ -251,7 +250,7 @@ final class FMProcessCell: NSTableCellView {
     }
 }
 
-/// Port of KXFileMoveProcessViewController: progress while moving.
+/// Progress while moving.
 final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource,
     FMFileMoveManagerDelegate {
 
@@ -265,7 +264,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
 
     private var selectedAppArray: [FMAppCategoryItem] = []
     // Set up on the main thread before moving starts, then updated from the manager queue
-    // (the cells refresh through KXMain), as in the original.
+    // (the cells refresh through KXMain).
     nonisolated(unsafe) private var wechatViewItem: FMProcessCellViewItem?
     nonisolated(unsafe) private var qqViewItem: FMProcessCellViewItem?
     nonisolated(unsafe) private var wecomViewItem: FMProcessCellViewItem?
@@ -530,7 +529,7 @@ final class FMProcessViewController: KXBaseViewController, NSTableViewDelegate, 
     }
 }
 
-/// Port of KXFileMoveAlertViewController: "Stop the transfer?" dialog (412×140).
+/// "Stop the transfer?" dialog (412×140).
 final class FMAlertViewController: NSViewController {
     static let windowSize = CGSize(width: 412, height: 140)
 

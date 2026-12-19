@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Port of KXCoreFunction `KXShellExcuteHelper`: run a command and return its stdout.
+/// Run a command and return its stdout.
 final class KXShellExcuteHelper {
     static let defaultTimeout: TimeInterval = 10
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXPhotoCleanerWndController: the Similar Photos tool, shown in the main window.
+/// The Similar Photos tool, shown in the main window.
 /// Every page replaces the previous one inside the tool.
 final class PCToolController: KXToolController {
     private var current: PCBaseViewController?
@@ -79,13 +79,12 @@ class PCBaseViewController: KXBaseViewController {
 
     var photoTool: PCToolController? { view.kxToolController as? PCToolController }
 
-    /// Port of KXBaseViewController -setTitleColorForTextField:.
     func setTitleColorForTextField(_ textField: NSTextField) {
         KXAppThemeHelper.setTitleColorForTextField(textField)
     }
 }
 
-/// Non-editable label like the xib text fields.
+/// Non-editable label.
 @MainActor func PCLabel(_ frame: NSRect, _ text: String, font: NSFont, color: NSColor, alignment: NSTextAlignment = .left) -> NSTextField {
     let label = NSTextField(frame: frame)
     label.isBordered = false

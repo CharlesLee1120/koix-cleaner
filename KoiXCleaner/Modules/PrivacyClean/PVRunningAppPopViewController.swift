@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of RunningAppPopViewController: asks to quit the running browsers before cleaning.
+/// Asks to quit the running browsers before cleaning.
 final class PVRunningAppPopViewController: KXBaseViewController, NSTableViewDataSource, NSTableViewDelegate {
     var data: PVPrivacyData?
     weak var parentController: NSViewController?

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of PrivacyDataManager: finds installed browsers, scans them on a background queue and
+/// Finds installed browsers, scans them on a background queue and
 /// cleans the selected data, reporting through `PVScanDelegate`.
-/// `@unchecked Sendable`: scans and cleans run on a background queue and report back on the main queue (as in the original); not compiler-checked.
+/// `@unchecked Sendable`: scans and cleans run on a background queue and report back on the main queue; not compiler-checked.
 final class PVPrivacyDataManager: @unchecked Sendable {
     weak var delegate: PVScanDelegate?
 
@@ -13,7 +13,6 @@ final class PVPrivacyDataManager: @unchecked Sendable {
 
     // MARK: browsers
 
-    /// Port of +getBrowserIconByType:.
     static func browserIcon(byType type: PVAppType) -> NSImage? {
         let workspace = NSWorkspace.shared
         var applicationPath = workspace.urlForApplication(withBundleIdentifier: type.bundleIdentifier)?.path
@@ -39,7 +38,6 @@ final class PVPrivacyDataManager: @unchecked Sendable {
         .microsoftEdgeCanary, .opera, .qqBrowser, .safari,
     ]
 
-    /// Port of +getInstalledAndRunningBrowserApps.
     static func installedAndRunningBrowserApps() -> [PVBrowserApp] {
         needCheckAppTypes.compactMap { type in
             let identifier = type.bundleIdentifier
@@ -63,7 +61,7 @@ final class PVPrivacyDataManager: @unchecked Sendable {
         return flagNum == apps.count
     }
 
-    /// Port of +killRunningApplicationsAt:. Re-reads the processes right before killing (so a
+    /// Re-reads the processes right before killing (so a
     /// recycled pid is never hit) and only kills a process whose executable still matches.
     private static func killRunningApplications(_ app: PVBrowserApp) -> Bool {
         app.runningApps = appRunningArray(app.bundleIdentifier)
@@ -208,7 +206,7 @@ final class PVPrivacyDataManager: @unchecked Sendable {
         }
     }
 
-    /// Queues files the user cannot delete (the original removed them through the root daemon).
+    /// Queues files the user cannot delete.
     func addPrivilegedRemoval(_ paths: [String], venue: String) {
         privilegedLock.lock()
         privilegedPaths.append(contentsOf: paths.map { ($0, venue) })

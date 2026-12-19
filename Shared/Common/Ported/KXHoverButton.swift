@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `KXHoverButtonState` (values stored in `KXHoverButton.state`'s raw value).
 enum KXHoverButtonState: Int {
     case mixed = -1   // NSMixedState
     case off = 0      // NSOffState
@@ -11,7 +10,7 @@ enum KXHoverButtonState: Int {
     case mouseDown = 3
 }
 
-/// Port of `KXHoverButton`: image button with per-state images (off / on / mouseOver / mouseDown),
+/// Image button with per-state images (off / on / mouseOver / mouseDown),
 /// optional hand cursor and an optional 2pt-rounded "border" style.
 class KXHoverButton: NSButton {
     var handCursor = false
@@ -175,7 +174,6 @@ class KXHoverButton: NSButton {
     }
 }
 
-/// Port of `KXBlueButton`.
 class KXBlueButton: KXHoverButton {
     var selected = false {
         didSet {

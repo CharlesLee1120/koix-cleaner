@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of libcleaner/KXSpecialClean (KXDirectoryScan, KXSoftScan, KXXcodeScan, KXMailScan,
-// KXMailUtil, the language part of KXAppUnlessFile, KXCacheEnumerator), Util/InstallAppHelper,
-// Util/KXAppSandboxHelper and libcleaner/KXScanCategory.
+// Special scanners (directory, software, Xcode, Mail, unused language files, caches), the
+// installed-app and sandbox helpers, and SCScanCategory, which runs the scan of a category.
 
-/// Port of KXBaseScan.
 class SCBaseScan {
     weak var delegate: SCScanDelegate?
 
@@ -182,7 +180,7 @@ final class SCMailScan: SCBaseScan {
 
 enum SCMailUtil {
     /// mailPath is "~/Library/Mail"; reports the attachments of every mailbox. The callback's
-    /// return value is ignored like the original (which only left the inner loop).
+    /// return value is ignored.
     @discardableResult
     static func getMailAttachMentPathArray(_ mailPath: String, report: (Double, String, [String]) -> Bool) -> [String]? {
         let fm = FileManager.default
@@ -572,7 +570,7 @@ protocol SCScanCategoryDelegate: AnyObject, Sendable {
     func scanCategoryDidEnd(_ categoryID: String?)
 }
 
-/// `@unchecked Sendable`: progress and result state is only touched on `actionDelegateQueue`; `isStopScan` is a plain cancel flag (as in the original).
+/// `@unchecked Sendable`: progress and result state is only touched on `actionDelegateQueue`; `isStopScan` is a plain cancel flag.
 final class SCScanCategory: SCScanDelegate, @unchecked Sendable {
     weak var delegate: SCScanCategoryDelegate?
     var m_filerDict: [String: SCFilterItem] = [:]

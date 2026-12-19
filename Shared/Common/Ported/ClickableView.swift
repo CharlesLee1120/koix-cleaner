@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of KXUICommon `ClickableView`: calls blocks on mouse down / up, accepts first mouse.
+/// Calls blocks on mouse down / up, accepts first mouse.
 class ClickableView: NSView {
     var mouseUpBlock: (() -> Void)?
     var mouseDownBlock: (() -> Void)?
@@ -19,25 +19,22 @@ class ClickableView: NSView {
     override func mouseDown(with event: NSEvent) { mouseDownBlock?() }
 }
 
-/// Port of `ClickableImageView`.
 class ClickableImageView: NSImageView {
     override func becomeFirstResponder() -> Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// Port of `ClickableTextField`.
 class ClickableTextField: NSTextField {
     override func becomeFirstResponder() -> Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// Port of `AcceptsFirstMouseView`.
 class AcceptsFirstMouseView: NSView {
     override func becomeFirstResponder() -> Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// Port of `AcceptSubViewClickOutlineView`: lets subviews of the given classes take clicks
+/// Lets subviews of the given classes take clicks
 /// inside rows (e.g. checkboxes / buttons in cells).
 class AcceptSubViewClickOutlineView: NSOutlineView {
     private var acceptSubviewType: [AnyClass] = []

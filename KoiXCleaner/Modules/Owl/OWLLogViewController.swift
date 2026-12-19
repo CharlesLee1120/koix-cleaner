@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of OwlTableRowView (selection fill).
 class OWLTableRowView: NSTableRowView {
     var selectedColor = KXAppThemeHelper.getTableViewRowSelectedColor()
 
@@ -12,7 +11,6 @@ class OWLTableRowView: NSTableRowView {
     }
 }
 
-/// Port of OwlCellView (one log row).
 private final class OWLLogCellView: NSView {
     let iconImageView = NSImageView()
     let labelProcess: NSTextField
@@ -65,7 +63,7 @@ private final class OWLLogCellView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 }
 
-/// Port of OwlLogViewController: the monitoring log (600 x 372).
+/// The monitoring log (600 x 372).
 final class OWLLogViewController: KXBaseViewController, NSTableViewDelegate, NSTableViewDataSource {
     private let frame: NSRect
     private let tableView = NSTableView()

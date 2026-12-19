@@ -3,7 +3,7 @@
 import AppKit
 import SQLite3
 
-/// Port of the CleanStatus enum of KXCleanerDataCenter.
+/// Stage of the Smart Clean flow.
 enum SCCleanStatus {
     case first, mainPage, scanProgress, scanResult, scanNoResult, cleanProgress, cleanResult
 }
@@ -18,9 +18,9 @@ enum SCCleanResultType: Int {
     case scan = 1, remove
 }
 
-/// Port of libcleaner/data/KXCleanerDataCenter (+KXCleanPatch): the shared scan state and the
+/// The shared scan state and the
 /// KoiXClean.db database that remembers the user's selections.
-/// Shared across GCD queues by design (as in the original); not checked by the compiler.
+/// Shared across GCD queues by design; not checked by the compiler.
 final class SCCleanerDataCenter: @unchecked Sendable {
     static let shared = SCCleanerDataCenter()
 
@@ -85,7 +85,7 @@ final class SCCleanerDataCenter: @unchecked Sendable {
         case int(Int64)
     }
 
-    /// Opens the database, runs `body`, closes it (like the original FMDB usage).
+    /// Opens the database, runs `body`, closes it.
     private func withDB<T>(_ body: (OpaquePointer) -> T) -> T? {
         dbLock.lock()
         defer { dbLock.unlock() }
@@ -169,7 +169,7 @@ final class SCCleanerDataCenter: @unchecked Sendable {
             if getSubcateSelectStatus(sub.subCategoryID) == .noSet {
                 addNewRecord(sub.subCategoryID, recommend: sub.recommend)
             }
-            // NOTE (original): the second level is stored too.
+            // NOTE: the second level is stored too.
             for action in sub.m_actionItemArray where getSubcateSelectStatus(action.actionID) == .noSet {
                 addNewRecord(action.actionID, recommend: action.recommend)
             }

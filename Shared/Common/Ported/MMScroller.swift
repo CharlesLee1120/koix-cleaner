@@ -45,7 +45,7 @@ func MMCGContextStrokeRoundRect(_ context: CGContext, _ rect: CGRect, _ ovalWidt
 
 // MARK: - MMScroller
 
-/// Port of KXUICommon `MMScroller`: legacy-style scroller that draws only a 6pt rounded knob
+/// Legacy-style scroller that draws only a 6pt rounded knob
 /// (scrollbar_color) on a transparent track.
 class MMScroller: NSScroller {
     private static let frameCount = 10
@@ -189,7 +189,7 @@ class MMScroller: NSScroller {
 
 // MARK: - MMScrollView
 
-/// Port of `MMScrollView`: 15pt scrollers laid over the content, shown only when the
+/// 15pt scrollers laid over the content, shown only when the
 /// document is larger than the view.
 class MMScrollView: NSScrollView {
     override func tile() {

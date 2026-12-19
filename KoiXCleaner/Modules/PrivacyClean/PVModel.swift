@@ -3,7 +3,6 @@
 import AppKit
 
 
-/// Port of PRIVACY_APP_TYPE.
 enum PVAppType: Int {
     case safari = 1
     case chrome = 2
@@ -16,7 +15,6 @@ enum PVAppType: Int {
     case microsoftEdgeCanary = 9
     case microsoftEdge = 10
 
-    /// Port of getAppNameByType.
     var appName: String {
         switch self {
         case .safari: return "Safari"
@@ -32,7 +30,6 @@ enum PVAppType: Int {
         }
     }
 
-    /// Port of getDefaultAppNameByType.
     var defaultAppName: String {
         switch self {
         case .chrome: return "Google Chrome"
@@ -40,7 +37,6 @@ enum PVAppType: Int {
         }
     }
 
-    /// Port of getAppIdentifierByType.
     var bundleIdentifier: String {
         switch self {
         case .safari: return "com.apple.Safari"
@@ -57,7 +53,6 @@ enum PVAppType: Int {
     }
 }
 
-/// Port of PRIVACY_CATEGORY_TYPE.
 enum PVCategoryType: Int {
     case cookie = 1
     case browserHistory = 2
@@ -67,7 +62,6 @@ enum PVCategoryType: Int {
     case savePassword = 6
     case autofill = 7
 
-    /// Port of getCategoryNameByType.
     var name: String {
         switch self {
         case .cookie: return "Cookie"
@@ -80,7 +74,6 @@ enum PVCategoryType: Int {
         }
     }
 
-    /// Port of getCategoryDescByType.
     var desc: String {
         switch self {
         case .cookie: return KXL("PrivacyData_calculateSubItemsTotalNum_1553135349_6", "Privacy")
@@ -93,7 +86,6 @@ enum PVCategoryType: Int {
         }
     }
 
-    /// Port of getCategoryImageByType.
     var image: NSImage? {
         switch self {
         case .cookie: return NSImage(named: "privacy_cookie")
@@ -107,12 +99,12 @@ enum PVCategoryType: Int {
     }
 }
 
-/// Port of BasePrivacyData. The original observed `state` with KVO; here `didSet` does the same.
+/// `state` changes update the selection counts in `didSet`.
 /// `@unchecked Sendable`: the privacy scan builds this tree on a background queue and hands it to the main thread when done; not compiler-checked.
 class PVBasePrivacyData: NSObject, @unchecked Sendable {
     var totalSubNum = 0
     var selectedSubItemNum = 0
-    /// nil and empty differ, as in the original (nil = leaf).
+    /// nil and empty differ (nil = leaf).
     var subItems: [PVBasePrivacyData]?
 
     var state: NSControl.StateValue = .off {
@@ -230,7 +222,6 @@ final class PVPrivacyPlistItemData: PVPrivacyItemData, @unchecked Sendable {
     var path: String?
 }
 
-/// Port of BrowserApp.
 /// `@unchecked Sendable`: read-only browser description passed to the scan queue; not compiler-checked.
 final class PVBrowserApp: @unchecked Sendable {
     var appType: PVAppType = .safari
@@ -240,13 +231,11 @@ final class PVBrowserApp: @unchecked Sendable {
     var runningApps: [NSRunningApplication]?
 }
 
-/// Port of ScanType.
 enum PVScanType: Int {
     case clean = 1
     case get = 2
 }
 
-/// Port of ScanDelegate.
 protocol PVScanDelegate: AnyObject {
     func scanStart()
     func scanProcess(_ processValue: Double, text progressText: String?)

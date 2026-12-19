@@ -4,7 +4,6 @@ import AppKit
 import IOKit
 import IOKit.ps
 
-/// Port of HardwareHeader.h.
 enum HWKeys {
     static let macModelDetailInfo = "macModelDetailInfo"
     static let thunderbolt = "Thunderbolt Bus"
@@ -48,7 +47,7 @@ class HWBaseModel: NSObject, @unchecked Sendable {
         return temp.isEmpty ? nil : temp
     }
 
-    /// `system_profiler <types> -xml > tmp && mv tmp target` (atomic replace, as the original).
+    /// `system_profiler <types> -xml > tmp && mv tmp target` (atomic replace).
     func writeSystemProfiler(_ dataTypes: String, to fileName: String) {
         let pathName = getHardWareInfoPathByName(fileName)
         let tempPathName = getHardWareInfoTempPathByName(fileName)
@@ -68,7 +67,6 @@ class HWBaseModel: NSObject, @unchecked Sendable {
 
 // MARK: - DiskModel
 
-/// Port of DiskZoneModel.
 final class HWDiskZoneModel: NSObject {
     var diskName: String?
     var maxSize: Int64 = 0
@@ -80,7 +78,6 @@ final class HWDiskZoneModel: NSObject {
     }
 }
 
-/// Port of DiskModel.
 final class HWDiskModel: HWBaseModel, @unchecked Sendable {
     private static let diskPlist = "disk.plist"
     var diskZoneArr: [HWDiskZoneModel] = []
@@ -130,7 +127,6 @@ final class HWDiskModel: HWBaseModel, @unchecked Sendable {
 
 // MARK: - MemoryModel
 
-/// Port of MemBankModel.
 final class HWMemBankModel: HWBaseModel, @unchecked Sendable {
     var memBankType: String?
     var memSize: String?
@@ -138,7 +134,6 @@ final class HWMemBankModel: HWBaseModel, @unchecked Sendable {
     var memStatus: String?
 }
 
-/// Port of MemoryModel.
 final class HWMemoryModel: HWBaseModel, @unchecked Sendable {
     private static let memPlist = "mem.plist"
     var memBankArr: [HWMemBankModel] = []
@@ -180,13 +175,11 @@ final class HWMemoryModel: HWBaseModel, @unchecked Sendable {
 
 // MARK: - DisplayModel
 
-/// Port of ScreenModel.
 final class HWScreenModel: HWBaseModel, @unchecked Sendable {
     var isMainScreen = false
     var resolution: String?
 }
 
-/// Port of GraphicModel.
 final class HWGraphicModel: HWBaseModel, @unchecked Sendable {
     var graphicModel: String?
     var graphicVendor: String?
@@ -194,7 +187,6 @@ final class HWGraphicModel: HWBaseModel, @unchecked Sendable {
     var screenArr: [HWScreenModel] = []
 }
 
-/// Port of DisplayModel.
 final class HWDisplayModel: HWBaseModel, @unchecked Sendable {
     private static let displayPlist = "display.plist"
     var grapicArr: [HWGraphicModel] = []
@@ -237,7 +229,7 @@ final class HWDisplayModel: HWBaseModel, @unchecked Sendable {
         return true
     }
 
-    /// Native pixel size of the main screen (port of getScreenResolutionFromOS114).
+    /// Native pixel size of the main screen.
     private static func screenResolutionFromOS114() -> String {
         var size = CGSize.zero
         let work = {
@@ -257,7 +249,6 @@ final class HWDisplayModel: HWBaseModel, @unchecked Sendable {
 
 // MARK: - BatteryModel
 
-/// Port of BatteryModel.
 final class HWBatteryModel: HWBaseModel, @unchecked Sendable {
     private static let battPlist = "batt.plist"
 
@@ -316,7 +307,7 @@ final class HWBatteryModel: HWBaseModel, @unchecked Sendable {
         return nil
     }
 
-    /// Port of CmcGetBatteryChargeCapable: 1 true, 0 false, -1 error.
+    /// 1 true, 0 false, -1 error.
     func batteryChargeCapable() -> Int {
         guard smartBattery != 0,
               let value = IORegistryEntryCreateCFProperty(smartBattery, "ExternalChargeCapable" as CFString, kCFAllocatorDefault, 0)?
@@ -373,7 +364,6 @@ final class HWBatteryModel: HWBaseModel, @unchecked Sendable {
 
 // MARK: - MachineModel
 
-/// Port of MachineModel (+ LHScreen category).
 final class HWMachineModel: HWBaseModel, @unchecked Sendable {
     private static let hardwarePlist = "hardware.plist"
 
@@ -463,8 +453,7 @@ final class HWMachineModel: HWBaseModel, @unchecked Sendable {
         return true
     }
 
-    /// Port of _macModelDetailInfo. The original also queried support-sp.apple.com; that network
-    /// request never completed synchronously in the original, so only the local cache is used.
+    /// Uses only the local cache; support-sp.apple.com is not queried.
     private func macModelDetailInfo() -> String? {
         guard var macModel = Self.macModelInfo(serial: Self.serialNumber()) else { return nil }
         if let range = macModel.range(of: "("), range.lowerBound != macModel.startIndex {
@@ -531,7 +520,7 @@ final class HWMachineModel: HWBaseModel, @unchecked Sendable {
 
 // MARK: - Device migration
 
-/// Port of the monitor's deviceMigration (KXDeviceMigrationHelper): when the serial number differs
+/// The monitor's deviceMigration (KXDeviceMigrationHelper): when the serial number differs
 /// from the cached one, the cached model description is dropped so it is read again.
 enum HWDeviceMigration {
     private static let serialNumberKey = "KXDeviceMigrationHelperSerialNumberKey"

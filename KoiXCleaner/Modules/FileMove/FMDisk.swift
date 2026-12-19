@@ -12,7 +12,7 @@ extension Notification.Name {
     static let fmDiskDidChange = Notification.Name("DADiskDidChangeNotification")
 }
 
-/// Port of Disk: one instance per DADisk (unique by CFHash).
+/// One instance per DADisk (unique by CFHash).
 final class FMDisk: NSObject {
     private(set) var disk: DADisk?
     private let diskHash: Int
@@ -22,7 +22,7 @@ final class FMDisk: NSObject {
     var children = Set<FMDisk>()
     var mountPath: String?
 
-    /// All known disks (port of `uniqueDisks`).
+    /// All known disks.
     fileprivate nonisolated(unsafe) static var uniqueDisks: [FMDisk] = []
 
     static func uniqueDisk(for diskRef: DADisk, create: Bool) -> FMDisk? {
@@ -116,7 +116,6 @@ final class FMDisk: NSObject {
     }
 }
 
-/// Port of InitializeDiskArbitration / UnregisterDiskCallback and the three DA callbacks.
 enum FMDiskArbitration {
     private nonisolated(unsafe) static var session: DASession?
     private nonisolated(unsafe) static var isInitialized = false

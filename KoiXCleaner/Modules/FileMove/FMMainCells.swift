@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-// Ports of KXFileMoveBaseCell, KXFileMoveCategoryCell, KXFileMoveSubCategoryCell, KXFileMoveResultCell
-// (the prototype cells of KXFileMoveMainVC.xib) and KXFileMoveRowView.
+// File Move list cells (base, category, subcategory, result) and row views.
 
-/// Non-editable label like the xib text fields.
+/// Non-editable single-line label.
 @MainActor func FMLabel(_ text: String, font: NSFont, color: NSColor?, alignment: NSTextAlignment = .left,
              lineBreak: NSLineBreakMode = .byClipping) -> NSTextField {
     let label = NSTextField(labelWithString: text)
@@ -25,8 +24,8 @@ import AppKit
     return label
 }
 
-/// Port of KXFileMoveBaseCell. Cells are built at the xib prototype size (977×84) and resized by
-/// the outline view with the xib autoresizing masks, so the content stays pinned to the top.
+/// Cells are built at the prototype size (977×84) and resized by
+/// the outline view through autoresizing masks, so the content stays pinned to the top.
 class FMFileMoveBaseCell: NSTableCellView {
     static let prototypeSize = NSSize(width: 977, height: 84)
 
@@ -102,7 +101,6 @@ class FMFileMoveBaseCell: NSTableCellView {
     func refreshDisplayState(_ hight: Bool) {}
 }
 
-/// Port of KXFileMoveCategoryCell (app row: WeChat / WeCom / QQ).
 final class FMFileMoveCategoryCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveCategoryCellView")
     let descLabel = FMLabel("", font: .systemFont(ofSize: 12), color: NSColor(srgbRed: 0.596, green: 0.604, blue: 0.620, alpha: 1))
@@ -136,7 +134,6 @@ final class FMFileMoveCategoryCell: FMFileMoveBaseCell {
     }
 }
 
-/// Port of KXFileMoveSubCategoryCell (documents / images / videos, before or within 90 days).
 final class FMFileMoveSubCategoryCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveSubCategoryCellView")
 
@@ -159,7 +156,6 @@ final class FMFileMoveSubCategoryCell: FMFileMoveBaseCell {
     }
 }
 
-/// Port of KXFileMoveResultCell (one folder; path bar and Finder button on hover).
 final class FMFileMoveResultCell: FMFileMoveBaseCell {
     static let cellIdentifier = NSUserInterfaceItemIdentifier("filemoveResultCellView")
     let pathBarView = KXPathBarView(frame: NSRect(x: 210, y: 8, width: 299, height: 20))
@@ -260,7 +256,6 @@ class FMOutlineRowView: NSTableRowView {
     }
 }
 
-/// Port of KXFileMoveRowView.
 final class FMFileMoveRowView: FMOutlineRowView {
     override func layoutDisclosureButton(_ button: NSButton) {
         guard button.constraints.first(where: { $0.identifier == "fmDisclosure" }) == nil else { return }

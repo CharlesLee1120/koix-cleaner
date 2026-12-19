@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 
-/// Port of BFPageControlDelegate.
 @MainActor
 protocol SPLPageControlDelegate: AnyObject {
     func pageControl(_ pageControl: SPLPageControl, didSelectPageAt index: Int)
 }
 
-/// Port of BFPageControl: a row of dots (NSMatrix in the original, plain buttons here).
+/// A row of dots drawn as plain buttons.
 final class SPLPageControl: NSView {
     typealias DrawingBlock = (NSRect, NSView, Bool, Bool) -> Void
 
@@ -84,7 +83,7 @@ final class SPLPageControl: NSView {
     }
 }
 
-/// One dot (port of BFPageControlCell).
+/// One dot.
 private final class SPLPageDot: NSView {
     var isSelected = false
     var isHighlighted = false { didSet { needsDisplay = true } }
