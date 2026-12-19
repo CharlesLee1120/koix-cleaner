@@ -6,11 +6,15 @@ final class PREFWindowController: NSWindowController, NSWindowDelegate {
     static let shared = PREFWindowController()
 
     private init() {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: PREFMetrics.pageWidth, height: 480),
-                              styleMask: [.titled, .closable, .miniaturizable],
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: PREFMetrics.windowSize),
+                              styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
                               backing: .buffered, defer: true)
-        window.toolbarStyle = .preference
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
+        window.backgroundColor = .prefBackground
+        window.standardWindowButton(.zoomButton)?.isHidden = true
         super.init(window: window)
         window.delegate = self
         showBaseViewController()
@@ -23,8 +27,7 @@ final class PREFWindowController: NSWindowController, NSWindowDelegate {
         guard let window else { return }
         let frame = window.frame
         window.contentViewController = PREFTabViewController()
-        // Assigning a content view controller resizes the window; keep its top edge where it was.
-        window.setFrameTopLeftPoint(NSPoint(x: frame.minX, y: frame.maxY))
+        window.setFrame(frame, display: false)
     }
 
     override func showWindow(_ sender: Any?) {

@@ -16,11 +16,9 @@ final class PREFGeneralViewController: PREFPageViewController {
     static let darkMode = 2
     static let followSystem = 0
 
-    /// Segment order of the theme control.
-    private static let themeSegments = [lightMode, darkMode, followSystem]
 
     private weak var languagePopUp: NSPopUpButton?
-    private weak var themeControl: NSSegmentedControl?
+    private var themeOptions: [(mode: Int, view: PREFThemeOption)] = []
     private weak var autoUninstallSwitch: PREFSwitch?
     private weak var overSizeRadioBtn: NSButton?
     private weak var deleteFileRadioBtn: NSButton?
@@ -49,9 +47,9 @@ final class PREFGeneralViewController: PREFPageViewController {
     // MARK: - Layout
 
     private func setupViews() {
-        page.addSection(KXText("语言与外观", "Language & Appearance"), card: PREFCard(rows: [languageRow(), themeRow()]))
-        page.addSection(KXText("废纸篓", "Trash"), card: PREFCard(rows: [uninstallRow(), trashReminderRow()]))
-        page.addSection(KXText("主窗口", "Main Window"), card: PREFCard(rows: [dockRow()]), footer: dockFooter())
+        page.addSection(KXText("外观与语言", "Appearance & Language"), group: PREFGroup(rows: [themeRow(), languageRow()]))
+        page.addSection(KXText("废纸篓", "Trash"), group: PREFGroup(rows: [uninstallRow(), trashReminderRow()]))
+        page.addSection(KXText("主窗口", "Main Window"), group: PREFGroup(rows: [dockRow()]), footer: dockFooter())
         updateUninstallSwitchState()
         initPopUpButton()
         updateTrashSizeCheckRadioBtn()
@@ -59,8 +57,6 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     private func languageRow() -> NSView {
         let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
-        popUp.controlSize = .small
-        popUp.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         popUp.addItems(withTitles: [KXL("简体中文", "Main"), "English"])
         popUp.selectItem(at: KXLanguage.isChinese ? 0 : 1)
         popUp.target = self
@@ -72,13 +68,22 @@ final class PREFGeneralViewController: PREFPageViewController {
     }
 
     private func themeRow() -> NSView {
-        let control = NSSegmentedControl(labels: [KXText("浅色", "Light"), KXText("深色", "Dark"), KXText("跟随系统", "Auto")],
-                                         trackingMode: .selectOne, target: self, action: #selector(themeChanged(_:)))
-        control.controlSize = .small
-        control.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        themeControl = control
+        let choices: [(Int, PREFThemeOption.Style, String)] = [
+            (Self.lightMode, .light, KXText("浅色", "Light")),
+            (Self.followSystem, .auto, KXText("跟随系统", "Match System")),
+            (Self.darkMode, .dark, KXText("深色", "Dark")),
+        ]
+        themeOptions = choices.map { mode, style, title in
+            let option = PREFThemeOption(style: style, title: title)
+            option.onSelect = { [weak self] in self?.applyTheme(mode) }
+            return (mode, option)
+        }
+        let picker = NSStackView(views: themeOptions.map(\.view))
+        picker.spacing = 16
         updateThemeRadioBtn()
-        return PREFRow(title: KXText("主题", "Theme"), accessory: control)
+        return PREFRow(title: KXText("主题", "Theme"),
+                       detail: KXText("选择 KoiX Cleaner 的配色。", "Choose how KoiX Cleaner looks."),
+                       body: picker)
     }
 
     private func uninstallRow() -> NSView {
@@ -334,21 +339,16 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     private func updateThemeRadioBtn() {
         let mode = KXSharedDefaults.integer(KXPrefKey.themeMode)
-        themeControl?.selectedSegment = Self.themeSegments.firstIndex(of: mode) ?? -1
+        for option in themeOptions { option.view.isSelected = option.mode == mode }
     }
 
-    @objc private func themeChanged(_ sender: NSSegmentedControl) {
-        switch Self.themeSegments[sender.selectedSegment] {
-        case Self.lightMode:
-            NSApp.appearance = NSAppearance(named: .aqua)
-            saveTheme(Self.lightMode)
-        case Self.darkMode:
-            NSApp.appearance = NSAppearance(named: .darkAqua)
-            saveTheme(Self.darkMode)
-        default:
-            NSApp.appearance = nil
-            saveTheme(Self.followSystem)
+    private func applyTheme(_ mode: Int) {
+        switch mode {
+        case Self.lightMode: NSApp.appearance = NSAppearance(named: .aqua)
+        case Self.darkMode: NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
         }
+        saveTheme(mode)
     }
 
     private func saveTheme(_ mode: Int) {

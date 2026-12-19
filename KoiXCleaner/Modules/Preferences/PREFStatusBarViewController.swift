@@ -179,7 +179,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
                              accessory: useSwitch)
         let visibilityRow = PREFRow(title: KXL("打开主界面时显示状态栏", "Main"), accessory: visibilitySwitch)
         let bootRow = PREFRow(title: KXL("开机时显示状态栏", "Main"), accessory: bootSwitch)
-        page.addSection(nil, card: PREFCard(rows: [useRow, visibilityRow, bootRow]))
+        page.addSection(KXText("状态栏", "Menu Bar"), group: PREFGroup(rows: [useRow, visibilityRow, bootRow]))
 
         // 状态栏展示信息设置
         let warning = PREFTextLabel(KXText("请至少选择一项", "Select at least one item"), size: 11, color: .systemOrange)
@@ -229,13 +229,13 @@ final class PREFStatusBarViewController: PREFPageViewController {
         grid.spacing = 10
         for line in gridRows { line.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true }
 
-        let itemsCard = PREFCard(rows: [], contentInset: NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14))
-        itemsCard.stack.spacing = 14
-        for view in [previewRow, grid] {
-            itemsCard.stack.addArrangedSubview(view)
-            view.widthAnchor.constraint(equalTo: itemsCard.stack.widthAnchor).isActive = true
-        }
-        page.addSection(KXText("状态栏显示内容", "Show in Menu Bar"), card: itemsCard, headerAccessory: warning)
+        let itemsContent = NSStackView(views: [previewRow, grid])
+        itemsContent.orientation = .vertical
+        itemsContent.spacing = 16
+        itemsContent.edgeInsets = NSEdgeInsets(top: 16, left: 0, bottom: 0, right: 0)
+        for view in [previewRow, grid] { view.widthAnchor.constraint(equalTo: itemsContent.widthAnchor).isActive = true }
+        let itemsCard = PREFGroup(rows: [itemsContent])
+        page.addSection(KXText("状态栏显示内容", "Show in Menu Bar"), group: itemsCard, headerAccessory: warning)
 
         dependentViews = [visibilityRow, bootRow, itemsCard]
         updateCheckboxStatus(sendNotification: false)
