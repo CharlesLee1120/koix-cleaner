@@ -5,4 +5,4 @@
     <bundle bundleId="com.jetbrains.apps.activator">
            <application_support name="Toolbox"></application_support>
     </bundle>
-</name>
+</uninstall>
