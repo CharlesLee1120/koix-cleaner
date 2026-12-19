@@ -1,6 +1,7 @@
 // KoiX Cleaner
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
+import QuartzCore
 
 extension MONSmartAlert.Kind {
     var title: String {
@@ -41,7 +42,7 @@ final class MONSmartAlertCardView: NSView {
     private let iconView: KXSymbolView
     private let titleLabel: NSTextField
     private let subtitleLabel: NSTextField
-    private let switchButton = NSSwitch()
+    private let switchButton = MONAccentSwitch()
     private var hovered = false
     private var tracking: NSTrackingArea?
 
@@ -58,7 +59,6 @@ final class MONSmartAlertCardView: NSView {
         titleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.font = .systemFont(ofSize: 11)
         subtitleLabel.lineBreakMode = .byTruncatingTail
-        switchButton.controlSize = .mini
         switchButton.target = self
         switchButton.action = #selector(switchToggled(_:))
 
@@ -89,7 +89,7 @@ final class MONSmartAlertCardView: NSView {
         let alert = MONSmartAlert.shared
         let on = alert.isEnabled(kind)
         let blocked = on && alert.authorization == .denied
-        switchButton.state = on ? .on : .off
+        switchButton.isOn = on
         iconView.symbolColor = blocked ? .systemOrange : (on ? .controlAccentColor : .secondaryLabelColor)
         if blocked {
             subtitleLabel.stringValue = MONL("通知未开启")
@@ -103,8 +103,8 @@ final class MONSmartAlertCardView: NSView {
 
     @objc private func stateChanged(_ note: Notification) { updateUI() }
 
-    @objc private func switchToggled(_ sender: NSSwitch) {
-        MONSmartAlert.shared.setEnabled(kind, sender.state == .on)
+    @objc private func switchToggled(_ sender: MONAccentSwitch) {
+        MONSmartAlert.shared.setEnabled(kind, sender.isOn)
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -139,5 +139,115 @@ final class MONSmartAlertCardView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         NSColor.labelColor.withAlphaComponent(hovered ? 0.075 : 0.05).setFill()
         NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).fill()
+    }
+}
+
+/// A small switch that always draws its "on" track in the accent color.
+/// `NSSwitch` turns gray whenever its window is not key, which happens in the
+/// menu bar popover most of the time, so an enabled alert looked switched off.
+final class MONAccentSwitch: NSControl {
+    private static let trackSize = NSSize(width: 36, height: 16)
+    private static let knobInset: CGFloat = 1.5
+
+    var isOn = false {
+        didSet {
+            guard oldValue != isOn else { return }
+            let target: CGFloat = isOn ? 1 : 0
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.15
+                self.animator().progress = target
+            }
+            setAccessibilityValue(isOn)
+        }
+    }
+
+    /// 0 = off, 1 = on; animated.
+    @objc dynamic var progress: CGFloat = 0 { didSet { needsDisplay = true } }
+    private var pressed = false { didSet { needsDisplay = true } }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.checkBox)
+        setAccessibilitySubrole(.switch)
+        setAccessibilityValue(false)
+        NotificationCenter.default.addObserver(self, selector: #selector(systemColorsChanged(_:)),
+                                               name: NSColor.systemColorsDidChangeNotification, object: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override class func defaultAnimation(forKey key: NSAnimatablePropertyKey) -> Any? {
+        key == "progress" ? CABasicAnimation() : super.defaultAnimation(forKey: key)
+    }
+
+    override var intrinsicContentSize: NSSize { Self.trackSize }
+
+    /// Toggle on the first click even though the popover window is not key.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return }
+        pressed = true
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard isEnabled, pressed else { return }
+        pressed = false
+        guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+        toggle()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
+        toggle()
+        return true
+    }
+
+    private func toggle() {
+        isOn.toggle()
+        sendAction(action, to: target)
+    }
+
+    @objc private func systemColorsChanged(_ note: Notification) { needsDisplay = true }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let size = Self.trackSize
+        let track = NSRect(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2,
+                           width: size.width, height: size.height)
+        let radius = track.height / 2
+        let trackPath = NSBezierPath(roundedRect: track, xRadius: radius, yRadius: radius)
+
+        // Off track, then the accent fading in on top of it.
+        NSColor.labelColor.withAlphaComponent(pressed ? 0.2 : 0.12).setFill()
+        trackPath.fill()
+        if progress > 0 {
+            NSColor.controlAccentColor.withAlphaComponent(progress).setFill()
+            trackPath.fill()
+        }
+
+        let diameter = track.height - Self.knobInset * 2
+        let travel = track.width - Self.knobInset * 2 - diameter
+        let knob = NSRect(x: track.minX + Self.knobInset + travel * progress, y: track.minY + Self.knobInset,
+                          width: diameter, height: diameter)
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
+        shadow.shadowBlurRadius = 1.5
+        shadow.shadowOffset = NSSize(width: 0, height: -0.5)
+        shadow.set()
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: knob).fill()
+        NSGraphicsContext.restoreGraphicsState()
+
+        if !isEnabled {
+            NSColor.windowBackgroundColor.withAlphaComponent(0.5).setFill()
+            trackPath.fill()
+        }
     }
 }
