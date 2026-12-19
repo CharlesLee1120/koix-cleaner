@@ -53,7 +53,7 @@ final class UNTrashWatch: @unchecked Sendable {
 
     static var trashPath: String { UNPath.expand("~/.Trash") }
 
-    /// ~/Library/Application Support/org.koix.cleaner/trashLog, shared by the app and the monitor.
+    /// ~/Library/Application Support/org.koix.cleaner/trashLog, shared by the app and the helper.
     private static var trashLogFile: String {
         UNPath.expand("~/Library/Application Support/\(KXConstants.mainBundleID)/trashLog")
     }
@@ -92,7 +92,7 @@ final class UNTrashWatch: @unchecked Sendable {
         for item in current where !old.contains(item) {
             let appPath = UNPath.join(Self.trashPath, item)
             guard let id = Bundle(path: appPath)?.bundleIdentifier else { continue }
-            if id.hasPrefix("com.apple.") || id.hasPrefix(KXConstants.mainBundleID) || id.hasPrefix(KXConstants.monitorBundleID) { continue }
+            if id.hasPrefix("com.apple.") || id.hasPrefix(KXConstants.mainBundleID) || id.hasPrefix(KXConstants.helperBundleID) { continue }
             // Still running.
             if !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty { continue }
             // Another copy is still installed (a mounted DMG doesn't count).
@@ -108,9 +108,9 @@ final class UNTrashWatch: @unchecked Sendable {
     private func trashChanged() {
         let apps = newTrashApps()
         guard KXSharedDefaults.bool(KXPrefKey.enableTrashWatch), !apps.isEmpty else { return }
-        // Only one process prompts: the status bar monitor when it runs.
-        if Bundle.main.bundleIdentifier != KXConstants.monitorBundleID,
-           !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty {
+        // Only one process prompts: the status bar helper when it runs.
+        if Bundle.main.bundleIdentifier != KXConstants.helperBundleID,
+           !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.helperBundleID).isEmpty {
             return
         }
         delTrashOfApps(apps)
@@ -138,7 +138,7 @@ final class UNTrashWatch: @unchecked Sendable {
 
     private func shouldSkipProtectedBundleID(_ id: String?) -> Bool {
         guard let id, !id.isEmpty else { return true }
-        return id.hasPrefix("com.apple.") || id.hasPrefix(KXConstants.mainBundleID) || id.hasPrefix(KXConstants.monitorBundleID)
+        return id.hasPrefix("com.apple.") || id.hasPrefix(KXConstants.mainBundleID) || id.hasPrefix(KXConstants.helperBundleID)
     }
 
     private func pathIsInstalledOutsideTrash(_ path: String?, trashDir: String) -> Bool {

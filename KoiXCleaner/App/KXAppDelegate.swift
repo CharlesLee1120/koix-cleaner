@@ -13,12 +13,12 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         initData()
         updateTheme()
         UserDefaults.standard.set("WhenScrolling", forKey: "AppleShowScrollBars")
-        keepMonitorAlive()
+        keepHelperAlive()
         showMainWindowByState()
         loadNotifications()
         handleLaunchArguments()
         // Always watch the Trash; the
-        // monitor shows the prompt when it is running, otherwise the main app does.
+        // helper shows the prompt when it is running, otherwise the main app does.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { UNTrashWatch.shared.start() }
     }
 
@@ -58,23 +58,23 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Default config is logo + show on open + show at login + enabled.
     @discardableResult
-    static func monitorConfig() -> Int {
+    static func statusBarConfig() -> Int {
         var type: Int
-        if KXSharedDefaults.object(KXPrefKey.showMonitorCfg) == nil {
+        if KXSharedDefaults.object(KXPrefKey.statusBarConfig) == nil {
             type = KXStatusType.bootShow | KXStatusType.global | KXStatusType.use | KXStatusType.logo
         } else {
-            type = KXSharedDefaults.integer(KXPrefKey.showMonitorCfg)
+            type = KXSharedDefaults.integer(KXPrefKey.statusBarConfig)
         }
         if type & KXStatusType.global != 0 || type & KXStatusType.bootShow != 0 { type |= KXStatusType.use }
-        KXSharedDefaults.set(type, KXPrefKey.showMonitorCfg)
+        KXSharedDefaults.set(type, KXPrefKey.statusBarConfig)
         return type
     }
 
-    private func keepMonitorAlive() {
-        let type = Self.monitorConfig()
-        KXMonitorLauncher.syncLoginItem(enabled: type & KXStatusType.bootShow != 0)
+    private func keepHelperAlive() {
+        let type = Self.statusBarConfig()
+        KXHelperLauncher.syncLoginItem(enabled: type & KXStatusType.bootShow != 0)
         guard type & KXStatusType.global != 0 else { return }
-        KXMonitorLauncher.launch()
+        KXHelperLauncher.launch()
     }
 
     private func showMainWindowByState() {
@@ -107,18 +107,16 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
 
     private func loadNotifications() {
         let center = DistributedNotificationCenter.default()
-        center.addObserver(self, selector: #selector(showOwlWindow(_:)), name: Notification.Name(KXConstants.Notification.showOwlWindow), object: nil)
-        center.addObserver(self, selector: #selector(showOwlWindow(_:)), name: Notification.Name("kShowOwlWindowFromMonitor"), object: nil)
-        center.addObserver(self, selector: #selector(liteScanRequest), name: Notification.Name("org.koix.cleaner.monitor.liteScanRequest"), object: nil)
-        center.addObserver(self, selector: #selector(liteCleanRequest), name: Notification.Name("org.koix.cleaner.monitor.liteCleanRequest"), object: nil)
+        center.addObserver(self, selector: #selector(liteScanRequest), name: Notification.Name("org.koix.cleaner.helper.liteScanRequest"), object: nil)
+        center.addObserver(self, selector: #selector(liteCleanRequest), name: Notification.Name("org.koix.cleaner.helper.liteCleanRequest"), object: nil)
         center.addObserver(self, selector: #selector(showPreferences(_:)), name: Notification.Name("kShowPreferenceWindow"), object: nil)
         center.addObserver(self, selector: #selector(showSpaceAnalyse), name: Notification.Name(KXConstants.Notification.needDiskSpace), object: nil)
         center.addObserver(self, selector: #selector(showMainWindow), name: Notification.Name(KXConstants.Notification.showMainWindow), object: nil)
-        center.addObserver(self, selector: #selector(openToolFromMonitor(_:)), name: Notification.Name(KXConstants.Notification.openTool), object: nil)
+        center.addObserver(self, selector: #selector(openToolFromHelper(_:)), name: Notification.Name(KXConstants.Notification.openTool), object: nil)
         center.addObserver(self, selector: #selector(updateTheme), name: Notification.Name(KXPrefKey.themeMode), object: nil)
     }
 
-    /// The monitor launches the app with a command code.
+    /// The helper launches the app with a command code.
     private func handleLaunchArguments() {
         let args = CommandLine.arguments
         if args.contains("1030") { showSpaceAnalyse(); mainWC.window?.orderOut(nil) }
@@ -126,27 +124,8 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         if let index = args.firstIndex(of: "--tool"), index + 1 < args.count { KXToolRouter.shared.openTool(args[index + 1]) }
     }
 
-    /// The monitor's privacy cards send userInfo["action"] (video / audio / screen / automatic /
-    /// oneClick) and userInfo["on"]; the matching switch is flipped in the Owl window.
-    @objc private func showOwlWindow(_ notification: Notification) {
-        NSApp.activate(ignoringOtherApps: true)
-        let owl = OWLWindowController.shared
-        owl.showWindow(nil)
-        owl.window?.makeKeyAndOrderFront(nil)
-        guard let action = notification.userInfo?["action"] as? String else { return }
-        let on = (notification.userInfo?["on"] as? Bool) ?? true
-        switch action {
-        case "video": owl.onClickVideo(on)
-        case "audio": owl.onClickAudio(on)
-        case "screen": owl.onClickScreen(on)
-        case "automatic": owl.onClickAutomatic(on)
-        case "oneClick": owl.oneClick()
-        default: break
-        }
-    }
-
     // MARK: - Status bar junk card
-    // The monitor asks the main app: a scan request is answered with the last review result;
+    // The helper asks the main app: a scan request is answered with the last review result;
     // a clean request never deletes silently — it opens the dashboard (starting a scan if idle)
     // so the user reviews first.
 
@@ -168,7 +147,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
         KXToolRouter.shared.openTool(KXToolRouter.spaceAnalyse)
     }
 
-    @objc private func openToolFromMonitor(_ notification: Notification) {
+    @objc private func openToolFromHelper(_ notification: Notification) {
         guard let tool = notification.userInfo?["tool"] as? String else { return showMainWindow() }
         NSApp.activate(ignoringOtherApps: true)
         KXToolRouter.shared.openTool(tool)
@@ -191,7 +170,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func openTray(_ sender: Any?) {
-        KXMonitorLauncher.launch()
+        KXHelperLauncher.launch()
     }
 
     @objc func feedback(_ sender: Any?) {
@@ -213,7 +192,7 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
             process.arguments = ["show", "--last", "1h", "--style", "compact",
-                                 "--predicate", "process == \"KoiX Cleaner\" OR process == \"KoiXMonitor\""]
+                                 "--predicate", "process == \"KoiX Cleaner\" OR process == \"KoiX Cleaner Helper\""]
             FileManager.default.createFile(atPath: output.path, contents: nil)
             process.standardOutput = try? FileHandle(forWritingTo: output)
             try? process.run()
@@ -223,39 +202,39 @@ final class KXAppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Launches / registers the embedded status bar monitor (Contents/Library/LoginItems/KoiXMonitor.app).
-enum KXMonitorLauncher {
-    static var monitorURL: URL {
-        Bundle.main.bundleURL.appendingPathComponent("Contents/Library/LoginItems/KoiXMonitor.app")
+/// Launches / registers the embedded status bar app (Contents/Library/LoginItems/KoiX Cleaner Helper.app).
+enum KXHelperLauncher {
+    static var helperURL: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Library/LoginItems/KoiX Cleaner Helper.app")
     }
 
     static var isRunning: Bool {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty
+        !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.helperBundleID).isEmpty
     }
 
     static func launch(arguments: [String] = []) {
-        guard !isRunning, FileManager.default.fileExists(atPath: monitorURL.path) else { return }
+        guard !isRunning, FileManager.default.fileExists(atPath: helperURL.path) else { return }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         configuration.addsToRecentItems = false
         configuration.arguments = arguments
-        NSWorkspace.shared.openApplication(at: monitorURL, configuration: configuration) { _, error in
-            if let error { NSLog("open KoiXMonitor failed: \(error)") }
+        NSWorkspace.shared.openApplication(at: helperURL, configuration: configuration) { _, error in
+            if let error { NSLog("open KoiX Cleaner Helper failed: \(error)") }
         }
     }
 
     static func quit() {
-        KXSharedDefaults.post(KXConstants.Notification.monitorQuit)
+        KXSharedDefaults.post(KXConstants.Notification.helperQuit)
     }
 
     /// Show the status bar at login (STATUS_TYPE_BOOTSHOW).
     static func syncLoginItem(enabled: Bool) {
-        let service = SMAppService.loginItem(identifier: KXConstants.monitorBundleID)
+        let service = SMAppService.loginItem(identifier: KXConstants.helperBundleID)
         do {
             if enabled, service.status != .enabled { try service.register() }
             if !enabled, service.status == .enabled { try service.unregister() }
         } catch {
-            NSLog("KoiXMonitor login item: \(error)")
+            NSLog("KoiX Cleaner Helper login item: \(error)")
         }
     }
 }

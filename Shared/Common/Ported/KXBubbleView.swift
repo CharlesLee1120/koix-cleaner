@@ -302,7 +302,7 @@ class KXBubbleView: NSView, KXBubbleProtocol {
 }
 
 /// An `KXBubbleView` in its own borderless window (for tips that
-/// must float outside the parent window, e.g. from the status bar monitor).
+/// must float outside the parent window, e.g. from the status bar helper).
 class KXBubbleWindow: NSWindowController, KXBubbleProtocol {
     let bubbleView: KXBubbleView = {
         let view = KXBubbleView(style: .custom, arrowDirection: .topLeft)

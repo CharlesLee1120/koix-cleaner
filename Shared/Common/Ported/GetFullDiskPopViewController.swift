@@ -7,8 +7,8 @@ enum GetFullDiskPopVCStyle {
     case `default`
     /// macOS 14+: suggest Full Disk Access before scanning.
     case preScan
-    /// Status bar monitor.
-    case monitor
+    /// Status bar helper.
+    case helper
 }
 
 /// Flipped clip view so a tall document view starts scrolled to its top.
@@ -63,7 +63,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
     }
 
     private var viewSize: NSSize {
-        style == .monitor ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
+        style == .helper ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
     }
 
     override func loadView() {
@@ -127,9 +127,9 @@ class GetFullDiskPopViewController: KXBaseViewController {
         let titleKey: String
         let descKey: String
         switch style {
-        case .monitor:
-            titleKey = "GetFullDiskPopViewController_setupViews_titleLabel_monitor"
-            descKey = "GetFullDiskPopViewController_setupViews_descLabel_monitor"
+        case .helper:
+            titleKey = "GetFullDiskPopViewController_setupViews_titleLabel_helper"
+            descKey = "GetFullDiskPopViewController_setupViews_descLabel_helper"
         case .preScan:
             titleKey = "GetFullDiskPopViewController_setupViews_preScan_titleLabel_1"
             descKey = "GetFullDiskPopViewController_setupViews_preScan_descLabel_2"
@@ -183,7 +183,7 @@ class GetFullDiskPopViewController: KXBaseViewController {
 
         let chinese = KXLanguage.isChinese
         var cs: [NSLayoutConstraint] = []
-        if style == .monitor {
+        if style == .helper {
             titleLabel.cell?.wraps = true
             descLabel.cell?.wraps = true
             cs += [
@@ -258,9 +258,9 @@ class GetFullDiskPopViewController: KXBaseViewController {
 
     private func getPermissionImageName() -> String {
         if !KXLanguage.isChinese {
-            return style == .monitor ? "setstep_en_monitor" : "setstep_en"
+            return style == .helper ? "setstep_en_helper" : "setstep_en"
         }
-        return style == .monitor ? "setstep_ch_monitor" : "setstep_ch"
+        return style == .helper ? "setstep_ch_helper" : "setstep_ch"
     }
 }
 
@@ -301,7 +301,7 @@ class GetFullAccessWndController: NSWindowController {
     }
 
     private func buildWindow() {
-        let size = style == .monitor ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
+        let size = style == .helper ? NSSize(width: 610, height: 524) : NSSize(width: 610, height: 476)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
         window.titleVisibility = .hidden

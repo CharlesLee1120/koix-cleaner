@@ -64,16 +64,16 @@ final class PREFStatTile: NSView {
 }
 
 final class PREFStatusBarViewController: PREFPageViewController {
-    /// Distributed notification the monitor listens to.
+    /// Distributed notification the helper listens to.
     static let statusChangedNotification = "StatusChangedNotification"
 
     private var myStatusType = 0
-    private weak var tfMonitorWarningTips: NSTextField?
+    private weak var tfHelperWarningTips: NSTextField?
     private var statusControls: [Int: NSButton] = [:]
     private var tiles: [PREFStatTile] = []
     private var useStatusBarSwitch: PREFSwitch!
     private var statusBarVisibilitySwitch: PREFSwitch!
-    private var bootMonitorSwitch: PREFSwitch!
+    private var bootHelperSwitch: PREFSwitch!
     /// Dimmed while the status bar is disabled.
     private var dependentViews: [NSView] = []
 
@@ -85,7 +85,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
 
     // swiftlint:disable:next function_body_length
     private func initView() {
-        myStatusType = KXSharedDefaults.integer(KXPrefKey.showMonitorCfg)
+        myStatusType = KXSharedDefaults.integer(KXPrefKey.statusBarConfig)
 
         // 打开主界面时显示状态栏
         let visibilitySwitch = PREFSwitch()
@@ -102,24 +102,24 @@ final class PREFStatusBarViewController: PREFPageViewController {
                     }
                     self.myStatusType |= KXStatusType.global
                     self.saveStatusType()
-                    if self.useStatusBarSwitch.isOn { KXMonitorLauncher.launch() }
+                    if self.useStatusBarSwitch.isOn { KXHelperLauncher.launch() }
                 } else {
                     self.myStatusType &= ~KXStatusType.global
                     self.saveStatusType()
-                    if !self.bootMonitorSwitch.isOn && self.useStatusBarSwitch.isOn {
+                    if !self.bootHelperSwitch.isOn && self.useStatusBarSwitch.isOn {
                         self.useStatusBarSwitch.isOn = false
                         self.myStatusType &= ~KXStatusType.use
                         self.saveStatusType()
                     }
                 }
-                self.onMonitorConfigStatesHasChanged()
+                self.onStatusBarConfigChanged()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { button.isEnable = true }
             }
         }
 
         // 开机时显示状态栏
         let bootSwitch = PREFSwitch()
-        bootMonitorSwitch = bootSwitch
+        bootHelperSwitch = bootSwitch
         bootSwitch.updateSwitchState(myStatusType & KXStatusType.bootShow != 0)
         bootSwitch.onValueChanged = { [weak self] button in
             DispatchQueue.main.async {
@@ -132,7 +132,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
                     }
                     self.myStatusType |= KXStatusType.bootShow
                     self.saveStatusType()
-                    if self.useStatusBarSwitch.isOn { KXMonitorLauncher.launch() }
+                    if self.useStatusBarSwitch.isOn { KXHelperLauncher.launch() }
                 } else {
                     self.myStatusType &= ~KXStatusType.bootShow
                     self.saveStatusType()
@@ -142,7 +142,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
                         self.saveStatusType()
                     }
                 }
-                self.onMonitorConfigStatesHasChanged()
+                self.onStatusBarConfigChanged()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { button.isEnable = true }
             }
         }
@@ -158,17 +158,17 @@ final class PREFStatusBarViewController: PREFPageViewController {
                 if button.isOn {
                     self.myStatusType |= KXStatusType.use | KXStatusType.global | KXStatusType.bootShow
                     self.statusBarVisibilitySwitch.updateSwitchState(true)
-                    self.bootMonitorSwitch.updateSwitchState(true)
+                    self.bootHelperSwitch.updateSwitchState(true)
                     self.saveStatusType()
-                    KXMonitorLauncher.launch()
+                    KXHelperLauncher.launch()
                 } else {
                     self.myStatusType &= ~(KXStatusType.use | KXStatusType.global | KXStatusType.bootShow)
                     self.statusBarVisibilitySwitch.updateSwitchState(false)
-                    self.bootMonitorSwitch.updateSwitchState(false)
+                    self.bootHelperSwitch.updateSwitchState(false)
                     self.saveStatusType()
-                    KXMonitorLauncher.quit()
+                    KXHelperLauncher.quit()
                 }
-                self.onMonitorConfigStatesHasChanged()
+                self.onStatusBarConfigChanged()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { button.isEnable = true }
             }
         }
@@ -183,7 +183,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
 
         // 状态栏展示信息设置
         let warning = PREFTextLabel(KXText("请至少选择一项", "Select at least one item"), size: 11, color: .systemOrange)
-        tfMonitorWarningTips = warning
+        tfHelperWarningTips = warning
         warning.isHidden = true
 
         let preview = NSImageView()
@@ -245,18 +245,18 @@ final class PREFStatusBarViewController: PREFPageViewController {
     // MARK: - State
 
     private func saveStatusType() {
-        KXSharedDefaults.set(myStatusType, KXPrefKey.showMonitorCfg)
+        KXSharedDefaults.set(myStatusType, KXPrefKey.statusBarConfig)
     }
 
-    private func onMonitorConfigStatesHasChanged() {
+    private func onStatusBarConfigChanged() {
         updateMaskViewVisibility()
-        KXMonitorLauncher.syncLoginItem(enabled: myStatusType & KXStatusType.bootShow != 0)
-        sendCurrentStatusTypeToMonitor()
+        KXHelperLauncher.syncLoginItem(enabled: myStatusType & KXStatusType.bootShow != 0)
+        sendCurrentStatusTypeToHelper()
     }
 
-    private func sendCurrentStatusTypeToMonitor() {
+    private func sendCurrentStatusTypeToHelper() {
         let info: [String: Any] = ["type": myStatusType]
-        KXSharedDefaults.post(KXConstants.Notification.monitorReloadPreferences, userInfo: info)
+        KXSharedDefaults.post(KXConstants.Notification.helperReloadPreferences, userInfo: info)
         KXSharedDefaults.post(Self.statusChangedNotification, userInfo: info)
     }
 
@@ -264,7 +264,7 @@ final class PREFStatusBarViewController: PREFPageViewController {
     private func updateMaskViewVisibility() {
         let enabled = myStatusType & KXStatusType.use != 0
         statusBarVisibilitySwitch.isAvailable = enabled
-        bootMonitorSwitch.isAvailable = enabled
+        bootHelperSwitch.isAvailable = enabled
         for tile in tiles { tile.isAvailable = enabled }
         for view in dependentViews { view.alphaValue = enabled ? 1 : 0.45 }
     }
@@ -273,12 +273,12 @@ final class PREFStatusBarViewController: PREFPageViewController {
         let tag = sender.tag
         if sender.state == .on {
             myStatusType |= tag
-            tfMonitorWarningTips?.isHidden = true
+            tfHelperWarningTips?.isHidden = true
         } else if sender.state == .off {
             myStatusType &= ~tag
             // 容错处理，至少选择一项
             if myStatusType & ~KXStatusType.bootShow & ~KXStatusType.use & ~KXStatusType.global == 0 {
-                tfMonitorWarningTips?.isHidden = false
+                tfHelperWarningTips?.isHidden = false
                 myStatusType |= tag
                 sender.state = .on
                 return
@@ -293,6 +293,6 @@ final class PREFStatusBarViewController: PREFPageViewController {
             button.state = myStatusType & type != 0 ? .on : .off
         }
         for tile in tiles { tile.needsDisplay = true }
-        if sendNotification { sendCurrentStatusTypeToMonitor() }
+        if sendNotification { sendCurrentStatusTypeToHelper() }
     }
 }

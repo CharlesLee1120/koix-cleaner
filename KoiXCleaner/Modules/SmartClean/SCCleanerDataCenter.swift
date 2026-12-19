@@ -55,7 +55,7 @@ final class SCCleanerDataCenter: @unchecked Sendable {
     private let dbLock = NSRecursiveLock()
 
     private init() {
-        copyDbToMonitorContainers()
+        copyDbToHelperContainer()
         createCleanTable()
         createCleanerStatusTable()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
@@ -139,12 +139,12 @@ final class SCCleanerDataCenter: @unchecked Sendable {
     }
 
     /// The status bar app reads a copy of the database.
-    private func copyDbToMonitorContainers() {
+    private func copyDbToHelperContainer() {
         guard Bundle.main.bundleIdentifier == KXConstants.mainBundleID else { return }
         let fm = FileManager.default
         let src = dbPath
         guard fm.fileExists(atPath: src) else { return }
-        let dst = ("~/Library/Application Support/\(KXConstants.monitorBundleID)/KoiXClean.db" as NSString).standardizingPath
+        let dst = ("~/Library/Application Support/\(KXConstants.helperBundleID)/KoiXClean.db" as NSString).standardizingPath
         if fm.fileExists(atPath: dst) { try? fm.removeItem(atPath: dst) }
         do {
             try fm.copyItem(atPath: src, toPath: dst)
@@ -225,10 +225,10 @@ final class SCCleanerDataCenter: @unchecked Sendable {
         subcateStatusArr.removeAll()
     }
 
-    /// Writes the pending selection and refreshes the monitor's copy.
+    /// Writes the pending selection and refreshes the helper's copy.
     func storeSubcateArrToDb() {
         for entry in subcateStatusArr { changeSubcate(entry.id, selectStatus: entry.status) }
-        copyDbToMonitorContainers()
+        copyDbToHelperContainer()
     }
 
     // MARK: KXCleanPatch

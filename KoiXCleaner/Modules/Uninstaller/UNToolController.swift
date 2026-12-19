@@ -229,8 +229,8 @@ final class UNListViewController: KXBaseViewController {
 
     private var isFullDiskAccessAuthorized: Bool { KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized }
 
-    private var isMonitorRunning: Bool {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.monitorBundleID).isEmpty
+    private var isHelperRunning: Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: KXConstants.helperBundleID).isEmpty
     }
 
     /// After an uninstall: suggest Full Disk Access (and the status bar) so Trash leftovers can be detected.
@@ -238,7 +238,7 @@ final class UNListViewController: KXBaseViewController {
         let key = Self.hasOpenUninstallTrashCheckWindow
         guard !isFullDiskAccessAuthorized, !KXSharedDefaults.bool(key) else { return }
         let markShown = { KXSharedDefaults.set(true, key) }
-        if isMonitorRunning {
+        if isHelperRunning {
             FullDiskAccessPermissionViewController.showFullDiskAccessRequest(
                 withParentController: self,
                 title: UNString("McUninstallWindowController_open_uninstall_trash_check_tips"),
@@ -260,16 +260,16 @@ final class UNListViewController: KXBaseViewController {
                 windowCloseBlock: markShown,
                 okButtonBlock: { [weak self] in
                     markShown()
-                    self?.openMonitor()
+                    self?.openHelper()
                     self?.openFullDiskPermissionGuideWindow()
                 },
                 cancelButtonBlock: {})
         }
     }
 
-    private func openMonitor() {
-        // Launch the monitor from the menu.
-        KXMonitorLauncher.launch(arguments: ["1024"])
+    private func openHelper() {
+        // Launch the helper from the menu.
+        KXHelperLauncher.launch(arguments: ["1024"])
     }
 
     private func openFullDiskPermissionGuideWindow() {
@@ -277,18 +277,18 @@ final class UNListViewController: KXBaseViewController {
             let image = NSImage(named: KXLanguage.isChinese ? "setstep_ch" : "setstep_en")
             let controller = KXPermissionGuideWndController(
                 paraentCenterPos: centerPoint(),
-                title: UNString("McUninstallWindowController_monitor_full_disk_access_guide_window_title"),
-                descText: UNString("McUninstallWindowController_monitor_full_disk_access_guide_window_desc"),
+                title: UNString("McUninstallWindowController_helper_full_disk_access_guide_window_title"),
+                descText: UNString("McUninstallWindowController_helper_full_disk_access_guide_window_desc"),
                 image: image, guideImageViewHeight: 680)
-            controller.needCheckMonitorFullDiskAuthorizationStatus = true
+            controller.needCheckHelperFullDiskAuthorizationStatus = true
             controller.settingButtonEvent = { KXFullDiskAccessManager.openFullDiskAuthPrefreence() }
             controller.finishButtonEvent = { [weak self] in
                 guard let self else { return }
-                if !self.isMonitorRunning { self.openMonitor() }
+                if !self.isHelperRunning { self.openHelper() }
                 if self.isFullDiskAccessAuthorized {
                     KXSharedDefaults.set(true, KXPrefKey.enableTrashWatch)
                     UNTrashWatch.shared.start()
-                    KXSharedDefaults.post(KXConstants.Notification.monitorReloadPreferences)
+                    KXSharedDefaults.post(KXConstants.Notification.helperReloadPreferences)
                 }
             }
             controller.cancelButtonEvent = {}

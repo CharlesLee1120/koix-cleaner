@@ -30,5 +30,5 @@
 "PathSelectViewController_addFolder_button_tips" = "按一下或拖曳加入資料夾";
 "PathSelectViewController_addFolder_button_continue_tips" = "繼續加入";
 "PathSelectViewController_add_system_photo" = "尋找系統照片";
-"GetFullDiskPopViewController_setupViews_titleLabel_monitor" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要取得全盤讀取權限才可清理軟體解除安裝後的殘餘檔案。";
-"GetFullDiskPopViewController_setupViews_descLabel_monitor" = "步驟：【解鎖】——【加入】——【應用程式】——開啟【KoiX Cleaner】和【KoiXMonitor】";
+"GetFullDiskPopViewController_setupViews_titleLabel_helper" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要取得全盤讀取權限才可清理軟體解除安裝後的殘餘檔案。";
+"GetFullDiskPopViewController_setupViews_descLabel_helper" = "步驟：【解鎖】——【加入】——【應用程式】——開啟列表中所有的【KoiX Cleaner】";

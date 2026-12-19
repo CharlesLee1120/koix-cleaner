@@ -19,7 +19,7 @@ A Swift rewrite of KoiX Cleaner.
 7. Login Items management.
 8. Browser Privacy Cleaning: Safari, Chrome, Firefox and more.
 9. File Mover: moves chat app files to an external disk.
-10. Privacy Protection: alerts when the camera or microphone is in use.
+10. Smart Alerts (menu bar): notifies you when disk space runs low, memory pressure is high, the CPU runs hot, or a large file is downloaded.
 11. Menu Bar: live memory, disk, CPU temperature, fan, network speed and more.
 
 ## Build
@@ -30,6 +30,6 @@ Or open `KoiXCleaner.xcodeproj` in Xcode and run it.
 
 ## Layout
 - `KoiXCleaner/`: the main app (`App/` launch and menus, `Dashboard/` main window, `Modules/` feature modules, `Resources/` resources).
-- `KoiXMonitor/`: the menu bar app, embedded in the main app at `Contents/Library/LoginItems`.
+- `KoiXCleanerHelper/`: the menu bar app (KoiX Cleaner Helper.app), embedded in the main app at `Contents/Library/LoginItems`.
 - `Shared/`: code and resources shared by both apps (localization, formatting, KoiX UI components, common controls).
 - `Config/`: Info.plist and entitlements.

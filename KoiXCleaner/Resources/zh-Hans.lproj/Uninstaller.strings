@@ -82,7 +82,7 @@
 
 "String_UnKnown" = "未知";
 
-"McUninstallWindowController_monitor_full_disk_access_guide_window_title" = "KoiX Cleaner 不会上传你的文件信息，请放心使用";
+"McUninstallWindowController_helper_full_disk_access_guide_window_title" = "KoiX Cleaner 不会上传你的文件信息，请放心使用";
 
-"McUninstallWindowController_monitor_full_disk_access_guide_window_desc" = "步骤：【解锁】——【添加】——【应用程序】——【KoiX Cleaner】";
+"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "步骤：【解锁】——【添加】——【应用程序】——【KoiX Cleaner】";
 

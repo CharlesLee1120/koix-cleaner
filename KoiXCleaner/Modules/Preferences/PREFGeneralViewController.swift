@@ -5,7 +5,7 @@ import AppKit
 /// Language, theme, leftovers watch,
 /// trash size reminder and the close-main-panel (dock) behaviour.
 final class PREFGeneralViewController: PREFPageViewController {
-    /// Monitor preference keys and values.
+    /// Helper preference keys and values.
     static let trashSizeWatchStatusKey = "trash_size_watch_status"
     static let trashSizeWatchThresholdKey = "trash_size_watch_threshold"
     static let trashSizeWatchDisable = -1
@@ -183,7 +183,7 @@ final class PREFGeneralViewController: PREFPageViewController {
         KXFullDiskAccessManager.getFullDiskAuthorationStatus() == .authorized
     }
 
-    private var isMonitorRunning: Bool { KXMonitorLauncher.isRunning }
+    private var isHelperRunning: Bool { KXHelperLauncher.isRunning }
 
     private func saveStatus(for button: PREFSwitch) {
         if button === autoUninstallSwitch {
@@ -197,7 +197,7 @@ final class PREFGeneralViewController: PREFPageViewController {
         let authorized = checkFullDiskAuthorizationStatus()
         guard button.isOn else { return }
         // 如果没有授权，状态栏在，“前往授权”
-        if !authorized && isMonitorRunning {
+        if !authorized && isHelperRunning {
             showFullDiskAccessRequest(title: KXL("macOS 10.15系统，需授权 KoiX Cleaner 废纸篓访问权限才可开启。点击“前往授权”。", "Main"),
                                       okTitle: KXText("前往授权", "Authorize"),
                                       onClose: { button.isOn = false },
@@ -208,24 +208,24 @@ final class PREFGeneralViewController: PREFPageViewController {
             return
         }
         // 如果没有授权，状态栏不在, "开启并授权"
-        if !authorized && !isMonitorRunning {
+        if !authorized && !isHelperRunning {
             showFullDiskAccessRequest(title: KXL("macOS 10.15系统，需要打开状态栏并且授权 KoiX Cleaner 废纸篓访问权限才可开启。要开启并授权吗？", "Main"),
                                       okTitle: KXL("开启并授权", "Main"),
                                       onClose: { button.isOn = false },
                                       onOK: { [weak self] in
                                           self?.saveStatus(for: button)
-                                          KXMonitorLauncher.launch()
+                                          KXHelperLauncher.launch()
                                           self?.openFullDiskPermissionGuideWindow()
                                       }, onCancel: nil)
             return
         }
         // 如果已经授权，状态栏不在，“打开状态栏”
-        if authorized && !isMonitorRunning {
+        if authorized && !isHelperRunning {
             showFullDiskAccessRequest(title: KXL("需要打开状态栏才可开启。要打开吗？", "Main"),
                                       okTitle: KXL("打开状态栏", "Main"),
                                       onClose: nil,
                                       onOK: { [weak self] in
-                                          KXMonitorLauncher.launch()
+                                          KXHelperLauncher.launch()
                                           button.updateSwitchState(true)
                                           self?.saveStatus(for: button)
                                       }, onCancel: { button.isOn = false })
@@ -256,18 +256,18 @@ final class PREFGeneralViewController: PREFPageViewController {
 
     private func openFullDiskPermissionGuideWindow() {
         KXFullDiskAccessManager.openFullDiskAuthPrefreence()
-        if !isMonitorRunning { KXMonitorLauncher.launch() }
+        if !isHelperRunning { KXHelperLauncher.launch() }
         KXSharedDefaults.set(true, KXPrefKey.enableTrashWatch)
     }
 
     private func saveTrashCheckStatus(_ status: Bool) {
         KXSharedDefaults.set(status, KXPrefKey.enableTrashWatch)
-        KXSharedDefaults.post(KXConstants.Notification.monitorReloadPreferences)
+        KXSharedDefaults.post(KXConstants.Notification.helperReloadPreferences)
     }
 
     private func saveTrashSizeCheckStatus(_ status: Bool) {
         KXSharedDefaults.set(status, KXPrefKey.enableTrashSizeWatch)
-        KXSharedDefaults.post(KXConstants.Notification.monitorReloadPreferences)
+        KXSharedDefaults.post(KXConstants.Notification.helperReloadPreferences)
         if !status {
             resetTrashSizeCheckRadioBtn()
             return

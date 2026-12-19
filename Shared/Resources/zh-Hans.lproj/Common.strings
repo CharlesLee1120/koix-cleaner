@@ -45,6 +45,6 @@
 "PathSelectViewController_add_system_photo" = "查找系统照片";
 
 
-"GetFullDiskPopViewController_setupViews_titleLabel_monitor" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要获取全盘读取权限才可清理软件卸载后的残余文件。";
+"GetFullDiskPopViewController_setupViews_titleLabel_helper" = "在 macOS 11.4 或以上版本，KoiX Cleaner 需要获取全盘读取权限才可清理软件卸载后的残余文件。";
 
-"GetFullDiskPopViewController_setupViews_descLabel_monitor" = "步骤：【解锁】——【添加】——【应用程序】——开启【KoiX Cleaner】和【KoiXMonitor】";
+"GetFullDiskPopViewController_setupViews_descLabel_helper" = "步骤：【解锁】——【添加】——【应用程序】——开启列表中所有的【KoiX Cleaner】";

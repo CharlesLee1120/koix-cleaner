@@ -40,6 +40,6 @@
 "PathSelectViewController_addFolder_button_tips" = "Click or drag to add file folder";
 "PathSelectViewController_addFolder_button_continue_tips" = "Add";
 
-"GetFullDiskPopViewController_setupViews_titleLabel_monitor" = "In macOS 11.4 or above, KoiX Cleaner needs to obtain full disk read permission to clean up the residual files";
+"GetFullDiskPopViewController_setupViews_titleLabel_helper" = "In macOS 11.4 or above, KoiX Cleaner needs to obtain full disk read permission to clean up the residual files";
 
-"GetFullDiskPopViewController_setupViews_descLabel_monitor" = "Click the lock —— Click add icon —— Find  \"KoiX Cleaner\" in Application ——open \"KoiX Cleaner\" & \"KoiXMonitor\"";
+"GetFullDiskPopViewController_setupViews_descLabel_helper" = "Click the lock —— Click add icon —— Find  \"KoiX Cleaner\" in Application ——turn on every \"KoiX Cleaner\" in the list";

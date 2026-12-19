@@ -19,7 +19,7 @@ enum KXLanguage {
     static let english = "en"
 
     /// Language chosen by the user ("zh-Hans" / "zh-Hant" / "en"), or nil to follow the system.
-    /// The monitor reads the main app's preference domain so both stay in sync.
+    /// The helper reads the main app's preference domain so both stay in sync.
     static var userLanguage: String? {
         get {
             if Bundle.main.bundleIdentifier == mainAppBundleID {

@@ -78,7 +78,7 @@
 
 "McUninstallWindowController_open_minotor_and_uninstall_trash_check_btn_title" = "OK";
 
-"McUninstallWindowController_monitor_full_disk_access_guide_window_title" = "Please rest assured that KoiX Cleaner never or ever upload your files.";
+"McUninstallWindowController_helper_full_disk_access_guide_window_title" = "Please rest assured that KoiX Cleaner never or ever upload your files.";
 
-"McUninstallWindowController_monitor_full_disk_access_guide_window_desc" = "Click the lock —— Click add icon —— Find \"KoiX Cleaner\" in Application";
+"McUninstallWindowController_helper_full_disk_access_guide_window_desc" = "Click the lock —— Click add icon —— Find \"KoiX Cleaner\" in Application";
 

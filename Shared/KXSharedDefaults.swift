@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// Preferences shared by the main app and the status bar monitor.
+/// Preferences shared by the main app and the status bar helper.
 /// Both processes read and write the main app's preference domain `org.koix.cleaner`.
 enum KXSharedDefaults {
     static var store: UserDefaults {

@@ -29,7 +29,7 @@ class KXPermissionGuideWndController: NSWindowController {
     /// Title of the button once authorized.
     var confirmTitle: String?
     /// Re-check Full Disk Access when a window becomes main and switch to "Done" when granted.
-    var needCheckMonitorFullDiskAuthorizationStatus = false
+    var needCheckHelperFullDiskAuthorizationStatus = false
 
     private var centerPoint: CGPoint
     private var guideImageViewHeight: Int
@@ -81,7 +81,7 @@ class KXPermissionGuideWndController: NSWindowController {
         vc.cancelButtonTitle = cancelButtonTitle
         vc.settingButtonTitle = settingButtonTitle
         vc.confirmTitle = confirmTitle
-        vc.needCheckMonitorFullDiskAuthorizationStatus = needCheckMonitorFullDiskAuthorizationStatus
+        vc.needCheckHelperFullDiskAuthorizationStatus = needCheckHelperFullDiskAuthorizationStatus
         contentViewController = vc
 
         window.setFrame(NSRect(x: centerPoint.x - frame.width / 2, y: centerPoint.y - frame.height / 2,
@@ -96,7 +96,7 @@ class KXPermissionGuideViewController: KXBaseViewController {
     var okButtonEvent: SettingButtonEvent?
     var finishButtonEvent: FinishButtonEvent?
     var cancelButtonEvent: FinishButtonEvent?
-    var needCheckMonitorFullDiskAuthorizationStatus = false
+    var needCheckHelperFullDiskAuthorizationStatus = false
     var guidImageViewHeight = 410
     var settingButtonTitle: String?
     var cancelButtonTitle: String?
@@ -232,7 +232,7 @@ class KXPermissionGuideViewController: KXBaseViewController {
 
     @objc private func onOkButtonClick(_ sender: NSButton) {
         okButtonEvent?()
-        if !needCheckMonitorFullDiskAuthorizationStatus {
+        if !needCheckHelperFullDiskAuthorizationStatus {
             cancelButton?.isHidden = true
             settingBtn?.title = KXL("KXPermissionGuideViewController_setupViews_okBtn_finish", "Common")
             settingBtn?.action = #selector(closeWindow(_:))

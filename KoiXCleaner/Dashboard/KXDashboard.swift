@@ -415,7 +415,7 @@ final class KXDashboard: NSView {
         shownTool = tool
     }
 
-    /// Shows the page of an embedded tool (from the status bar or the monitor).
+    /// Shows the page of an embedded tool (from the status bar helper).
     func showTool(_ name: String) {
         let status = SCCleanerDataCenter.shared.status
         guard status != .scanProgress && status != .cleanProgress,

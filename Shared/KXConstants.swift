@@ -5,34 +5,32 @@ import Foundation
 enum KXConstants {
     static let appName = "KoiX Cleaner"
     static let mainBundleID = "org.koix.cleaner"
-    static let monitorBundleID = "org.koix.cleaner.monitor"
+    static let helperBundleID = "org.koix.cleaner.helper"
     static let homepageURL = URL(string: "https://github.com/CharlesLee1120/koix-cleaner")!
     static let feedbackURL = URL(string: "https://github.com/CharlesLee1120/koix-cleaner/issues")!
 
-    /// Distributed notifications shared by the main app and the status bar monitor.
+    /// Distributed notifications shared by the main app and the status bar helper.
     enum Notification {
         static let needDiskSpace = "org.koix.cleaner.needDiskSpace"
-        /// Monitor asks the main app to show its window (userInfo["tool"] may name a tool to open).
+        /// Helper asks the main app to show its window (userInfo["tool"] may name a tool to open).
         static let showMainWindow = "org.koix.cleaner.showMainWindow"
-        /// Monitor asks the main app to open a tool window by class name (userInfo["tool"]).
+        /// Helper asks the main app to open a tool window by class name (userInfo["tool"]).
         static let openTool = "org.koix.cleaner.openTool"
-        /// Main app asks the monitor to reload its preferences (status bar items etc.).
-        static let monitorReloadPreferences = "org.koix.cleaner.monitor.reloadPreferences"
-        /// Main app asks the monitor to quit.
-        static let monitorQuit = "org.koix.cleaner.monitor.quit"
+        /// Main app asks the helper to reload its preferences (status bar items etc.).
+        static let helperReloadPreferences = "org.koix.cleaner.helper.reloadPreferences"
+        /// Main app asks the helper to quit.
+        static let helperQuit = "org.koix.cleaner.helper.quit"
         /// Language changed in Preferences.
         static let languageChanged = "org.koix.cleaner.languageChanged"
         /// Smart clean finished (userInfo["size"] = cleaned bytes).
         static let cleanFinished = "org.koix.cleaner.cleanFinished"
-        /// Monitor asks the main app to show the privacy protection (Owl) window.
-        static let showOwlWindow = "org.koix.cleaner.showOwlWindow"
     }
 }
 
-/// Preference keys shared by the main app, Preferences and the monitor.
+/// Preference keys shared by the main app, Preferences and the helper.
 enum KXPrefKey {
     /// Bit mask of `KXStatusType` (main app domain).
-    static let showMonitorCfg = "kKoiXCleanerShowMonitorCfg"
+    static let statusBarConfig = "kKoiXCleanerStatusBarConfig"
     /// Theme: 0 follow system, 1 light, 2 dark.
     static let themeMode = "theme_mode_setted"
     static let dockOnOffState = "dock_on_off_state"

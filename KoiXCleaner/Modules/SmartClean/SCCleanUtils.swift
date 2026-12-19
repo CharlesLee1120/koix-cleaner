@@ -298,10 +298,10 @@ enum SCCleanUtils {
     static func isKoiXCleanerFile(_ path: String) -> Bool {
         let fileName = (path as NSString).lastPathComponent
         if path.contains("/.Trash") { return false }
-        if fileName == "org.koix.cleaner" || fileName == "org.koix.cleaner.monitor" || fileName == "org.koix.cleaner.lite" {
+        if fileName == "org.koix.cleaner" || fileName == "org.koix.cleaner.helper" || fileName == "org.koix.cleaner.lite" {
             return true
         }
-        for prefix in ["KoiX Cleaner", "KoiXMonitor", "KoiXDaemon", "KoiX Cleaner Lite"] where fileName.hasPrefix(prefix) {
+        for prefix in ["KoiX Cleaner", "KoiXDaemon", "KoiX Cleaner Lite"] where fileName.hasPrefix(prefix) {
             return true
         }
         return false

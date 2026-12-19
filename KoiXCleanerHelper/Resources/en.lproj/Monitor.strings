@@ -1,0 +1,115 @@
+/*
+ Localizable.strings
+ KoiX Cleaner
+ 
+ 
+ */
+"KOIX_CLEANER_LANGUAGE" = "EN";
+
+"打开 KoiX Cleaner" = "Launch KoiX Cleaner";
+"关于 KoiX Cleaner" = "About KoiX Cleaner";
+//"关于 KoiX Cleaner" = "About KoiX Cleaner";
+"语言设置" = "Language settings";
+"关闭状态栏后，所有功能（包括自动检测卸载残留、智能提醒等）都不再生效。确定关闭吗？" = "After you quit, leftover detection, smart alerts and other features will stop working. Do you still want to quit?";
+"系统功能" = "System";
+"垃圾可清理" = " can be recovered";
+"清理" = "Clean";
+"正在清理中..." = "Cleaning...";
+"垃圾已清理" = "space recovered";
+"本次清理 %@" = "Recovered %@";
+"你的电脑很干净" = "Your Mac is very clean!";
+"继续保持哦" = "Keep Mac as clean as new";
+"正在扫描中..." = "Scanning...";
+"请等待一会" = " Wait a second please";
+"内存占用" = "Memory usage";
+"释放" = "Release";
+"正在释放内存" = "Releasing memory...";
+"已释放" = "Released";
+"内存" = "Memory";
+"监控中" = "Monitoring";
+"未开启" = "Off";
+"暂不支持11.3系统" = "Not supported for 11.3";
+
+"监控中" = "Monitoring";
+"未开启" = "Off";
+"正在研究，请等更新" = "Working on update";
+
+"网络测速" = "Test speed";
+"CPU温度" = "CPU";
+"CPU占用" = "CPU Usage";
+"风扇转速" = "Fan speed";
+"磁盘占用" = "Disk usage";
+"关闭" = "Close";
+"关闭将直接退出程序，请先保存重要数据" = "Tips: Save your files before closing it.";
+
+"清理释放" = "FreeUp";
+"关于 KoiX Cleaner" = "About KoiX Cleaner";
+"版本更新" = "Update";
+"偏好设置" = "Preferences";
+"退出状态栏" = "Quit";
+"取消" = "Cancel";
+"退出状态栏" = "Quit";
+"硬件详情" = "More info";
+"可用" ="Left";
+"共" ="Total";
+"KoiX Cleaner" = "KoiX Cleaner";
+
+"废纸篓垃圾已占用 %@" = "There are %@ junks in the trash.";
+"是否清空废纸篓？" = "Would you like to empty the trash?";
+"废纸篓垃圾已超过 %@" = "There are over %@ junks in the trash.";
+"正在清理，请稍候..." = "Removing……";
+"已清空废纸篓" = "The trash has been cleaned up.";
+
+"暂不清理" = "Clean later";
+"清空" = "Yes";
+"取消" = "Cancel";
+"完成" = "Done";
+
+"检测到当前有新版本，更新以获取更好的清理体验" = "New version detected, you will get better cleaning experience after update";
+"当前版本: %@" = "Current version: %@";
+"最新版本: %@" = "Latest version: %@";
+"立即升级" = "Upgrade";
+
+"状态栏可能被刘海屏遮挡，尝试显示更少的图标或关闭其余不使用的状态栏图标" = "The status bar may be obscured by the camera. Try displaying fewer icons or turning off the rest of the unused status bar icons.";
+"好的" = "OK";
+"偏好设置" = "Preferences";
+
+"当前无网络" = "NO network";
+
+"去开启" = "Turn on";
+
+
+"服务协议" = "Services Agreement";
+"隐私政策" = "Privacy Policy";
+"官网网站" = "Website";
+
+/* Smart alerts */
+"智能提醒" = "Smart Alerts";
+"磁盘空间提醒" = "Low Disk Space";
+"内存压力提醒" = "Memory Pressure";
+"高温提醒" = "High Temperature";
+"大文件下载提醒" = "Large Downloads";
+"启动磁盘可用空间低于 10 GB 时提醒" = "Alert when the startup disk has less than 10 GB available";
+"系统内存压力升高时提醒" = "Alert when the system is under memory pressure";
+"CPU 温度持续 2 分钟不低于 95°C 时提醒" = "Alert when the CPU stays at 95°C or above for 2 minutes";
+"「下载」文件夹出现 1 GB 以上的文件时提醒" = "Alert when a file of 1 GB or more appears in Downloads";
+"通知未开启" = "Notifications off";
+"点击前往系统设置，允许 KoiX Cleaner 状态栏发送通知" = "Click to open System Settings and allow notifications from the KoiX Cleaner status bar";
+"磁盘空间不足" = "Low Disk Space";
+"启动磁盘仅剩 %@ 可用空间，建议清理系统垃圾或大文件。" = "Only %@ is available on the startup disk. Consider cleaning up junk or large files.";
+"立即清理" = "Clean Up";
+"空间分析" = "Analyze Space";
+"内存压力较高" = "High Memory Pressure";
+"系统内存压力升高，电脑可能变慢。" = "Memory pressure is high, so your Mac may slow down.";
+"占用内存较多的应用：%@" = "Apps using the most memory: %@";
+"释放内存" = "Free Up Memory";
+"内存释放完成" = "Memory Freed";
+"已释放 %@ 内存" = "Freed %@ of memory";
+"暂时没有可释放的内存" = "There is no memory to free right now";
+"CPU 温度过高" = "CPU Temperature High";
+"CPU 温度已持续 2 分钟不低于 %ld°C（当前 %ld°C），可在活动监视器中查看高负载的应用。" = "The CPU has been at %ld°C or above for 2 minutes (now %ld°C). Check Activity Monitor for busy apps.";
+"打开活动监视器" = "Open Activity Monitor";
+"下载了大文件" = "Large File Downloaded";
+"「%@」大小为 %@，占用较多磁盘空间。" = "“%@” is %@ and takes up a lot of disk space.";
+"在访达中显示" = "Show in Finder";
+"清理大文件" = "Clean Large Files";

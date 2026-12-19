@@ -1,0 +1,2 @@
+/* Name the system shows for the status bar app (notifications, Login Items, Finder). */
+"CFBundleDisplayName" = "KoiX Cleaner";

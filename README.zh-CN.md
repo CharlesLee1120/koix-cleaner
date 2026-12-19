@@ -19,7 +19,7 @@ KoiX Cleaner 的 Swift 重写版。
 7. 开机启动项管理。
 8. 浏览器隐私清理：Safari、Chrome、Firefox 等。
 9. 文件搬家：把聊天软件的文件迁移到外置磁盘。
-10. 隐私保护：摄像头、麦克风使用提醒。
+10. 智能提醒（状态栏）：磁盘空间不足、内存压力过高、CPU 温度过高或下载了大文件时发通知提醒。
 11. 状态栏：实时显示内存、磁盘、CPU 温度、风扇、网速等。
 
 ## 构建
@@ -30,6 +30,6 @@ xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Deb
 
 ## 目录
 - `KoiXCleaner/`：主程序（`App/` 启动与菜单，`Dashboard/` 主界面，`Modules/` 各功能模块，`Resources/` 资源）。
-- `KoiXMonitor/`：状态栏程序，内嵌在主程序 `Contents/Library/LoginItems` 中。
+- `KoiXCleanerHelper/`：状态栏程序（KoiX Cleaner Helper.app），内嵌在主程序 `Contents/Library/LoginItems` 中。
 - `Shared/`：两个程序共用的代码与资源（多语言、格式化、KoiX 界面组件、通用控件）。
 - `Config/`：Info.plist 与 entitlements。

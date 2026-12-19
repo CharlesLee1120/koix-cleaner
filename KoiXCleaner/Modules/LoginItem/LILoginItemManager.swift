@@ -346,12 +346,12 @@ final class LILoginItemManager: Sendable {
 
     private func needFilterFile(_ fileName: String) -> Bool {
         let name = fileName.lowercased()
-        return ["org.koix.cleaner.", "org.koix.cleaner.monitor", "com.teamviewer", "com.xk72.charles", "com.cisco.anyconnect"]
+        return ["org.koix.cleaner.", "org.koix.cleaner.helper", "com.teamviewer", "com.xk72.charles", "com.cisco.anyconnect"]
             .contains { name.contains($0) }
     }
 
     private func needFilterLoginItem(_ bundleId: String?) -> Bool {
-        bundleId == KXConstants.mainBundleID || bundleId == KXConstants.monitorBundleID
+        bundleId == KXConstants.mainBundleID || bundleId == KXConstants.helperBundleID
     }
 
     private func appInfo(forFileName fileName: String) -> LILocalApp? {
