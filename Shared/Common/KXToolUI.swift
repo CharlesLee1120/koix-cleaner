@@ -5,7 +5,7 @@ import AppKit
 // The KoiX look shared by the eight tool windows.
 // Coordinates follow AppKit's default (non-flipped, origin bottom-left).
 
-func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) }
+func KXLocalized(_ zh: String, _ en: String) -> String { KXText(zh, en) } // inline-strings: ignore
 
 @discardableResult
 @MainActor func KXLabel(_ host: NSView, _ frame: NSRect, _ text: String?, _ size: CGFloat, _ bold: Bool) -> NSTextField {

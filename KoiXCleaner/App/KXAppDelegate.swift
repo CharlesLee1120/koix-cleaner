@@ -246,18 +246,18 @@ enum KXHelperLauncher {
 
         let appItem = NSMenuItem(title: appName, action: nil, keyEquivalent: "")
         let appMenu = NSMenu(title: appName)
-        appMenu.addItem(item(KXText("关于 \(appName)", "About \(appName)"), #selector(KXAppDelegate.showAbout(_:)), "", target))
+        appMenu.addItem(item(String(format: KXText("关于 %@", "About %@"), appName), #selector(KXAppDelegate.showAbout(_:)), "", target))
         appMenu.addItem(.separator())
         appMenu.addItem(item(KXText("偏好设置", "Preferences"), #selector(KXAppDelegate.showPreferences(_:)), ",", target))
         appMenu.addItem(item(KXText("版本更新", "Check for Updates"), #selector(KXAppDelegate.checkUpdate(_:)), "", target))
         appMenu.addItem(item(KXText("打开状态栏", "Open Status Bar"), #selector(KXAppDelegate.openTray(_:)), "", target))
         appMenu.addItem(.separator())
-        appMenu.addItem(item(KXText("隐藏 \(appName)", "Hide \(appName)"), #selector(NSApplication.hide(_:)), "h", nil))
+        appMenu.addItem(item(String(format: KXText("隐藏 %@", "Hide %@"), appName), #selector(NSApplication.hide(_:)), "h", nil))
         let hideOthers = item(KXText("隐藏其他", "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", nil)
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
         appMenu.addItem(.separator())
-        appMenu.addItem(item(KXText("退出 \(appName)", "Quit \(appName)"), #selector(NSApplication.terminate(_:)), "q", nil))
+        appMenu.addItem(item(String(format: KXText("退出 %@", "Quit %@"), appName), #selector(NSApplication.terminate(_:)), "q", nil))
         appItem.submenu = appMenu
         main.addItem(appItem)
 

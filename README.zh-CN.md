@@ -33,3 +33,19 @@ xcodebuild -project KoiXCleaner.xcodeproj -scheme KoiXCleaner -configuration Deb
 - `KoiXCleanerHelper/`：状态栏程序（KoiX Cleaner Helper.app），内嵌在主程序 `Contents/Library/LoginItems` 中。
 - `Shared/`：两个程序共用的代码与资源（多语言、格式化、KoiX 界面组件、通用控件）。
 - `Config/`：Info.plist 与 entitlements。
+- `Scripts/`：开发用脚本（见「多语言」）。
+
+## 多语言
+支持简体中文（`zh-Hans`）、繁体中文（台湾，`zh-Hant`）和英文（`en`）。可在偏好设置中选择，未选择时跟随系统。查找与回退规则写在 `Shared/KXLanguage.swift` 开头的注释里。
+
+- 字符串表：`<target>/Resources/<lang>.lproj/<模块>.strings`，通过 `KXL(key, table)` 读取。`en.lproj` 是最完整的一套；`zh-Hans` 很多条目是有意省略的，因为 key 本身就是简体原文。
+- 内联文本：`KXText("中文", "English")`。简体和英文以外的语言在 `Shared/Resources/<lang>.lproj/Inline.strings` 中翻译，key 为其中的中文。`zh-Hant` 的这张表只放修正，其余由简体自动转换（`Shared/KXHant.swift`）。
+
+新增一种语言：
+1. 在 `KXLanguage.supported`、`PREFGeneralViewController` 的语言菜单和 Xcode 工程的 `knownRegions` 中加上语言代码。
+2. 以 `en.lproj/*.strings` 为底稿，在同级新建 `<lang>.lproj` 并逐表翻译。
+3. 生成内联文本表并翻译其中的值；之后 `KXText` 调用有增改时再运行一次：
+   ```bash
+   swift Scripts/inline-strings.swift update <lang>
+   ```
+   `check <lang>` 列出缺失和过期的条目（有则退出码为 1）；`list` 以 TSV 输出全部内联文本对。

@@ -18,7 +18,8 @@ import AppKit
 ///
 /// Adding a language: add it to `supported`, to the Preferences language menu and
 /// to the project's knownRegions, then provide its `<lang>.lproj` tables
-/// (translate from en.lproj, which is the most complete set) and an `Inline.strings`.
+/// (translate from en.lproj, which is the most complete set) and an `Inline.strings`
+/// generated with `swift Scripts/inline-strings.swift update <lang>`.
 enum KXLanguage {
     static let userDefaultsKey = "user_defaults_language_key"
     static let mainAppBundleID = "org.koix.cleaner"
@@ -141,7 +142,7 @@ func KXText(_ zh: String, _ en: String) -> String {
 
 /// Like `KXText` for text that only exists in Chinese: converted for Traditional Chinese, unchanged otherwise.
 func KXZh(_ zh: String) -> String {
-    KXLanguage.isTraditionalChinese ? KXText(zh, zh) : zh
+    KXLanguage.isTraditionalChinese ? KXText(zh, zh) : zh // inline-strings: ignore
 }
 
 /// Look up `key` in the given strings table for the current app language,

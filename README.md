@@ -33,3 +33,19 @@ Or open `KoiXCleaner.xcodeproj` in Xcode and run it.
 - `KoiXCleanerHelper/`: the menu bar app (KoiX Cleaner Helper.app), embedded in the main app at `Contents/Library/LoginItems`.
 - `Shared/`: code and resources shared by both apps (localization, formatting, KoiX UI components, common controls).
 - `Config/`: Info.plist and entitlements.
+- `Scripts/`: development scripts (see Localization).
+
+## Localization
+Languages: Simplified Chinese (`zh-Hans`), Traditional Chinese for Taiwan (`zh-Hant`) and English (`en`). The app language can be chosen in Preferences and otherwise follows the system. How lookups and fallbacks work is described at the top of `Shared/KXLanguage.swift`.
+
+- String tables: `<target>/Resources/<lang>.lproj/<Module>.strings`, read with `KXL(key, table)`. `en.lproj` is the most complete set; many `zh-Hans` entries are missing on purpose because the key is the Simplified Chinese text.
+- Inline text: `KXText("中文", "English")`. Languages other than Simplified Chinese and English translate it in `Shared/Resources/<lang>.lproj/Inline.strings`, keyed by the Chinese text. For `zh-Hant` that file only holds corrections; everything else is converted from Simplified Chinese automatically (`Shared/KXHant.swift`).
+
+To add a language:
+1. Add its code to `KXLanguage.supported`, to the language menu in `PREFGeneralViewController` and to `knownRegions` in the Xcode project.
+2. Translate each `en.lproj/*.strings` table into a new `<lang>.lproj` folder next to it.
+3. Generate its inline table, translate the values, and update it again whenever `KXText` calls change:
+   ```bash
+   swift Scripts/inline-strings.swift update <lang>
+   ```
+   `check <lang>` lists missing and obsolete entries (exit 1 if any); `list` prints every inline pair as TSV.
