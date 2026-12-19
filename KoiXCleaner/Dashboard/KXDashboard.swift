@@ -21,7 +21,9 @@ final class KXButton: NSButton {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
-        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .mouseEnteredAndExited],
+        // .activeAlways: with .activeInKeyWindow, mouseExited is lost when a click opens another
+        // window (Disk Usage, Move Files) or an alert, and the button stays drawn as hovered.
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited],
                                   owner: self, userInfo: nil)
         addTrackingArea(area)
         tracking = area
@@ -29,6 +31,12 @@ final class KXButton: NSButton {
 
     override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
     override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
+
+    /// A hidden button gets no mouseExited either.
+    override func viewDidHide() {
+        super.viewDidHide()
+        hovered = false
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         let primary = kind == .primary
